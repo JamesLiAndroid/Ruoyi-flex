@@ -72,3 +72,7 @@ Ruoyi-Flex是一套全部开源的快速开发平台，毫无保留给个人及�
 ## Ruoyi-Flex交流群
 
 QQ群： 100956531。
+
+## 特别鸣谢
+- [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue)
+- [MyBatis-Flex](https://gitee.com/mybatis-flex/mybatis-flex) 

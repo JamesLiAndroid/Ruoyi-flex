@@ -38,5 +38,10 @@ public class MyBatisConfig
         keyConfig.setValue(KeyGenerators.snowFlakeId);
         //keyConfig.setBefore(true);
         FlexGlobalConfig.getDefaultConfig().setKeyConfig(keyConfig);
+
+        //设置数据库正常时的值
+        globalConfig.setNormalValueOfLogicDelete("0");
+        //设置数据已被删除时的值
+        globalConfig.setDeletedValueOfLogicDelete("1");
     }
 }
