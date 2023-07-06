@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import com.mybatisflex.core.FlexGlobalConfig;
 import org.mybatis.spring.annotation.MapperScan;
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import com.github.pagehelper.PageInterceptor;
 
 /**
