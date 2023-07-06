@@ -1,8 +1,8 @@
 {
   "name": "RuoYi-Flex",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "RuoYi-Flex管理系统",
-  "author": "若依",
+  "author": "数据小王子",
   "license": "MIT",
   "scripts": {
     "dev": "vue-cli-service serve",

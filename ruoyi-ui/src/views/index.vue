@@ -41,7 +41,7 @@
       <el-col :sm="24" :lg="12" style="padding-left: 20px">
         <h2>Ruoyi-Flex后台管理框架</h2>
         <p>
-          Ruoyi-Flex是基于RuoYi-Vue v3.8.6进行的扩展，集成MyBatis-Flex、JDK17、lombok、Sa-Token、PowerJob、Hutool、OSS、ureport-keep、Flowable、vue3、TypeScript等优秀开源软件，准备作为未来5年软件开发的底座。本系统可以用于所有的Web应用程序，如网站管理后台、网站会员中心、CMS、CRM、OA、ERP等等，当然，您也可以对她进行深度定制，以做出更强系统。所有前端后台代码封装过后十分精简易上手，出错概率低。同时支持移动客户端访问。系统会陆续更新一些实用功能。
+          Ruoyi-Flex是基于RuoYi-Vue v3.8.6进行的扩展，集成MyBatis-Flex、JDK17、SpringBootV3、lombok、Sa-Token、PowerJob、Hutool、OSS、ureport-keep、Flowable、vue3、TypeScript等优秀开源软件，准备作为未来5年软件开发的底座。本系统可以用于所有的Web应用程序，如网站管理后台、网站会员中心、CMS、CRM、OA、ERP等等，当然，您也可以对她进行深度定制，以做出更强系统。所有前端后台代码封装过后十分精简易上手，出错概率低。同时支持移动客户端访问。系统会陆续更新一些实用功能。
         </p>
         <p>
           <b>当前版本:</b> <span>v{{ version }}</span>
@@ -72,7 +72,7 @@
           <el-col :span="6">
             <h4>后端技术</h4>
             <ul>
-              <li>SpringBoot</li>
+              <li>SpringBoot V3</li>
               <li>Spring Security</li>
               <li>JWT</li>
               <li>MyBatis-Flex、MyBatis</li>
@@ -137,7 +137,13 @@
           </div>
           <el-collapse accordion>
 
-
+            <el-collapse-item title="v4.1.0 - 2023-07-06">
+              <ol>
+                <li>全局设置数据库表主键为雪花算法</li>
+                <li>全局设置数据库逻辑删除数值：0代表正常，1代表删除</li>
+                <li>从jdk8升级到jdk17、SpringBootV2升级到V3.0.8</li>
+              </ol>
+            </el-collapse-item>
             <el-collapse-item title="v4.0.0 - 2023-07-04">
               <ol>
                 <li>Ruoyi-Flex前后端分离系统v4正式发布</li>
@@ -176,7 +182,7 @@ export default {
   data() {
     return {
       // 版本号
-      version: "4.0.0"
+      version: "4.1.0"
     };
   },
   methods: {
