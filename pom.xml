@@ -177,6 +177,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- demo模块 -->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-demo</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
@@ -211,6 +218,7 @@
                     <flattenMode>resolveCiFriendliesOnly</flattenMode>
                 </configuration>
                 <executions>
+                    <!-- enable flattening -->
                     <execution>
                         <id>flatten</id>
                         <phase>process-resources</phase>
@@ -218,6 +226,7 @@
                             <goal>flatten</goal>
                         </goals>
                     </execution>
+                    <!-- ensure proper cleanup -->
                     <execution>
                         <id>flatten.clean</id>
                         <phase>clean</phase>
