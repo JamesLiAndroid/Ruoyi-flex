@@ -26,7 +26,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 学生信息单表(mb)Controller
  * 
  * @author 数据小王子
- * @date 2023-07-11
+ * 2023-07-11
  */
 @RestController
 @RequestMapping("/demo/student")

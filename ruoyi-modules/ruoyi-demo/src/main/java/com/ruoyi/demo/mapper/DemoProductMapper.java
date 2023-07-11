@@ -17,7 +17,7 @@ public interface DemoProductMapper
      * @param productId 产品树表（mb）主键
      * @return 产品树表（mb）
      */
-    public DemoProduct selectDemoProductByProductId(Long productId);
+    DemoProduct selectDemoProductByProductId(Long productId);
 
     /**
      * 查询产品树表（mb）列表

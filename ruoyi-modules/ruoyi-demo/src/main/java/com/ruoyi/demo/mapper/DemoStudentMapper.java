@@ -17,7 +17,7 @@ public interface DemoStudentMapper
      * @param studentId 学生信息单表(mb)主键
      * @return 学生信息单表(mb)
      */
-    public DemoStudent selectDemoStudentByStudentId(Long studentId);
+    DemoStudent selectDemoStudentByStudentId(Long studentId);
 
     /**
      * 查询学生信息单表(mb)列表

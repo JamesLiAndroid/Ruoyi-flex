@@ -25,7 +25,7 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
  * 产品树表（mb）Controller
  * 
  * @author 数据小王子
- * @date 2023-07-11
+ * 2023-07-11
  */
 @RestController
 @RequestMapping("/demo/product")

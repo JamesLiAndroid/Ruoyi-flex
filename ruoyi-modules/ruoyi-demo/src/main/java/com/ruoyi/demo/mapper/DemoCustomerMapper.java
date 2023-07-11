@@ -18,7 +18,7 @@ public interface DemoCustomerMapper
      * @param customerId 客户主表(mb)主键
      * @return 客户主表(mb)
      */
-    public DemoCustomer selectDemoCustomerByCustomerId(Long customerId);
+    DemoCustomer selectDemoCustomerByCustomerId(Long customerId);
 
     /**
      * 查询客户主表(mb)列表
