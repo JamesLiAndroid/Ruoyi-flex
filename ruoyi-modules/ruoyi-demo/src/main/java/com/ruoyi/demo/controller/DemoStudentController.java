@@ -3,7 +3,7 @@ package com.ruoyi.demo.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -19,19 +19,20 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.demo.domain.DemoStudent;
 import com.ruoyi.demo.service.IDemoStudentService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+
 import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 学生信息单表(mb)Controller
  * 
  * @author 数据小王子
- * @date 2023-07-09
+ * @date 2023-07-11
  */
 @RestController
 @RequestMapping("/demo/student")
 public class DemoStudentController extends BaseController
 {
-    @Autowired
+    @Resource
     private IDemoStudentService demoStudentService;
 
     /**

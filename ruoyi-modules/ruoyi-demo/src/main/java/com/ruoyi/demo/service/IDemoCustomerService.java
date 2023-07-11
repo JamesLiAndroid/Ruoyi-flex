@@ -7,7 +7,7 @@ import com.ruoyi.demo.domain.DemoCustomer;
  * 客户主表(mb)Service接口
  * 
  * @author 数据小王子
- * @date 2023-07-11
+ * 2023-07-11
  */
 public interface IDemoCustomerService 
 {
@@ -25,7 +25,7 @@ public interface IDemoCustomerService
      * @param demoCustomer 客户主表(mb)
      * @return 客户主表(mb)集合
      */
-    public List<DemoCustomer> selectDemoCustomerList(DemoCustomer demoCustomer);
+    List<DemoCustomer> selectDemoCustomerList(DemoCustomer demoCustomer);
 
     /**
      * 新增客户主表(mb)
@@ -33,7 +33,7 @@ public interface IDemoCustomerService
      * @param demoCustomer 客户主表(mb)
      * @return 结果
      */
-    public int insertDemoCustomer(DemoCustomer demoCustomer);
+    int insertDemoCustomer(DemoCustomer demoCustomer);
 
     /**
      * 修改客户主表(mb)
@@ -41,7 +41,7 @@ public interface IDemoCustomerService
      * @param demoCustomer 客户主表(mb)
      * @return 结果
      */
-    public int updateDemoCustomer(DemoCustomer demoCustomer);
+    int updateDemoCustomer(DemoCustomer demoCustomer);
 
     /**
      * 批量删除客户主表(mb)
@@ -49,7 +49,7 @@ public interface IDemoCustomerService
      * @param customerIds 需要删除的客户主表(mb)主键集合
      * @return 结果
      */
-    public int deleteDemoCustomerByCustomerIds(Long[] customerIds);
+    int deleteDemoCustomerByCustomerIds(Long[] customerIds);
 
     /**
      * 删除客户主表(mb)信息
@@ -57,5 +57,5 @@ public interface IDemoCustomerService
      * @param customerId 客户主表(mb)主键
      * @return 结果
      */
-    public int deleteDemoCustomerByCustomerId(Long customerId);
+    int deleteDemoCustomerByCustomerId(Long customerId);
 }

@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 学生信息单表(mb)对象 demo_student
  * 
  * @author 数据小王子
- * @date 2023-07-09
+ * 2023-07-11
  */
 public class DemoStudent extends BaseEntity
 {

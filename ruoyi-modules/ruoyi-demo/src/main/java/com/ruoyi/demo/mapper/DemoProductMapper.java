@@ -7,7 +7,7 @@ import com.ruoyi.demo.domain.DemoProduct;
  * 产品树表（mb）Mapper接口
  * 
  * @author 数据小王子
- * @date 2023-07-09
+ * 2023-07-11
  */
 public interface DemoProductMapper 
 {
@@ -25,7 +25,7 @@ public interface DemoProductMapper
      * @param demoProduct 产品树表（mb）
      * @return 产品树表（mb）集合
      */
-    public List<DemoProduct> selectDemoProductList(DemoProduct demoProduct);
+    List<DemoProduct> selectDemoProductList(DemoProduct demoProduct);
 
     /**
      * 新增产品树表（mb）
@@ -33,7 +33,7 @@ public interface DemoProductMapper
      * @param demoProduct 产品树表（mb）
      * @return 结果
      */
-    public int insertDemoProduct(DemoProduct demoProduct);
+    int insertDemoProduct(DemoProduct demoProduct);
 
     /**
      * 修改产品树表（mb）
@@ -41,7 +41,7 @@ public interface DemoProductMapper
      * @param demoProduct 产品树表（mb）
      * @return 结果
      */
-    public int updateDemoProduct(DemoProduct demoProduct);
+    int updateDemoProduct(DemoProduct demoProduct);
 
     /**
      * 删除产品树表（mb）
@@ -49,7 +49,7 @@ public interface DemoProductMapper
      * @param productId 产品树表（mb）主键
      * @return 结果
      */
-    public int deleteDemoProductByProductId(Long productId);
+    int deleteDemoProductByProductId(Long productId);
 
     /**
      * 批量删除产品树表（mb）
@@ -57,5 +57,5 @@ public interface DemoProductMapper
      * @param productIds 需要删除的数据主键集合
      * @return 结果
      */
-    public int deleteDemoProductByProductIds(Long[] productIds);
+    int deleteDemoProductByProductIds(Long[] productIds);
 }

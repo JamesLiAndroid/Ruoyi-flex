@@ -1,7 +1,7 @@
 package com.ruoyi.demo.service.impl;
 
 import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import com.ruoyi.common.utils.StringUtils;
@@ -15,12 +15,12 @@ import com.ruoyi.demo.service.IDemoCustomerService;
  * 客户主表(mb)Service业务层处理
  * 
  * @author 数据小王子
- * @date 2023-07-11
+ * 2023-07-11
  */
 @Service
 public class DemoCustomerServiceImpl implements IDemoCustomerService 
 {
-    @Autowired
+    @Resource
     private DemoCustomerMapper demoCustomerMapper;
 
     /**

@@ -8,7 +8,7 @@ import com.ruoyi.demo.domain.DemoGoods;
  * 客户主表(mb)Mapper接口
  * 
  * @author 数据小王子
- * @date 2023-07-11
+ * 2023-07-11
  */
 public interface DemoCustomerMapper 
 {
@@ -26,7 +26,7 @@ public interface DemoCustomerMapper
      * @param demoCustomer 客户主表(mb)
      * @return 客户主表(mb)集合
      */
-    public List<DemoCustomer> selectDemoCustomerList(DemoCustomer demoCustomer);
+    List<DemoCustomer> selectDemoCustomerList(DemoCustomer demoCustomer);
 
     /**
      * 新增客户主表(mb)
@@ -34,7 +34,7 @@ public interface DemoCustomerMapper
      * @param demoCustomer 客户主表(mb)
      * @return 结果
      */
-    public int insertDemoCustomer(DemoCustomer demoCustomer);
+    int insertDemoCustomer(DemoCustomer demoCustomer);
 
     /**
      * 修改客户主表(mb)
@@ -42,7 +42,7 @@ public interface DemoCustomerMapper
      * @param demoCustomer 客户主表(mb)
      * @return 结果
      */
-    public int updateDemoCustomer(DemoCustomer demoCustomer);
+    int updateDemoCustomer(DemoCustomer demoCustomer);
 
     /**
      * 删除客户主表(mb)
@@ -50,7 +50,7 @@ public interface DemoCustomerMapper
      * @param customerId 客户主表(mb)主键
      * @return 结果
      */
-    public int deleteDemoCustomerByCustomerId(Long customerId);
+    int deleteDemoCustomerByCustomerId(Long customerId);
 
     /**
      * 批量删除客户主表(mb)
@@ -58,7 +58,7 @@ public interface DemoCustomerMapper
      * @param customerIds 需要删除的数据主键集合
      * @return 结果
      */
-    public int deleteDemoCustomerByCustomerIds(Long[] customerIds);
+    int deleteDemoCustomerByCustomerIds(Long[] customerIds);
 
     /**
      * 批量删除商品子
@@ -66,7 +66,7 @@ public interface DemoCustomerMapper
      * @param customerIds 需要删除的数据主键集合
      * @return 结果
      */
-    public int deleteDemoGoodsByCustomerIds(Long[] customerIds);
+    int deleteDemoGoodsByCustomerIds(Long[] customerIds);
     
     /**
      * 批量新增商品子
@@ -74,7 +74,7 @@ public interface DemoCustomerMapper
      * @param demoGoodsList 商品子列表
      * @return 结果
      */
-    public int batchDemoGoods(List<DemoGoods> demoGoodsList);
+    int batchDemoGoods(List<DemoGoods> demoGoodsList);
     
 
     /**
@@ -83,5 +83,5 @@ public interface DemoCustomerMapper
      * @param customerId 客户主表(mb)ID
      * @return 结果
      */
-    public int deleteDemoGoodsByCustomerId(Long customerId);
+    int deleteDemoGoodsByCustomerId(Long customerId);
 }

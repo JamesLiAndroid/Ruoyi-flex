@@ -9,7 +9,7 @@ import com.ruoyi.common.core.domain.TreeEntity;
  * 产品树表（mb）对象 demo_product
  * 
  * @author 数据小王子
- * @date 2023-07-09
+ * 2023-07-11
  */
 public class DemoProduct extends TreeEntity
 {
