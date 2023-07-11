@@ -137,6 +137,16 @@
           </div>
           <el-collapse accordion>
 
+            <el-collapse-item title="v4.1.1 - 2023-07-11">
+              <ol>
+                <li>优化代码</li>
+                <li>完美兼容RuoYi-Vue代码生成，生成的单表、树表、主子表mybatis代码运行正常</li>
+                <li>解决generator.yml中文乱码问题</li>
+                <li>使用flatten-maven-plugin插件集中管理软件版本号</li>
+                <li>同步RuoYi-Vue 2023-07-06更新</li>
+                <li>参考RuoYi-Cloud，增加ruoyi-modules模块，调整项目结构</li>
+              </ol>
+            </el-collapse-item>
             <el-collapse-item title="v4.1.0 - 2023-07-06">
               <ol>
                 <li>全局设置数据库表主键为雪花算法</li>
@@ -182,7 +192,7 @@ export default {
   data() {
     return {
       // 版本号
-      version: "4.1.0"
+      version: "4.1.1"
     };
   },
   methods: {
