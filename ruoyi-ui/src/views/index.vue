@@ -76,7 +76,6 @@
               <li>Spring Security</li>
               <li>JWT</li>
               <li>MyBatis-Flex、MyBatis</li>
-              <li>Druid</li>
               <li>Fastjson</li>
               <li>...</li>
             </ul>
