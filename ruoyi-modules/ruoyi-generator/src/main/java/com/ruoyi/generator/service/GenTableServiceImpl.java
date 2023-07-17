@@ -11,6 +11,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+
+import jakarta.annotation.Resource;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.velocity.Template;
@@ -47,10 +49,10 @@ public class GenTableServiceImpl implements IGenTableService
 {
     private static final Logger log = LoggerFactory.getLogger(GenTableServiceImpl.class);
 
-    @Autowired
+    @Resource
     private GenTableMapper genTableMapper;
 
-    @Autowired
+    @Resource
     private GenTableColumnMapper genTableColumnMapper;
 
     /**
@@ -118,7 +120,7 @@ public class GenTableServiceImpl implements IGenTableService
      * 修改业务
      * 
      * @param genTable 业务信息
-     * @return 结果
+     *  结果
      */
     @Override
     @Transactional
@@ -140,7 +142,7 @@ public class GenTableServiceImpl implements IGenTableService
      * 删除业务对象
      * 
      * @param tableIds 需要删除的数据ID
-     * @return 结果
+     *  结果
      */
     @Override
     @Transactional

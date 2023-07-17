@@ -56,7 +56,7 @@ public class DemoStudentController extends BaseController
     public void export(HttpServletResponse response, DemoStudent demoStudent)
     {
         List<DemoStudent> list = demoStudentService.selectDemoStudentList(demoStudent);
-        ExcelUtil<DemoStudent> util = new ExcelUtil<DemoStudent>(DemoStudent.class);
+        ExcelUtil<DemoStudent> util = new ExcelUtil<>(DemoStudent.class);
         util.exportExcel(response, list, "学生信息单表(mb)数据");
     }
 

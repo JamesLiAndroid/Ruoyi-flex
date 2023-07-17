@@ -1,6 +1,8 @@
 package com.ruoyi.framework.security.handle;
 
 import java.io.IOException;
+
+import jakarta.annotation.Resource;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -26,13 +28,13 @@ import com.ruoyi.framework.web.service.TokenService;
 @Configuration
 public class LogoutSuccessHandlerImpl implements LogoutSuccessHandler
 {
-    @Autowired
+    @Resource
     private TokenService tokenService;
 
     /**
      * 退出处理
      * 
-     * @return
+     *
      */
     @Override
     public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)

@@ -54,7 +54,7 @@ public class DemoProductController extends BaseController
     public void export(HttpServletResponse response, DemoProduct demoProduct)
     {
         List<DemoProduct> list = demoProductService.selectDemoProductList(demoProduct);
-        ExcelUtil<DemoProduct> util = new ExcelUtil<DemoProduct>(DemoProduct.class);
+        ExcelUtil<DemoProduct> util = new ExcelUtil<>(DemoProduct.class);
         util.exportExcel(response, list, "产品树表（mb）数据");
     }
 

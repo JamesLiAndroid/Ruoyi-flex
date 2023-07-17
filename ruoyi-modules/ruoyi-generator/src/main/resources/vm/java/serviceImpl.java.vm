@@ -153,7 +153,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
         ${pkColumn.javaType} ${pkColumn.javaField} = ${className}.get${pkColumn.capJavaField}();
         if (StringUtils.isNotNull(${subclassName}List))
         {
-            List<${subClassName}> list = new ArrayList<${subClassName}>();
+            List<${subClassName}> list = new ArrayList<>();
             for (${subClassName} ${subclassName} : ${subclassName}List)
             {
                 ${subclassName}.set${subTableFkClassName}(${pkColumn.javaField});

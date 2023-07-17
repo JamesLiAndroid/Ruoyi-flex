@@ -116,7 +116,7 @@ public class DemoCustomerServiceImpl implements IDemoCustomerService
         Long customerId = demoCustomer.getCustomerId();
         if (StringUtils.isNotNull(demoGoodsList))
         {
-            List<DemoGoods> list = new ArrayList<DemoGoods>();
+            List<DemoGoods> list = new ArrayList<>();
             for (DemoGoods demoGoods : demoGoodsList)
             {
                 demoGoods.setCustomerId(customerId);
