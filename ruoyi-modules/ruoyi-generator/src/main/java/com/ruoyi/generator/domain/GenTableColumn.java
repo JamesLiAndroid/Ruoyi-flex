@@ -1,8 +1,8 @@
 package com.ruoyi.generator.domain;
 
 import jakarta.validation.constraints.NotBlank;
-import com.ruoyi.common.core.domain.BaseEntity;
-import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.core.core.domain.BaseEntity;
+import com.ruoyi.common.core.utils.StringUtils;
 
 /**
  * 代码生成业务字段表 gen_table_column

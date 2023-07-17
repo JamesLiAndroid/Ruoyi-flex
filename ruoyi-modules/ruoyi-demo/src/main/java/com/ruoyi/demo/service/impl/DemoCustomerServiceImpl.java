@@ -4,7 +4,7 @@ import java.util.List;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
-import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.core.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.demo.domain.DemoGoods;
 import com.ruoyi.demo.mapper.DemoCustomerMapper;
