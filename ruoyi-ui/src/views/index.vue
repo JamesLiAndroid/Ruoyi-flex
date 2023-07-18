@@ -136,6 +136,16 @@
           </div>
           <el-collapse accordion>
 
+            <el-collapse-item title="v4.1.2 - 2023-07-18">
+              <ol>
+                <li>web容器使用undertow来代替tomcat</li>
+                <li>用hikariCP数据库连接池取代druid、用MyBaits-Flex内置多数据源取代dynamic-datasource动态数据源</li>
+                <li>统一删除标记：del_flag设置为0代表存在、1代表删除，涉及部门、用户、角色三个模块</li>
+                <li>重构ruoyi-common模块为ruoyi-common-core</li>
+                <li>优化代码</li>
+                <li>升级MyBatis-Flex到V1.5.0</li>
+              </ol>
+            </el-collapse-item>
             <el-collapse-item title="v4.1.1 - 2023-07-11">
               <ol>
                 <li>优化代码</li>
@@ -191,7 +201,7 @@ export default {
   data() {
     return {
       // 版本号
-      version: "4.1.1"
+      version: "4.1.2"
     };
   },
   methods: {
