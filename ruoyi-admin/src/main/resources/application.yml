@@ -125,12 +125,23 @@ pagehelper:
   supportMethodsArguments: true
   params: count=countSql
 
-# Swagger配置
-swagger:
-  # 是否开启swagger
-  enabled: true
-  # 请求前缀
-  pathMapping: /dev-api
+# SpringDoc配置
+springdoc:
+  packages-to-scan: ##需要扫描的包,可以配置多个
+    - com.ruoyi.demo.*
+  paths-to-exclude:  ##配置不包含在swagger文档中的api
+    - /api/test/**
+    - /api/mockito/data
+  swagger-ui:
+    enabled: true  #开启/禁止swagger,prod可以设置为false
+    path: /swagger-ui.html  #swagger页面
+    csrf:
+      enabled: true # 启用CSRF支持
+  api-docs:
+    enabled: true #开启/禁止api-docs, prod可以设置为false
+    path: /api-docs #api的json文档
+  use-management-port: false
+  enable-spring-security: true
 
 # 防止XSS攻击
 xss:

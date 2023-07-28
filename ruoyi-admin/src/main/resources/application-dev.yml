@@ -25,7 +25,12 @@ mybatis-flex:
         max-lifetime: 1800000
         # 数据库连接超时时间,默认30秒
         connection-timeout: 30000
+        # 校验超时时间
+        validationTimeout: 5000
+        # 多久检查一次连接的活性
+        keepaliveTime: 30000
         # 连接测试query
         connection-test-query: SELECT 1
+
 
 
