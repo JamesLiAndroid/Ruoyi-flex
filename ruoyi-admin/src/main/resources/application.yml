@@ -127,19 +127,20 @@ pagehelper:
 
 # SpringDoc配置
 springdoc:
-  packages-to-scan: ##需要扫描的包,可以配置多个
-    - com.ruoyi.demo.*
-  paths-to-exclude:  ##配置不包含在swagger文档中的api
+  #需要扫描的包,可以配置多个，使用逗号分割
+  packages-to-scan: com.ruoyi.demo
+  paths-to-exclude:  #配置不包含在swagger文档中的api
     - /api/test/**
     - /api/mockito/data
   swagger-ui:
     enabled: true  #开启/禁止swagger,prod可以设置为false
+    disable-swagger-default-url: true  #禁用default petstore url
     path: /swagger-ui.html  #swagger页面
+    persistAuthorization: true  # 持久化认证数据，如果设置为 true，它会保留授权数据并且不会在浏览器关闭/刷新时丢失
     csrf:
       enabled: true # 启用CSRF支持
   api-docs:
     enabled: true #开启/禁止api-docs, prod可以设置为false
-    path: /api-docs #api的json文档
   use-management-port: false
   enable-spring-security: true
 

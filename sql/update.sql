@@ -137,5 +137,8 @@ INSERT INTO `gen_table_column` (`column_id`, `table_id`, `column_name`, `column_
  (72, 12, 'date', '商品时间', 'datetime', 'Date', 'date', '0', '0', NULL, '1', '1', '1', '1', 'EQ', 'datetime', '', 6, 'admin', '2023-07-11 15:52:15', '', NULL),
  (73, 12, 'type', '商品种类', 'char(1)', 'String', 'type', '0', '0', NULL, '1', '1', '1', '1', 'EQ', 'select', '', 7, 'admin', '2023-07-11 15:52:15', '', NULL);
 
--- udate to Ruoyi-Flex V4.1.2:
+-- udate to Ruoyi-Flex V4.1.2: 删除druid
 delete FROM sys_menu where menu_id=111
+
+-- udate to Ruoyi-Flex V4.1.3: 将“系统接口”设置为外链
+update sys_menu SET path="http://localhost:8080/swagger-ui/index.html", component = "", is_frame = "0", menu_type = "M" where menu_id = 117
