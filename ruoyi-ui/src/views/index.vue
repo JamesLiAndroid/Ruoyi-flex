@@ -136,6 +136,13 @@
           </div>
           <el-collapse accordion>
 
+            <el-collapse-item title="v4.1.3 - 2023-07-29">
+              <ol>
+                <li>集成SpringDoc，代替springfox</li>
+                <li>将“系统接口”菜单设置为外链</li>
+                <li>升级MyBatis-Flex到V1.5.3</li>
+              </ol>
+            </el-collapse-item>
             <el-collapse-item title="v4.1.2 - 2023-07-18">
               <ol>
                 <li>web容器使用undertow来代替tomcat</li>
@@ -201,7 +208,7 @@ export default {
   data() {
     return {
       // 版本号
-      version: "4.1.2"
+      version: "4.1.3"
     };
   },
   methods: {
