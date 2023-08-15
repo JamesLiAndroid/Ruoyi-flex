@@ -1,5 +1,6 @@
 package com.ruoyi.common.core.exception.file;
 
+import java.io.Serial;
 import java.util.Arrays;
 
 /**
@@ -9,6 +10,7 @@ import java.util.Arrays;
  */
 public class InvalidExtensionException extends FileUploadException
 {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private String[] allowedExtension;

@@ -1,8 +1,9 @@
 package com.ruoyi.demo.controller;
 
 import java.util.List;
+
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,10 +13,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.ruoyi.common.core.annotation.Log;
-import com.ruoyi.common.core.core.controller.BaseController;
+import com.ruoyi.common.web.core.BaseController;
 import com.ruoyi.common.core.core.domain.AjaxResult;
-import com.ruoyi.common.core.enums.BusinessType;
 import com.ruoyi.demo.domain.DemoCustomer;
 import com.ruoyi.demo.service.IDemoCustomerService;
 import com.ruoyi.common.core.utils.poi.ExcelUtil;
@@ -24,7 +23,7 @@ import com.ruoyi.common.core.core.page.TableDataInfo;
 
 /**
  * 客户主表(mb)Controller
- * 
+ *
  * @author 数据小王子
  * 2023-07-11
  */
@@ -38,7 +37,7 @@ public class DemoCustomerController extends BaseController
     /**
      * 查询客户主表(mb)列表
      */
-    @PreAuthorize("@ss.hasPermi('demo:customer:list')")
+    @SaCheckPermission("demo:customer:list")
     @GetMapping("/list")
     public TableDataInfo list(DemoCustomer demoCustomer)
     {
@@ -50,8 +49,7 @@ public class DemoCustomerController extends BaseController
     /**
      * 导出客户主表(mb)列表
      */
-    @PreAuthorize("@ss.hasPermi('demo:customer:export')")
-    @Log(title = "客户主表(mb)", businessType = BusinessType.EXPORT)
+    @SaCheckPermission("demo:customer:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, DemoCustomer demoCustomer)
     {
@@ -63,7 +61,7 @@ public class DemoCustomerController extends BaseController
     /**
      * 获取客户主表(mb)详细信息
      */
-    @PreAuthorize("@ss.hasPermi('demo:customer:query')")
+    @SaCheckPermission("demo:customer:query")
     @GetMapping(value = "/{customerId}")
     public AjaxResult getInfo(@PathVariable("customerId") Long customerId)
     {
@@ -73,8 +71,7 @@ public class DemoCustomerController extends BaseController
     /**
      * 新增客户主表(mb)
      */
-    @PreAuthorize("@ss.hasPermi('demo:customer:add')")
-    @Log(title = "客户主表(mb)", businessType = BusinessType.INSERT)
+    @SaCheckPermission("demo:customer:add")
     @PostMapping
     public AjaxResult add(@RequestBody DemoCustomer demoCustomer)
     {
@@ -84,8 +81,7 @@ public class DemoCustomerController extends BaseController
     /**
      * 修改客户主表(mb)
      */
-    @PreAuthorize("@ss.hasPermi('demo:customer:edit')")
-    @Log(title = "客户主表(mb)", businessType = BusinessType.UPDATE)
+    @SaCheckPermission("demo:customer:edit")
     @PutMapping
     public AjaxResult edit(@RequestBody DemoCustomer demoCustomer)
     {
@@ -95,9 +91,8 @@ public class DemoCustomerController extends BaseController
     /**
      * 删除客户主表(mb)
      */
-    @PreAuthorize("@ss.hasPermi('demo:customer:remove')")
-    @Log(title = "客户主表(mb)", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{customerIds}")
+    @SaCheckPermission("demo:customer:remove")
+    @DeleteMapping("/{customerIds}")
     public AjaxResult remove(@PathVariable Long[] customerIds)
     {
         return toAjax(demoCustomerService.deleteDemoCustomerByCustomerIds(customerIds));

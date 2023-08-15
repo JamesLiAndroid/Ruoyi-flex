@@ -142,3 +142,135 @@ delete FROM sys_menu where menu_id=111
 
 -- udate to Ruoyi-Flex V4.1.3: 将“系统接口”设置为外链
 update sys_menu SET path="http://localhost:8080/swagger-ui/index.html", component = "", is_frame = "0", menu_type = "M" where menu_id = 117
+
+-- udate to Ruoyi-Flex V4.1.4: 添加sys_client系统授权表
+drop table if exists sys_client;
+create table sys_client (
+                            id                  bigint(20)    not null            comment 'id',
+                            client_id           varchar(64)   default null        comment '客户端id',
+                            client_key          varchar(32)   default null        comment '客户端key',
+                            client_secret       varchar(255)  default null        comment '客户端秘钥',
+                            grant_type          varchar(255)  default null        comment '授权类型',
+                            device_type         varchar(32)   default null        comment '设备类型',
+                            active_timeout      int(11)       default 1800        comment 'token活跃超时时间',
+                            timeout             int(11)       default 604800      comment 'token固定超时',
+                            status              char(1)       default '0'         comment '状态（0正常 1停用）',
+                            del_flag            char(1)       default '0'         comment '删除标志（0代表存在 2代表删除）',
+                            create_dept         bigint(20)    default null        comment '创建部门',
+                            create_by           bigint(20)    default null        comment '创建者',
+                            create_time         datetime      default null        comment '创建时间',
+                            update_by           bigint(20)    default null        comment '更新者',
+                            update_time         datetime      default null        comment '更新时间',
+                            `remark`            VARCHAR(250) NULL DEFAULT NULL COMMENT '备注' COLLATE 'utf8mb4_bin'
+                            primary key (id)
+) engine=innodb comment='系统授权表';
+
+insert into sys_client values (1, 'e5cd7e4891bf95d1d19206ce24a7b32e', 'pc', 'pc123', 'password,social', 'pc', 1800, 604800, 0, 0, 103, 1, sysdate(), 1, sysdate(),'');
+insert into sys_client values (2, '428a8310cd442757ae699df5d894f051', 'app', 'app123', 'password,sms,social', 'android', 1800, 604800, 0, 0, 103, 1, sysdate(), 1, sysdate(),'');
+
+-- 删除status列
+ALTER TABLE `sys_dict_data` DROP COLUMN `status`;
+ALTER TABLE `sys_dict_type` DROP COLUMN `status`;
+
+UPDATE sys_job SET create_by=1,update_by=1;
+
+ALTER TABLE `sys_job`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `status`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+-- 表 sys_tenant 结构
+CREATE TABLE IF NOT EXISTS `sys_tenant` (
+    `id` bigint NOT NULL COMMENT 'id',
+    `tenant_id` bigint NOT NULL COMMENT '租户编号',
+    `contact_user_name` varchar(20) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '联系人',
+    `contact_phone` varchar(20) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '联系电话',
+    `company_name` varchar(50) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '企业名称',
+    `license_number` varchar(30) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '统一社会信用代码',
+    `address` varchar(200) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '地址',
+    `intro` varchar(200) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '企业简介',
+    `domain` varchar(200) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '域名',
+    `remark` varchar(200) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '备注',
+    `package_id` bigint DEFAULT NULL COMMENT '租户套餐编号',
+    `expire_time` datetime DEFAULT NULL COMMENT '过期时间',
+    `account_count` int DEFAULT '-1' COMMENT '用户数量（-1不限制）',
+    `status` char(1) COLLATE utf8mb4_bin DEFAULT '0' COMMENT '租户状态（0正常 1停用）',
+    `del_flag` char(1) COLLATE utf8mb4_bin DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
+    `create_dept` bigint DEFAULT NULL COMMENT '创建部门',
+    `create_by` bigint DEFAULT NULL COMMENT '创建者',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` bigint DEFAULT NULL COMMENT '更新者',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    PRIMARY KEY (`id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='租户表';
+
+-- 表sys_tenant 的数据
+INSERT INTO `sys_tenant` (`id`, `tenant_id`, `contact_user_name`, `contact_phone`, `company_name`, `license_number`, `address`, `intro`, `domain`, `remark`, `package_id`, `expire_time`, `account_count`, `status`, `del_flag`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`) VALUES
+    (1, 1, '租户管理组', '18888888888', 'XXX有限公司', NULL, NULL, 'RuoYi-Flex多租户通用后台管理管理系统', NULL, NULL, NULL, NULL, -1, '0', '0', 103, 1, '2023-08-13 08:08:08', NULL, NULL);
+
+ALTER TABLE `sys_user`
+    ADD COLUMN `tenant_id` BIGINT(19) NOT NULL DEFAULT '0' COMMENT '租户主键' AFTER `user_id`;
+UPDATE sys_user SET tenant_id=1;
+
+UPDATE sys_user SET create_by=1,update_by=1;
+ALTER TABLE `sys_user`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `login_date`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE sys_role SET create_by=1,update_by=1;
+ALTER TABLE `sys_role`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `del_flag`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE sys_post SET create_by=1,update_by=1;
+ALTER TABLE `sys_post`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `status`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE sys_notice SET create_by=1,update_by=1;
+ALTER TABLE `sys_notice`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `status`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE sys_menu SET create_by=1,update_by=1;
+ALTER TABLE `sys_menu`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `icon`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE sys_dict_type SET create_by=1,update_by=1;
+ALTER TABLE `sys_dict_type`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `dict_type`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE sys_dict_data SET create_by=1,update_by=1;
+ALTER TABLE `sys_dict_data`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `is_default`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE sys_dept SET create_by=1,update_by=1;
+ALTER TABLE `sys_dept`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `del_flag`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE sys_config SET create_by=1,update_by=1;
+ALTER TABLE `sys_config`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `config_type`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE gen_table_column SET create_by=1,update_by=1;
+ALTER TABLE `gen_table_column`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `sort`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+UPDATE gen_table SET create_by=1,update_by=1;
+ALTER TABLE `gen_table`
+    CHANGE COLUMN `create_by` `create_by` BIGINT NOT NULL DEFAULT '0' COMMENT '创建者' AFTER `options`,
+    CHANGE COLUMN `update_by` `update_by` BIGINT NOT NULL DEFAULT '0' COMMENT '更新者' AFTER `create_time`;
+
+ALTER TABLE `sys_user`
+    CHANGE COLUMN `user_type` `user_type` VARCHAR(10) NULL DEFAULT '00' COMMENT '用户类型（00系统用户）' COLLATE 'utf8mb4_bin' AFTER `nick_name`;
+UPDATE sys_user SET user_type="sys_user";
+
+delete FROM sys_menu WHERE menu_name = "缓存列表"
+
+
+

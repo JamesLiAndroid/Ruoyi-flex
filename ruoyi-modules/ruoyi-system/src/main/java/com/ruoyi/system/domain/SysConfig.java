@@ -6,15 +6,18 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.annotation.Excel;
 import com.ruoyi.common.core.annotation.Excel.ColumnType;
-import com.ruoyi.common.core.core.domain.BaseEntity;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
+
+import java.io.Serial;
 
 /**
  * 参数配置表 sys_config
- * 
+ *
  * @author ruoyi
  */
 public class SysConfig extends BaseEntity
 {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 参数主键 */
@@ -92,7 +95,7 @@ public class SysConfig extends BaseEntity
     {
         this.configType = configType;
     }
-    
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)

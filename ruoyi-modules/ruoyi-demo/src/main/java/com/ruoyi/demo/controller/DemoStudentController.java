@@ -1,8 +1,9 @@
 package com.ruoyi.demo.controller;
 
 import java.util.List;
+
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,10 +13,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.ruoyi.common.core.annotation.Log;
-import com.ruoyi.common.core.core.controller.BaseController;
+import com.ruoyi.common.web.core.BaseController;
 import com.ruoyi.common.core.core.domain.AjaxResult;
-import com.ruoyi.common.core.enums.BusinessType;
 import com.ruoyi.demo.domain.DemoStudent;
 import com.ruoyi.demo.service.IDemoStudentService;
 import com.ruoyi.common.core.utils.poi.ExcelUtil;
@@ -24,7 +23,7 @@ import com.ruoyi.common.core.core.page.TableDataInfo;
 
 /**
  * 学生信息单表(mb)Controller
- * 
+ *
  * @author 数据小王子
  * 2023-07-11
  */
@@ -38,7 +37,7 @@ public class DemoStudentController extends BaseController
     /**
      * 查询学生信息单表(mb)列表
      */
-    @PreAuthorize("@ss.hasPermi('demo:student:list')")
+    @SaCheckPermission("demo:student:list")
     @GetMapping("/list")
     public TableDataInfo list(DemoStudent demoStudent)
     {
@@ -50,8 +49,7 @@ public class DemoStudentController extends BaseController
     /**
      * 导出学生信息单表(mb)列表
      */
-    @PreAuthorize("@ss.hasPermi('demo:student:export')")
-    @Log(title = "学生信息单表(mb)", businessType = BusinessType.EXPORT)
+    @SaCheckPermission("demo:student:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, DemoStudent demoStudent)
     {
@@ -63,7 +61,7 @@ public class DemoStudentController extends BaseController
     /**
      * 获取学生信息单表(mb)详细信息
      */
-    @PreAuthorize("@ss.hasPermi('demo:student:query')")
+    @SaCheckPermission("demo:student:query")
     @GetMapping(value = "/{studentId}")
     public AjaxResult getInfo(@PathVariable("studentId") Long studentId)
     {
@@ -73,8 +71,7 @@ public class DemoStudentController extends BaseController
     /**
      * 新增学生信息单表(mb)
      */
-    @PreAuthorize("@ss.hasPermi('demo:student:add')")
-    @Log(title = "学生信息单表(mb)", businessType = BusinessType.INSERT)
+    @SaCheckPermission("demo:student:add")
     @PostMapping
     public AjaxResult add(@RequestBody DemoStudent demoStudent)
     {
@@ -84,8 +81,7 @@ public class DemoStudentController extends BaseController
     /**
      * 修改学生信息单表(mb)
      */
-    @PreAuthorize("@ss.hasPermi('demo:student:edit')")
-    @Log(title = "学生信息单表(mb)", businessType = BusinessType.UPDATE)
+    @SaCheckPermission("demo:student:edit")
     @PutMapping
     public AjaxResult edit(@RequestBody DemoStudent demoStudent)
     {
@@ -95,9 +91,8 @@ public class DemoStudentController extends BaseController
     /**
      * 删除学生信息单表(mb)
      */
-    @PreAuthorize("@ss.hasPermi('demo:student:remove')")
-    @Log(title = "学生信息单表(mb)", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{studentIds}")
+    @SaCheckPermission("demo:student:remove")
+    @DeleteMapping("/{studentIds}")
     public AjaxResult remove(@PathVariable Long[] studentIds)
     {
         return toAjax(demoStudentService.deleteDemoStudentByStudentIds(studentIds));

@@ -1,5 +1,7 @@
 package com.ruoyi.common.core.exception;
 
+import java.io.Serial;
+
 /**
  * 业务异常
  * 
@@ -7,6 +9,7 @@ package com.ruoyi.common.core.exception;
  */
 public final class ServiceException extends RuntimeException
 {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**
@@ -22,7 +25,6 @@ public final class ServiceException extends RuntimeException
     /**
      * 错误明细，内部调试错误
      *
-     * 和 {@link CommonResult#getDetailMessage()} 一致的设计
      */
     private String detailMessage;
 

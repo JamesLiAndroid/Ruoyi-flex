@@ -20,12 +20,17 @@ import org.apache.commons.lang3.ArrayUtils;
 import com.ruoyi.common.core.config.RuoYiConfig;
 import org.apache.commons.io.FilenameUtils;
 
+import cn.hutool.core.io.FileUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 /**
  * 文件处理工具类
  * 
  * @author ruoyi
  */
-public class FileUtils
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public class FileUtils extends FileUtil
 {
     public static String FILENAME_PATTERN = "[a-zA-Z0-9_\\-\\|\\.\\u4e00-\\u9fa5]+";
 
@@ -74,7 +79,7 @@ public class FileUtils
      */
     public static String writeImportBytes(byte[] data) throws IOException
     {
-        return writeBytes(data, RuoYiConfig.getImportPath());
+        return writeByte(data, RuoYiConfig.getImportPath());
     }
 
     /**
@@ -85,7 +90,7 @@ public class FileUtils
      * @return 目标文件
      * @throws IOException IO异常
      */
-    public static String writeBytes(byte[] data, String uploadDir) throws IOException
+    public static String writeByte(byte[] data, String uploadDir) throws IOException
     {
         FileOutputStream fos = null;
         String pathName = "";

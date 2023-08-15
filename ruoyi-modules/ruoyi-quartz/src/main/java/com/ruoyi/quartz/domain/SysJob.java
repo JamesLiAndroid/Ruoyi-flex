@@ -1,5 +1,6 @@
 package com.ruoyi.quartz.domain;
 
+import java.io.Serial;
 import java.util.Date;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -9,17 +10,18 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.core.annotation.Excel;
 import com.ruoyi.common.core.annotation.Excel.ColumnType;
 import com.ruoyi.common.core.constant.ScheduleConstants;
-import com.ruoyi.common.core.core.domain.BaseEntity;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.quartz.util.CronUtils;
 
 /**
  * 定时任务调度表 sys_job
- * 
+ *
  * @author ruoyi
  */
 public class SysJob extends BaseEntity
 {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 任务ID */

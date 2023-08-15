@@ -3,11 +3,11 @@ package com.ruoyi.demo.domain;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.annotation.Excel;
-import com.ruoyi.common.core.core.domain.TreeEntity;
+import com.ruoyi.common.orm.core.domain.TreeEntity;
 
 /**
  * 产品树表（mb）对象 demo_product
- * 
+ *
  * @author 数据小王子
  * 2023-07-11
  */
@@ -26,30 +26,30 @@ public class DemoProduct extends TreeEntity
     @Excel(name = "产品状态", readConverterExp = "0=正常,1=停用")
     private String status;
 
-    public void setProductId(Long productId) 
+    public void setProductId(Long productId)
     {
         this.productId = productId;
     }
 
-    public Long getProductId() 
+    public Long getProductId()
     {
         return productId;
     }
-    public void setProductName(String productName) 
+    public void setProductName(String productName)
     {
         this.productName = productName;
     }
 
-    public String getProductName() 
+    public String getProductName()
     {
         return productName;
     }
-    public void setStatus(String status) 
+    public void setStatus(String status)
     {
         this.status = status;
     }
 
-    public String getStatus() 
+    public String getStatus()
     {
         return status;
     }

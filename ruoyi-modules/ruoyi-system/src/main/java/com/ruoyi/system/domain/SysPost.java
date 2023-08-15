@@ -7,15 +7,18 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.annotation.Excel;
 import com.ruoyi.common.core.annotation.Excel.ColumnType;
-import com.ruoyi.common.core.core.domain.BaseEntity;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
+
+import java.io.Serial;
 
 /**
  * 岗位表 sys_post
- * 
+ *
  * @author ruoyi
  */
 public class SysPost extends BaseEntity
 {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 岗位序号 */
@@ -105,7 +108,7 @@ public class SysPost extends BaseEntity
     {
         this.flag = flag;
     }
-    
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)

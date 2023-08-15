@@ -8,14 +8,25 @@
         <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
+    <packaging>pom</packaging>
 
     <modules>
+        <module>ruoyi-common-bom</module>
         <module>ruoyi-common-core</module>
-        <module>ruoyi-common-springdoc</module>        
+        <module>ruoyi-common-excel</module>
+        <module>ruoyi-common-json</module>
+        <module>ruoyi-common-log</module>
+        <module>ruoyi-common-orm</module>
+        <module>ruoyi-common-ratelimiter</module>
+        <module>ruoyi-common-redis</module>
+        <module>ruoyi-common-security</module>
+        <module>ruoyi-common-springdoc</module>
+        <module>ruoyi-common-tenant</module>
+        <module>ruoyi-common-translation</module>
+        <module>ruoyi-common-web</module>
     </modules>
 
     <artifactId>ruoyi-common</artifactId>
-    <packaging>pom</packaging>
 
     <description>
         ruoyi-common 公共模块

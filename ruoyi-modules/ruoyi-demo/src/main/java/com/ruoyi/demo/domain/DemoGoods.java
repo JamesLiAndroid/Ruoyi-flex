@@ -6,11 +6,11 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.annotation.Excel;
-import com.ruoyi.common.core.core.domain.BaseEntity;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 
 /**
  * 商品子对象 demo_goods
- * 
+ *
  * @author 数据小王子
  * 2023-07-11
  */
@@ -46,66 +46,66 @@ public class DemoGoods extends BaseEntity
     @Excel(name = "商品种类")
     private String type;
 
-    public void setGoodsId(Long goodsId) 
+    public void setGoodsId(Long goodsId)
     {
         this.goodsId = goodsId;
     }
 
-    public Long getGoodsId() 
+    public Long getGoodsId()
     {
         return goodsId;
     }
-    public void setCustomerId(Long customerId) 
+    public void setCustomerId(Long customerId)
     {
         this.customerId = customerId;
     }
 
-    public Long getCustomerId() 
+    public Long getCustomerId()
     {
         return customerId;
     }
-    public void setName(String name) 
+    public void setName(String name)
     {
         this.name = name;
     }
 
-    public String getName() 
+    public String getName()
     {
         return name;
     }
-    public void setWeight(Long weight) 
+    public void setWeight(Long weight)
     {
         this.weight = weight;
     }
 
-    public Long getWeight() 
+    public Long getWeight()
     {
         return weight;
     }
-    public void setPrice(BigDecimal price) 
+    public void setPrice(BigDecimal price)
     {
         this.price = price;
     }
 
-    public BigDecimal getPrice() 
+    public BigDecimal getPrice()
     {
         return price;
     }
-    public void setDate(Date date) 
+    public void setDate(Date date)
     {
         this.date = date;
     }
 
-    public Date getDate() 
+    public Date getDate()
     {
         return date;
     }
-    public void setType(String type) 
+    public void setType(String type)
     {
         this.type = type;
     }
 
-    public String getType() 
+    public String getType()
     {
         return type;
     }

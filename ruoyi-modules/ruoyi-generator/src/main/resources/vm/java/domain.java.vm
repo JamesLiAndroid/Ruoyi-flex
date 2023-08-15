@@ -3,13 +3,11 @@ package ${packageName}.domain;
 #foreach ($import in $importList)
 import ${import};
 #end
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.annotation.Excel;
+import java.io.Serial;
 #if($table.crud || $table.sub)
-import com.ruoyi.common.core.core.domain.BaseEntity;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 #elseif($table.tree)
-import com.ruoyi.common.core.core.domain.TreeEntity;
 #end
 
 /**
@@ -25,6 +23,7 @@ import com.ruoyi.common.core.core.domain.TreeEntity;
 #end
 public class ${ClassName} extends ${Entity}
         {
+@Serial
 private static final long serialVersionUID = 1L;
 
 #foreach ($column in $columns)

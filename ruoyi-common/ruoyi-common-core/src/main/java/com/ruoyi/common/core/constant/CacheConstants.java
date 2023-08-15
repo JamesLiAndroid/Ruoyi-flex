@@ -8,6 +8,11 @@ package com.ruoyi.common.core.constant;
 public class CacheConstants
 {
     /**
+     * 在线用户 redis key
+     */
+    public static final String ONLINE_TOKEN_KEY = "online_tokens:";
+
+    /**
      * 登录用户 redis key
      */
     public static final String LOGIN_TOKEN_KEY = "login_tokens:";

@@ -5,11 +5,11 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.annotation.Excel;
-import com.ruoyi.common.core.core.domain.BaseEntity;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 
 /**
  * 学生信息单表(mb)对象 demo_student
- * 
+ *
  * @author 数据小王子
  * 2023-07-11
  */
@@ -45,66 +45,66 @@ public class DemoStudent extends BaseEntity
     @Excel(name = "生日", width = 30, dateFormat = "yyyy-MM-dd")
     private Date studentBirthday;
 
-    public void setStudentId(Long studentId) 
+    public void setStudentId(Long studentId)
     {
         this.studentId = studentId;
     }
 
-    public Long getStudentId() 
+    public Long getStudentId()
     {
         return studentId;
     }
-    public void setStudentName(String studentName) 
+    public void setStudentName(String studentName)
     {
         this.studentName = studentName;
     }
 
-    public String getStudentName() 
+    public String getStudentName()
     {
         return studentName;
     }
-    public void setStudentAge(Long studentAge) 
+    public void setStudentAge(Long studentAge)
     {
         this.studentAge = studentAge;
     }
 
-    public Long getStudentAge() 
+    public Long getStudentAge()
     {
         return studentAge;
     }
-    public void setStudentHobby(String studentHobby) 
+    public void setStudentHobby(String studentHobby)
     {
         this.studentHobby = studentHobby;
     }
 
-    public String getStudentHobby() 
+    public String getStudentHobby()
     {
         return studentHobby;
     }
-    public void setStudentSex(String studentSex) 
+    public void setStudentSex(String studentSex)
     {
         this.studentSex = studentSex;
     }
 
-    public String getStudentSex() 
+    public String getStudentSex()
     {
         return studentSex;
     }
-    public void setStudentStatus(String studentStatus) 
+    public void setStudentStatus(String studentStatus)
     {
         this.studentStatus = studentStatus;
     }
 
-    public String getStudentStatus() 
+    public String getStudentStatus()
     {
         return studentStatus;
     }
-    public void setStudentBirthday(Date studentBirthday) 
+    public void setStudentBirthday(Date studentBirthday)
     {
         this.studentBirthday = studentBirthday;
     }
 
-    public Date getStudentBirthday() 
+    public Date getStudentBirthday()
     {
         return studentBirthday;
     }

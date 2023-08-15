@@ -1,18 +1,20 @@
 package com.ruoyi.quartz.domain;
 
+import java.io.Serial;
 import java.util.Date;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.annotation.Excel;
-import com.ruoyi.common.core.core.domain.BaseEntity;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 
 /**
  * 定时任务调度日志表 sys_job_log
- * 
+ *
  * @author ruoyi
  */
 public class SysJobLog extends BaseEntity
 {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** ID */
@@ -128,7 +130,7 @@ public class SysJobLog extends BaseEntity
     {
         this.startTime = startTime;
     }
-    
+
     public Date getStopTime()
     {
         return stopTime;

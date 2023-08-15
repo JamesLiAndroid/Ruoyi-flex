@@ -3,6 +3,8 @@ package com.ruoyi.common.core.exception.base;
 import com.ruoyi.common.core.utils.MessageUtils;
 import com.ruoyi.common.core.utils.StringUtils;
 
+import java.io.Serial;
+
 /**
  * 基础异常
  * 
@@ -10,6 +12,7 @@ import com.ruoyi.common.core.utils.StringUtils;
  */
 public class BaseException extends RuntimeException
 {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**

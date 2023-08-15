@@ -1,12 +1,18 @@
 import request from '@/utils/request'
 
+// pc端固定客户端授权id
+const clientId = 'e5cd7e4891bf95d1d19206ce24a7b32e';
+
 // 登录方法
-export function login(username, password, code, uuid) {
-  const data = {
+export function login(tenantId,username, password, code, uuid) {
+  const params = {
+    tenantId,
     username,
     password,
     code,
-    uuid
+    uuid,
+    clientId: clientId,
+    grantType: 'password'
   }
   return request({
     url: '/login',
@@ -14,7 +20,7 @@ export function login(username, password, code, uuid) {
       isToken: false
     },
     method: 'post',
-    data: data
+    data: params
   })
 }
 

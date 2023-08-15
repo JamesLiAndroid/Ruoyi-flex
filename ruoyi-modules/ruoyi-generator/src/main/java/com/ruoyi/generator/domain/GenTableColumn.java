@@ -1,16 +1,19 @@
 package com.ruoyi.generator.domain;
 
 import jakarta.validation.constraints.NotBlank;
-import com.ruoyi.common.core.core.domain.BaseEntity;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.common.core.utils.StringUtils;
+
+import java.io.Serial;
 
 /**
  * 代码生成业务字段表 gen_table_column
- * 
+ *
  * @author ruoyi
  */
 public class GenTableColumn extends BaseEntity
 {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 编号 */
