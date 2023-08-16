@@ -3,7 +3,7 @@ ruoyi:
   # 名称
   name: RuoYi-Flex
   # 版本
-  version: 4.1.4-SNAPSHOT
+  version: 4.1.4
   # 版权年份
   copyrightYear: 2023
   # 实例演示开关
@@ -246,3 +246,23 @@ tenant:
     - sys_user_post
     - sys_user_role
     - sys_client
+
+--- # Actuator 监控端点的配置项
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: ALWAYS
+    logfile:
+      external-file: ./logs/sys-console.log
+
+--- # websocket
+websocket:
+  enabled: true
+  # 路径
+  path: /resource/websocket
+  # 设置访问源地址
+  allowedOrigins: '*'
