@@ -70,11 +70,6 @@ public class CaptchaController
         }
         RedisUtils.setCacheObject(verifyKey, code, Duration.ofMinutes(Constants.CAPTCHA_EXPIRATION));
 
-//        AjaxResult ajax = AjaxResult.success();
-//        ajax.put("uuid", uuid);
-//        ajax.put("img", captcha.getImageBase64());
-//        return ajax;
-
         captchaVo.setUuid(uuid);
         captchaVo.setImg(captcha.getImageBase64());
         return AjaxResult.success(captchaVo);
