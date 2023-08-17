@@ -41,7 +41,7 @@
       <el-col :sm="24" :lg="12" style="padding-left: 20px">
         <h2>Ruoyi-Flex后台管理框架</h2>
         <p>
-          Ruoyi-Flex是基于RuoYi-Vue v3.8.6、RuoYi-Vue-Plus进行的扩展，集成MyBatis-Flex、JDK17、SpringBootV3、Lombok、Sa-Token、Hutool等优秀开源软件，准备作为未来5年软件开发的底座。本系统可以用于所有的Web应用程序，如网站管理后台、网站会员中心、CMS、CRM、OA、ERP等等，当然，您也可以对她进行深度定制，以做出更强系统。所有前端后台代码封装过后十分精简易上手，出错概率低。同时支持移动客户端访问。系统会陆续更新一些实用功能。
+          Ruoyi-Flex是基于RuoYi-Vue v3.8.6、RuoYi-Vue-Plus进行的扩展，集成MyBatis-Flex、JDK17、SpringBootV3、Lombok、Sa-Token、Hutool、SpringBoot Admin等优秀开源软件，准备作为未来5年软件开发的底座。本系统可以用于所有的Web应用程序，如网站管理后台、网站会员中心、CMS、CRM、OA、ERP等等，当然，您也可以对她进行深度定制，以做出更强系统。所有前端后台代码封装过后十分精简易上手，出错概率低。同时支持移动客户端访问。系统会陆续更新一些实用功能。
         </p>
         <p>
           <b>当前版本:</b> <span>v{{ version }}</span>
@@ -136,6 +136,13 @@
           </div>
           <el-collapse accordion>
 
+            <el-collapse-item title="v4.1.5 - 2023-08-17">
+              <ol>
+                <li>删除原服务监控代码文件</li>
+                <li>集成SpringBoot Admin监控软件</li>
+                <li>SpringBoot Admin集成undertow</li>
+              </ol>
+            </el-collapse-item>
             <el-collapse-item title="v4.1.4 - 2023-08-16">
               <ol>
                 <li>优化登录提示信息</li>
@@ -216,7 +223,7 @@ export default {
   data() {
     return {
       // 版本号
-      version: "4.1.4"
+      version: "4.1.5"
     };
   },
   methods: {
