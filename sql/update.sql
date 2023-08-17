@@ -272,5 +272,8 @@ UPDATE sys_user SET user_type="sys_user";
 
 delete FROM sys_menu WHERE menu_name = "缓存列表"
 
+-- “服务监控”菜单使用SpringBoot-Admin监控框架：
+UPDATE `sys_menu` SET `path`='admin', `component`='monitor/admin/index', `perms`='monitor:admin:list' WHERE  `menu_id`=112;
+
 
 

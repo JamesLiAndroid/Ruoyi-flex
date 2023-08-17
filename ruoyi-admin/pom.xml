@@ -67,6 +67,12 @@
             <artifactId>ruoyi-demo</artifactId>
         </dependency>
 
+        <!--  spring-boot-admin 监控客户端  -->
+        <dependency>
+            <groupId>de.codecentric</groupId>
+            <artifactId>spring-boot-admin-starter-client</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
