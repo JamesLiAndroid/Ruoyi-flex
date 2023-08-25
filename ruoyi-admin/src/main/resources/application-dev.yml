@@ -5,10 +5,7 @@ mybatis-flex:
   # 不支持多包, 如有需要可在注解配置 或 提升扫包等级：com.**.**.mapper
   mapperPackage: com.ruoyi.**.mapper
   # 配置mapper的扫描，找到所有的mapper.xml映射文件
-  mapper-locations: classpath*:mapper/**/*Mapper.xml
-  cacheEnabled: true
-  useGeneratedKeys: true
-  defaultExecutorType: SIMPLE
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
 
   #本部分（Configuration）的配置都为 MyBatis 原生支持的配置，有关配置请参考:https://mybatis.org/mybatis-3/zh/configuration.html#%E8%AE%BE%E7%BD%AE%EF%BC%88settings%EF%BC%89
   configuration:
@@ -24,16 +21,18 @@ mybatis-flex:
     # 关闭日志记录 (可单纯使用 p6spy 分析) org.apache.ibatis.logging.nologging.NoLoggingImpl
     # 默认日志输出 org.apache.ibatis.logging.slf4j.Slf4jImpl
     logImpl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+    cacheEnabled: true
+    useGeneratedKeys: true
+    defaultExecutorType: SIMPLE
 
   # MyBatis-Flex全局配置
   global-config:
     # 是否控制台打印 MyBatis-Flex 的 LOGO 及版本号
-    print-banner: false
+    print-banner: true
     # 逻辑删除数据存在标记值
     normal-value-of-logic-delete: 0
     # 逻辑删除数据存在标记值
     deleted-value-of-logic-delete: 1
-
 
   datasource:
     # 数据源-1
@@ -126,3 +125,21 @@ spring.boot.admin.client:
     service-host-type: IP
   username: ruoyi
   password: 123456
+
+--- # powerjob 配置
+powerjob:
+  worker:
+    # 如何开启调度中心请查看文档教程
+    enabled: true
+    # 需要先在 powerjob 登录页执行应用注册后才能使用
+    app-name: ruoyi-worker
+    # 28080 端口 随着主应用端口飘逸 避免集群冲突
+    port: 2${server.port}
+    protocol: http
+    server-address: 127.0.0.1:7700
+    store-strategy: disk
+    enable-test-mode: false
+    max-appended-wf-context-length: 4096
+    max-result-length: 4096
+
+

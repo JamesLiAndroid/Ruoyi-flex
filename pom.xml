@@ -13,19 +13,18 @@
     <description>Ruoyi-Flex管理系统</description>
 
     <properties>
-        <revision>4.1.5</revision>
+        <revision>4.1.6-SNAPSHOT</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>17</java.version>
-        <spring-boot.version>3.1.2</spring-boot.version>
-        <mybatis-flex.version>1.5.7</mybatis-flex.version>
+        <spring-boot.version>3.1.3</spring-boot.version>
+        <mybatis-flex.version>1.5.8</mybatis-flex.version>
         <satoken.version>1.35.0.RC</satoken.version>
         <mysql.version>8.0.33</mysql.version>
         <maven-jar-plugin.version>3.1.1</maven-jar-plugin.version>
         <HikariCP.version>5.0.1</HikariCP.version>
         <bitwalker.version>1.21</bitwalker.version>
         <kaptcha.version>2.3.3</kaptcha.version>
-        <pagehelper.boot.version>1.4.6</pagehelper.boot.version>
         <pagehelper.version>5.3.3</pagehelper.version>
         <fastjson.version>2.0.34</fastjson.version>
         <oshi.version>6.4.4</oshi.version>
@@ -38,17 +37,19 @@
         <servlet-api.version>6.0.0</servlet-api.version>
         <guava.version>32.1.1-jre</guava.version>
         <flatten-maven-plugin.version>1.5.0</flatten-maven-plugin.version>
-        <springdoc.version>2.1.0</springdoc.version>
+        <springdoc.version>2.2.0</springdoc.version>
         <springdoc-openapi-starter-common.version>2.1.0</springdoc-openapi-starter-common.version>
         <therapi-runtime-javadoc.version>0.15.0</therapi-runtime-javadoc.version>
+        <snakeyaml.version>1.33</snakeyaml.version>
         <lombok.version>1.18.28</lombok.version>
         <mapstruct-plus.version>1.3.5</mapstruct-plus.version>
         <mapstruct-plus.lombok.version>0.2.0</mapstruct-plus.lombok.version>
         <hutool.version>5.8.21</hutool.version>
-        <redisson.version>3.23.2</redisson.version>
+        <redisson.version>3.23.3</redisson.version>
         <lock4j.version>2.2.4</lock4j.version>
         <alibaba-ttl.version>2.14.3</alibaba-ttl.version>
-        <spring-boot-admin.version>3.1.4</spring-boot-admin.version>
+        <spring-boot-admin.version>3.1.5</spring-boot-admin.version>
+        <powerjob.version>4.3.5</powerjob.version>
 
         <!-- 插件版本 -->
         <maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>
@@ -177,11 +178,6 @@
             <!-- pagehelper 分页插件 -->
             <dependency>
                 <groupId>com.github.pagehelper</groupId>
-                <artifactId>pagehelper-spring-boot-starter</artifactId>
-                <version>${pagehelper.boot.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.pagehelper</groupId>
                 <artifactId>pagehelper</artifactId>
                 <version>${pagehelper.version}</version>
             </dependency>
@@ -305,6 +301,13 @@
                 <version>${lombok.version}</version>
             </dependency>
 
+            <!-- 临时修复 snakeyaml 漏洞 -->
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>${snakeyaml.version}</version>
+            </dependency>
+
             <!--redisson-->
             <dependency>
                 <groupId>org.redisson</groupId>
@@ -343,10 +346,29 @@
                 <version>${spring-boot-admin.version}</version>
             </dependency>
 
+            <!-- PowerJob -->
+            <dependency>
+                <groupId>tech.powerjob</groupId>
+                <artifactId>powerjob-worker-spring-boot-starter</artifactId>
+                <version>${powerjob.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tech.powerjob</groupId>
+                <artifactId>powerjob-official-processors</artifactId>
+                <version>${powerjob.version}</version>
+            </dependency>
+
             <!-- 定时任务-->
+<!--            <dependency>-->
+<!--                <groupId>com.ruoyi</groupId>-->
+<!--                <artifactId>ruoyi-quartz</artifactId>-->
+<!--                <version>${revision}</version>-->
+<!--            </dependency>-->
+
+            <!-- PowerJob定时任务处理器-->
             <dependency>
                 <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-quartz</artifactId>
+                <artifactId>ruoyi-job</artifactId>
                 <version>${revision}</version>
             </dependency>
 

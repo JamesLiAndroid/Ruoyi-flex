@@ -53,6 +53,7 @@ logging:
   level:
     com.ruoyi: debug
     org.springframework: warn
+    tech.powerjob.worker.background: warn
   config: classpath:logback.xml
 
 # 用户配置

@@ -22,7 +22,7 @@ public class MyBatisFlexInitConfig implements MyBatisFlexCustomizer {
         FlexGlobalConfig.KeyConfig keyConfig = new FlexGlobalConfig.KeyConfig();
         keyConfig.setKeyType(KeyType.Generator);
         keyConfig.setValue(KeyGenerators.snowFlakeId);
-        //keyConfig.setBefore(true);
+        keyConfig.setBefore(true);
         globalConfig.setKeyConfig(keyConfig);
     }
 }
