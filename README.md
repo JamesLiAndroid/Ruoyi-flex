@@ -78,7 +78,7 @@ Ruoyi-Flex是一套全部开源的快速开发平台，毫无保留给个人及�
 <table>
     <tr>
         <td>1、普通QQ群： 100956531</td>
-        <td>[Ruoyi-Flex交流一群](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=U1qIgMxWK3J8M1yoijJa_2vSQJsNxX4b&authKey=zuVGzQ6ZTsVqeE9TlfULqQYL%2BUdV%2BhERHTW8UjBZdTSYe8mWsGDBtlqlC8YLB%2F0a&noverify=0&group_code=100956531)</td>
+        <td>[Ruoyi-Flex交流一群]</td>
     </tr>
     <tr>
         <td>2、付费微信VIP交流群（需加好友捐助99元）：</td>
