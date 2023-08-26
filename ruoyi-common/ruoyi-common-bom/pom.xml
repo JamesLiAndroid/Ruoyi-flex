@@ -14,7 +14,7 @@
     </description>
 
     <properties>
-        <revision>4.1.6-SNAPSHOT</revision>
+        <revision>4.1.6</revision>
     </properties>
 
     <dependencyManagement>

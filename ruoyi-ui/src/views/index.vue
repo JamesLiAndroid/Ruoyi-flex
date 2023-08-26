@@ -136,6 +136,13 @@
           </div>
           <el-collapse accordion>
 
+            <el-collapse-item title="v4.1.6 - 2023-08-26">
+              <ol>
+                <li>移除ruoyi-quartz模块</li>
+                <li>整合PowerJob分布式任务调度与计算框架</li>
+                <li>PowerJob接入SpringBoot Admin监控</li>
+              </ol>
+            </el-collapse-item>
             <el-collapse-item title="v4.1.5 - 2023-08-17">
               <ol>
                 <li>删除原服务监控代码文件</li>
