@@ -8,7 +8,7 @@
 import IFrame from "@/components/iFrame/index.vue";
 
 export default {
-  name: "PowerJob",
+  name: "poweriob",
   components: {IFrame},
   data() {
     return {
