@@ -131,7 +131,7 @@ public class AuthController {
     @PostMapping("/logout")
     public AjaxResult logout() {
         loginService.logout();
-        return AjaxResult.error("退出成功！");
+        return AjaxResult.success("退出成功！");
     }
 
     /**
