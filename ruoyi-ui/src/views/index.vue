@@ -41,7 +41,7 @@
       <el-col :sm="24" :lg="12" style="padding-left: 20px">
         <h2>Ruoyi-Flex后台管理框架</h2>
         <p>
-          Ruoyi-Flex是基于RuoYi-Vue v3.8.6、RuoYi-Vue-Plus进行的扩展，集成MyBatis-Flex、JDK17、SpringBootV3、Lombok、Sa-Token、Hutool、SpringBoot Admin、PowerJob、Vue3等优秀开源软件，准备作为未来5年软件开发的底座。本系统可以用于所有的Web应用程序，如网站管理后台、网站会员中心、CMS、CRM、OA、ERP等等，当然，您也可以对她进行深度定制，以做出更强系统。所有前端后台代码封装过后十分精简易上手，出错概率低。同时支持移动客户端访问。系统会陆续更新一些实用功能。
+          Ruoyi-Flex是基于RuoYi-Vue v3.8.6、RuoYi-Vue-Plus进行的扩展，集成MyBatis-Flex、JDK17、SpringBootV3、Lombok、Sa-Token、Hutool、SpringBoot Admin、PowerJob、Vue3、element-plus等优秀开源软件，准备作为未来5年软件开发的底座。本系统可以用于所有的Web应用程序，如网站管理后台、网站会员中心、CMS、CRM、OA、ERP等等，当然，您也可以对她进行深度定制，以做出更强系统。所有前端后台代码封装过后十分精简易上手，出错概率低。同时支持移动客户端访问。系统会陆续更新一些实用功能。
         </p>
         <p>
           <b>当前版本:</b> <span>v{{ version }}</span>
@@ -139,6 +139,16 @@
           </template>
           <el-collapse accordion>
 
+            <el-collapse-item title="v4.1.7 - 2023-09-05">
+              <ol>
+                <li>升级mybatis-flex到V1.6.0版本</li>
+                <li>删除不再使用的quartz前端代码</li>
+                <li>添加微信VIP交流群</li>
+                <li>修改bug</li>
+                <li>前端代码从vue2升级到vue3</li>
+                <li>升级Element UI到Element-Plus</li>
+              </ol>
+            </el-collapse-item>
             <el-collapse-item title="v4.1.6 - 2023-08-26">
               <ol>
                 <li>移除ruoyi-quartz模块</li>
@@ -228,7 +238,7 @@
 </template>
 
 <script setup>
-const version = ref('4.1.6')
+const version = ref('4.1.7')
 
 function goTarget(url) {
   window.open(url, '__blank')
