@@ -1,18 +1,18 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="产品名称" prop="productName">
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入产品名称"
           clearable
-          @keyup.enter.native="handleQuery"
+          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="产品状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择产品状态" clearable>
           <el-option
-            v-for="dict in dict.type.sys_common_status"
+            v-for="dict in sys_common_status"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -20,8 +20,8 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-	    <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -30,8 +30,7 @@
         <el-button
           type="primary"
           plain
-          icon="el-icon-plus"
-          size="mini"
+          icon="Plus"
           @click="handleAdd"
           v-hasPermi="['demo:product:add']"
         >新增</el-button>
@@ -40,12 +39,11 @@
         <el-button
           type="info"
           plain
-          icon="el-icon-sort"
-          size="mini"
+          icon="Sort"
           @click="toggleExpandAll"
         >展开/折叠</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table
@@ -58,42 +56,31 @@
     >
       <el-table-column label="产品名称" align="center" prop="productName" />
       <el-table-column label="产品状态" align="center" prop="status">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.sys_common_status" :value="scope.row.status"/>
+        <template #default="scope">
+          <dict-tag :options="sys_common_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['demo:product:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-plus"
-            @click="handleAdd(scope.row)"
-            v-hasPermi="['demo:product:add']"
-          >新增</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['demo:product:remove']"
-          >删除</el-button>
+        <template #default="scope">
+          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['demo:product:edit']">修改</el-button>
+          <el-button link type="primary" icon="Plus" @click="handleAdd(scope.row)" v-hasPermi="['demo:product:add']">新增</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['demo:product:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <!-- 添加或修改产品树表（mb）对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
+      <el-form ref="productRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="父产品id" prop="parentId">
-          <treeselect v-model="form.parentId" :options="productOptions" :normalizer="normalizer" placeholder="请选择父产品id" />
+          <el-tree-select
+            v-model="form.parentId"
+            :data="productOptions"
+            :props="{ value: 'productId', label: 'productName', children: 'children' }"
+            value-key="productId"
+            placeholder="请选择父产品id"
+            check-strictly
+          />
         </el-form-item>
         <el-form-item label="产品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入产品名称" />
@@ -104,7 +91,7 @@
         <el-form-item label="产品状态" prop="status">
           <el-select v-model="form.status" placeholder="请选择产品状态">
             <el-option
-              v-for="dict in dict.type.sys_common_status"
+              v-for="dict in sys_common_status"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
@@ -112,174 +99,159 @@
           </el-select>
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
-      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
 
-<script>
+<script setup name="Product">
 import { listProduct, getProduct, delProduct, addProduct, updateProduct } from "@/api/demo/product";
-import Treeselect from "@riophae/vue-treeselect";
-import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
-export default {
-  name: "Product",
-  dicts: ['sys_common_status'],
-  components: {
-    Treeselect
+const { proxy } = getCurrentInstance();
+const { sys_common_status } = proxy.useDict('sys_common_status');
+
+// 树表表格数据
+const productList = ref([]);
+// 树选项
+const productOptions = ref([]);
+// 是否显示弹出层
+const open = ref(false);
+// 遮罩层
+const loading = ref(true);
+// 显示搜索条件
+const showSearch = ref(true);
+// 弹出层标题
+const title = ref("");
+// 是否展开，默认全部展开
+const isExpandAll = ref(true);
+// 重新渲染表格状态
+const refreshTable = ref(true);
+
+const data = reactive({
+  form: {},
+  queryParams: {
+    productName: null,
+    status: null
   },
-  data() {
-    return {
-      // 遮罩层
-      loading: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 产品树表（mb）表格数据
-      productList: [],
-      // 产品树表（mb）树选项
-      productOptions: [],
-      // 弹出层标题
-      title: "",
-      // 是否显示弹出层
-      open: false,
-      // 是否展开，默认全部展开
-      isExpandAll: true,
-      // 重新渲染表格状态
-      refreshTable: true,
-      // 查询参数
-      queryParams: {
-        productName: null,
-        status: null
-      },
-      // 表单参数
-      form: {},
-      // 表单校验
-      rules: {
-      }
-    };
-  },
-  created() {
-    this.getList();
-  },
-  methods: {
-    /** 查询产品树表（mb）列表 */
-    getList() {
-      this.loading = true;
-      listProduct(this.queryParams).then(response => {
-        this.productList = this.handleTree(response.data, "productId", "parentId");
-        this.loading = false;
-      });
-    },
-    /** 转换产品树表（mb）数据结构 */
-    normalizer(node) {
-      if (node.children && !node.children.length) {
-        delete node.children;
-      }
-      return {
-        id: node.productId,
-        label: node.productName,
-        children: node.children
-      };
-    },
-	/** 查询产品树表（mb）下拉树结构 */
-    getTreeselect() {
-      listProduct().then(response => {
-        this.productOptions = [];
-        const data = { productId: 0, productName: '顶级节点', children: [] };
-        data.children = this.handleTree(response.data, "productId", "parentId");
-        this.productOptions.push(data);
-      });
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false;
-      this.reset();
-    },
-    // 表单重置
-    reset() {
-      this.form = {
-        productId: null,
-        parentId: null,
-        productName: null,
-        orderNum: null,
-        status: null
-      };
-      this.resetForm("form");
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.getList();
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
-    },
-    /** 新增按钮操作 */
-    handleAdd(row) {
-      this.reset();
-      this.getTreeselect();
-      if (row != null && row.productId) {
-        this.form.parentId = row.productId;
-      } else {
-        this.form.parentId = 0;
-      }
-      this.open = true;
-      this.title = "添加产品树表（mb）";
-    },
-    /** 展开/折叠操作 */
-    toggleExpandAll() {
-      this.refreshTable = false;
-      this.isExpandAll = !this.isExpandAll;
-      this.$nextTick(() => {
-        this.refreshTable = true;
-      });
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset();
-      this.getTreeselect();
-      if (row != null) {
-        this.form.parentId = row.productId;
-      }
-      getProduct(row.productId).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "修改产品树表（mb）";
-      });
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.productId != null) {
-            updateProduct(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addProduct(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
-          }
-        }
-      });
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      this.$modal.confirm('是否确认删除产品树表（mb）编号为"' + row.productId + '"的数据项？').then(function() {
-        return delProduct(row.productId);
-      }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
-    }
+  rules: {
   }
-};
+});
+
+const { queryParams, form, rules } = toRefs(data);
+
+/** 查询产品树表（mb）列表 */
+function getList() {
+  loading.value = true;
+  listProduct(queryParams.value).then(response => {
+    productList.value = proxy.handleTree(response.data, "productId", "parentId");
+    loading.value = false;
+  });
+}
+
+// 取消按钮
+function cancel() {
+  open.value = false;
+  reset();
+}
+
+// 表单重置
+function reset() {
+  form.value = {
+    productId: null,
+    parentId: null,
+    productName: null,
+    orderNum: null,
+    status: null
+  };
+  proxy.resetForm("productRef");
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  getList();
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  proxy.resetForm("queryRef");
+  handleQuery();
+}
+
+/** 新增按钮操作 */
+async function handleAdd(row) {
+  reset();
+  await listProduct().then(response => {
+    productOptions.value = proxy.handleTree(response.data, "productId");
+  });
+  if (row != null && row.productId) {
+    form.value.parentId = row.productId;
+  } else {
+    form.value.parentId = 0;
+  }
+  open.value = true;
+  title.value = "添加产品树表（mb）";
+}
+
+/** 展开/折叠操作 */
+function toggleExpandAll() {
+  refreshTable.value = false;
+  isExpandAll.value = !isExpandAll.value;
+  nextTick(() => {
+    refreshTable.value = true;
+  });
+}
+
+/** 修改按钮操作 */
+async function handleUpdate(row) {
+  reset();
+  await listProduct().then(response => {
+    productOptions.value = proxy.handleTree(response.data, "productId");
+  });
+  if (row != null) {
+    form.value.parentId = row.productId;
+  }
+  getProduct(row.productId).then(response => {
+    form.value = response.data;
+    open.value = true;
+    title.value = "修改产品树表（mb）";
+  });
+}
+
+/** 提交按钮 */
+function submitForm() {
+  proxy.$refs["productRef"].validate(valid => {
+    if (valid) {
+      if (form.value.productId != null) {
+        updateProduct(form.value).then(response => {
+          proxy.$modal.msgSuccess("修改成功");
+          open.value = false;
+          getList();
+        });
+      } else {
+        addProduct(form.value).then(response => {
+          proxy.$modal.msgSuccess("新增成功");
+          open.value = false;
+          getList();
+        });
+      }
+    }
+  });
+}
+
+/** 删除按钮操作 */
+function handleDelete(row) {
+  proxy.$modal.confirm('是否确认删除产品树表（mb）编号为"' + row.productId + '"的数据项？').then(function() {
+    return delProduct(row.productId);
+  }).then(() => {
+    getList();
+    proxy.$modal.msgSuccess("删除成功");
+  }).catch(() => {});
+}
+
+getList();
 </script>

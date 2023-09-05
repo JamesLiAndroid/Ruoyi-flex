@@ -25,16 +25,10 @@
   </div>
 </template>
 
-<script>
-
-export default {
-  name: 'Page404',
-  computed: {
-    message() {
-      return '找不到网页！'
-    }
-  }
-}
+<script setup>
+let message = computed(() => {
+  return '找不到网页！'
+})
 </script>
 
 <style lang="scss" scoped>

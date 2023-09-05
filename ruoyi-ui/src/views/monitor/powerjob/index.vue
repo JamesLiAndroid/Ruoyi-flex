@@ -4,19 +4,9 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import IFrame from "@/components/iFrame/index.vue";
 
-export default {
-  name: "poweriob",
-  components: {IFrame},
-  data() {
-    return {
-      url: String
-    };
-  },
-  created() {
-    this.url = process.env.VUE_APP_POWERJOB_ADMIN;
-  }
-};
+const url = ref(import.meta.env.VITE_APP_POWERJOB_ADMIN);
+
 </script>

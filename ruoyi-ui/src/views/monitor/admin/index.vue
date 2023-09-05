@@ -4,19 +4,9 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import IFrame from "@/components/iFrame/index.vue";
 
-export default {
-  name: "admin",
-  components: {IFrame},
-  data() {
-    return {
-      url: String
-    };
-  },
-  created() {
-    this.url = process.env.VUE_APP_MONITRO_ADMIN;
-  }
-};
+const url = ref(import.meta.env.VITE_APP_MONITRO_ADMIN);
+
 </script>

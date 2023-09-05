@@ -48,7 +48,7 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
     @DataScope(deptAlias = "d")
     public List<SysDept> selectDeptList(SysDept dept) {
         // 只查询未禁用部门
-        dept.setStatus(UserConstants.DEPT_NORMAL);
+        //dept.setStatus(UserConstants.DEPT_NORMAL);
         return deptMapper.selectDeptList(dept);
     }
 

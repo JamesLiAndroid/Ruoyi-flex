@@ -17,6 +17,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.Arrays;
+
 /**
  * 权限安全配置
  *
@@ -38,12 +40,32 @@ public class SecurityConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         // 注册路由拦截器，自定义验证规则
         registry.addInterceptor(new SaInterceptor(handler -> {
-                AllUrlHandler allUrlHandler = SpringUtils.getBean(AllUrlHandler.class);
+                //AllUrlHandler allUrlHandler = SpringUtils.getBean(AllUrlHandler.class);
                 // 登录验证 -- 排除多个路径
                 SaRouter
                     // 获取所有的
-                    .match(allUrlHandler.getUrls())
-                    // 对未排除的路径进行检查
+                    //.match(allUrlHandler.getUrls())  // 拦截的 path 列表
+                    .match("/**")
+                    .notMatch(
+                        Arrays.asList(
+                                "/*.html",
+                                "/**/*.html",
+                                "/**/*.css",
+                                "/**/*.js",
+                                "/**/*.css",
+                                "/**/*.js",
+                                "/profile/**",
+                                "/favicon.ico",
+                                "/error",
+                                "/*/api-docs",
+                                "/*/api-docs/**",
+                                "/actuator",
+                                "/actuator/**",
+                                "/login",
+                                "/register",
+                                "/captchaImage",
+                                "/captcha/get",
+                                "/captcha/check"))
                     .check(() -> {
                         // 检查是否登录 是否有token
                         StpUtil.checkLogin();
@@ -51,9 +73,9 @@ public class SecurityConfig implements WebMvcConfigurer {
                         //TODO :以后完善多平台登录校验clientID功能
 
                     });
-            })).addPathPatterns("/**")
+            })).addPathPatterns("/**");
             // 排除不需要拦截的路径
-            .excludePathPatterns(securityProperties.getExcludes());
+            //.excludePathPatterns(securityProperties.getExcludes());
 
     }
 }
