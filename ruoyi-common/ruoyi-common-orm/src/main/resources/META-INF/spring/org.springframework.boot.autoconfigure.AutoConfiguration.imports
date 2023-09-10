@@ -1,4 +1,2 @@
 com.ruoyi.common.orm.config.PagehelperConfig
-com.ruoyi.common.orm.config.MyBatisFlexInitConfig
-com.ruoyi.common.orm.config.MyConfigurationCustomizer
 com.ruoyi.common.orm.config.MyBatisFlexConfig
