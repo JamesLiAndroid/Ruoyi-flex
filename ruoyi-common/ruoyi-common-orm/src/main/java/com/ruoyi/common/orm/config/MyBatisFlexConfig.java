@@ -1,14 +1,5 @@
 package com.ruoyi.common.orm.config;
 
-//import cn.hutool.core.net.NetUtil;
-//import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
-//import com.baomidou.mybatisplus.core.incrementer.DefaultIdentifierGenerator;
-//import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
-//import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-//import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
-//import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
-//import org.dromara.common.mybatis.handler.InjectionMetaObjectHandler;
-//import org.dromara.common.mybatis.interceptor.PlusDataPermissionInterceptor;
 import com.mybatisflex.core.audit.AuditManager;
 import com.mybatisflex.core.datasource.DataSourceDecipher;
 import com.ruoyi.common.orm.decipher.Decipher;
@@ -40,7 +31,7 @@ public class MyBatisFlexConfig {
 
         //设置 SQL 审计收集器
         AuditManager.setMessageCollector(auditMessage ->
-            logger.info("{},{}ms", auditMessage.getFullSql()
+            logger.info("{},耗费{}ms", auditMessage.getFullSql()
                 , auditMessage.getElapsedTime())
         );
     }

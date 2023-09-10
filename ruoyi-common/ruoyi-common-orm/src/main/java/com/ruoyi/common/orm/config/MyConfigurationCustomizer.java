@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Configuration;
 public class MyConfigurationCustomizer implements ConfigurationCustomizer {
     @Override
     public void customize(FlexConfiguration configuration) {
+        //mybatis实现的打印sql到控制台，便于调试
         configuration.setLogImpl(StdOutImpl.class);
     }
 }
