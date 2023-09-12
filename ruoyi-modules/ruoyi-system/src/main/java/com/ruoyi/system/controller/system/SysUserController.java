@@ -146,8 +146,8 @@ public class SysUserController extends BaseController {
         }
         user.setCreateBy(LoginHelper.getUserId());
         user.setPassword(BCrypt.hashpw(user.getPassword()));
-        SysUser sysUser = MapstructUtils.convert(user, SysUser.class);
-        return toAjax(userService.insertUser(sysUser));
+        //SysUser sysUser = MapstructUtils.convert(user, SysUser.class);
+        return toAjax(userService.insertUser(user));
     }
 
     /**
