@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.io.IOUtils;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.web.core.BaseController;
 import com.ruoyi.common.core.core.domain.AjaxResult;
-import com.ruoyi.common.core.core.page.TableDataInfo;
 import com.ruoyi.common.core.core.text.Convert;
 import com.ruoyi.generator.domain.GenTable;
 import com.ruoyi.generator.domain.GenTableColumn;

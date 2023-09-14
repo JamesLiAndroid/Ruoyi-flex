@@ -26,6 +26,11 @@ public class DemoProduct extends TreeEntity
     @Excel(name = "产品状态", readConverterExp = "0=正常,1=停用")
     private String status;
 
+    /**
+     * 备注
+     */
+    private String remark;
+
     public void setProductId(Long productId)
     {
         this.productId = productId;
@@ -52,6 +57,14 @@ public class DemoProduct extends TreeEntity
     public String getStatus()
     {
         return status;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

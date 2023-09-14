@@ -32,6 +32,11 @@ public class SysDictType extends BaseEntity
     @Excel(name = "字典类型")
     private String dictType;
 
+    /**
+     * 备注
+     */
+    private String remark;
+
     public Long getDictId()
     {
         return dictId;
@@ -64,6 +69,14 @@ public class SysDictType extends BaseEntity
     public void setDictType(String dictType)
     {
         this.dictType = dictType;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

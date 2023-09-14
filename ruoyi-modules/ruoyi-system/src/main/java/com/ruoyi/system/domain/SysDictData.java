@@ -51,6 +51,11 @@ public class SysDictData extends BaseEntity
     @Excel(name = "是否默认", readConverterExp = "Y=是,N=否")
     private String isDefault;
 
+    /**
+     * 备注
+     */
+    private String remark;
+
     public Long getDictCode()
     {
         return dictCode;
@@ -141,6 +146,14 @@ public class SysDictData extends BaseEntity
     public void setIsDefault(String isDefault)
     {
         this.isDefault = isDefault;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

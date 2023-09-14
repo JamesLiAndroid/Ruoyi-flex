@@ -3,6 +3,7 @@ package com.ruoyi.common.orm.config;
 import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.core.FlexGlobalConfig;
 import com.mybatisflex.core.audit.AuditManager;
+import com.mybatisflex.core.audit.ConsoleMessageCollector;
 import com.mybatisflex.core.datasource.DataSourceDecipher;
 import com.mybatisflex.core.keygen.KeyGenerators;
 import com.mybatisflex.core.mybatis.FlexConfiguration;
@@ -30,20 +31,6 @@ import org.springframework.context.annotation.Configuration;
 public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCustomizer {
 
     private static final Logger logger = LoggerFactory.getLogger("mybatis-flex-sql");
-
-//    /**
-//     * SQL 打印
-//     */
-//    public MyBatisFlexConfig() {
-//        //开启审计功能
-//        AuditManager.setAuditEnable(true);
-//
-//        //设置 SQL 审计收集器
-//        AuditManager.setMessageCollector(auditMessage ->
-//            logger.info("{},耗费{}ms", auditMessage.getFullSql()
-//                , auditMessage.getElapsedTime())
-//        );
-//    }
 
     /**
      * 数据源解密
@@ -76,6 +63,13 @@ public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCu
         // 注册全局数据填充监听器
         globalConfig.registerInsertListener(new EntityInsertListener(), BaseEntity.class);
         globalConfig.registerUpdateListener(new EntityUpdateListener(), BaseEntity.class);
+
+        // 开启审计功能
+        AuditManager.setAuditEnable(true);
+//        AuditManager.setMessageFactory(new AuditMessageFactory());
+        // 设置 SQL 审计收集器
+        AuditManager.setMessageCollector(new ConsoleMessageCollector());
+
 
     }
 

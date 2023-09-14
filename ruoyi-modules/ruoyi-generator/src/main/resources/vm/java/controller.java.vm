@@ -1,6 +1,8 @@
 package ${packageName}.controller;
 
 import java.util.List;
+
+import com.ruoyi.common.orm.core.page.TableDataInfo;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +22,6 @@ import ${packageName}.service.I${ClassName}Service;
 import com.ruoyi.common.core.core.utils.poi.ExcelUtil;
 
 #if($table.crud || $table.sub)
-import com.ruoyi.common.core.core.page.TableDataInfo;
 #elseif($table.tree)
 #end
 

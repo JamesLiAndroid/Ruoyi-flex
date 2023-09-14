@@ -38,6 +38,11 @@ public class DemoCustomer extends BaseEntity
     @Excel(name = "客户生日", width = 30, dateFormat = "yyyy-MM-dd")
     private Date birthday;
 
+    /**
+     * 备注
+     */
+    private String remark;
+
     /** 商品子信息 */
     private List<DemoGoods> demoGoodsList;
 
@@ -95,6 +100,14 @@ public class DemoCustomer extends BaseEntity
     public void setDemoGoodsList(List<DemoGoods> demoGoodsList)
     {
         this.demoGoodsList = demoGoodsList;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

@@ -34,6 +34,11 @@ public class SysNotice extends BaseEntity
     /** 公告状态（0正常 1关闭） */
     private String status;
 
+    /**
+     * 备注
+     */
+    private String remark;
+
     public Long getNoticeId()
     {
         return noticeId;
@@ -85,6 +90,14 @@ public class SysNotice extends BaseEntity
     public String getStatus()
     {
         return status;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

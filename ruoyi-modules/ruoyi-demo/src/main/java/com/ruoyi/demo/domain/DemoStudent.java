@@ -45,6 +45,11 @@ public class DemoStudent extends BaseEntity
     @Excel(name = "生日", width = 30, dateFormat = "yyyy-MM-dd")
     private Date studentBirthday;
 
+    /**
+     * 备注
+     */
+    private String remark;
+
     public void setStudentId(Long studentId)
     {
         this.studentId = studentId;
@@ -107,6 +112,14 @@ public class DemoStudent extends BaseEntity
     public Date getStudentBirthday()
     {
         return studentBirthday;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

@@ -46,6 +46,11 @@ public class DemoGoods extends BaseEntity
     @Excel(name = "商品种类")
     private String type;
 
+    /**
+     * 备注
+     */
+    private String remark;
+
     public void setGoodsId(Long goodsId)
     {
         this.goodsId = goodsId;
@@ -108,6 +113,14 @@ public class DemoGoods extends BaseEntity
     public String getType()
     {
         return type;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

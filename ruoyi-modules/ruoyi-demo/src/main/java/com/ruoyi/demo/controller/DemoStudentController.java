@@ -3,6 +3,7 @@ package com.ruoyi.demo.controller;
 import java.util.List;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,8 +19,6 @@ import com.ruoyi.common.core.core.domain.AjaxResult;
 import com.ruoyi.demo.domain.DemoStudent;
 import com.ruoyi.demo.service.IDemoStudentService;
 import com.ruoyi.common.core.utils.poi.ExcelUtil;
-
-import com.ruoyi.common.core.core.page.TableDataInfo;
 
 /**
  * 学生信息单表(mb)Controller

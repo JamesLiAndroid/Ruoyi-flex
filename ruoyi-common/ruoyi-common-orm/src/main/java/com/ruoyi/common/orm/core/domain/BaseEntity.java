@@ -34,6 +34,7 @@ public class BaseEntity implements Serializable {
     /**
      * 创建部门
      */
+    @Column(ignore = true)
     private Long createDept;
 
     /**
@@ -57,11 +58,6 @@ public class BaseEntity implements Serializable {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
-
-    /**
-     * 备注
-     */
-    private String remark;
 
     /**
      * 请求参数

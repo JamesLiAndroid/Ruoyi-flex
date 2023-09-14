@@ -101,6 +101,11 @@ public class SysUser extends TenantEntity
     /** 角色ID */
     private Long roleId;
 
+    /**
+     * 备注
+     */
+    private String remark;
+
     public SysUser()
     {
 
@@ -327,6 +332,14 @@ public class SysUser extends TenantEntity
     public void setRoleId(Long roleId)
     {
         this.roleId = roleId;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

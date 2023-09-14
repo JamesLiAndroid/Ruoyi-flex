@@ -5,8 +5,8 @@ import java.util.Date;
 import java.util.List;
 
 import com.ruoyi.common.core.core.page.PageDomain;
-import com.ruoyi.common.core.core.page.TableDataInfo;
 import com.ruoyi.common.core.core.page.TableSupport;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.WebDataBinder;
