@@ -42,12 +42,18 @@ public interface ISysConfigService extends IService<SysConfig>
     /**
      * 查询参数配置列表
      *
-     * @param config 参数配置信息
+     * @param configBo 参数配置信息
      * @return 参数配置集合
      */
-    List<SysConfigVo> selectConfigList(SysConfigBo config);
+    List<SysConfigVo> selectConfigList(SysConfigBo configBo);
 
-    TableDataInfo<SysConfigVo> selectConfigPage(SysConfigBo config);
+    /**
+     * 分页查询参数配置列表
+     *
+     * @param configBo 参数配置信息
+     * @return 参数配置集合
+     */
+    TableDataInfo<SysConfigVo> selectConfigPage(SysConfigBo configBo);
 
     /**
      * 新增参数配置
@@ -60,10 +66,10 @@ public interface ISysConfigService extends IService<SysConfig>
     /**
      * 修改参数配置
      *
-     * @param config 参数配置信息
+     * @param configBo 参数配置信息
      * @return 结果
      */
-    boolean updateConfig(SysConfigBo config);
+    boolean updateConfig(SysConfigBo configBo);
 
     /**
      * 批量删除参数信息
@@ -80,8 +86,8 @@ public interface ISysConfigService extends IService<SysConfig>
     /**
      * 校验参数键名是否唯一
      *
-     * @param config 参数信息
+     * @param configBo 参数信息
      * @return 结果
      */
-    boolean checkConfigKeyUnique(SysConfigBo config);
+    boolean checkConfigKeyUnique(SysConfigBo configBo);
 }

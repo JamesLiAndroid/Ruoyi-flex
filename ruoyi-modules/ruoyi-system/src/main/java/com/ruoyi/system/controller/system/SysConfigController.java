@@ -34,8 +34,7 @@ import com.ruoyi.system.service.ISysConfigService;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/config")
-public class SysConfigController extends BaseController
-{
+public class SysConfigController extends BaseController {
     @Resource
     private ISysConfigService configService;
 
@@ -44,8 +43,7 @@ public class SysConfigController extends BaseController
      */
     @SaCheckPermission("system:config:list")
     @GetMapping("/list")
-    public TableDataInfo list(SysConfigBo config)
-    {
+    public TableDataInfo<SysConfigVo> list(SysConfigBo config) {
         return configService.selectConfigPage(config);
     }
 
@@ -55,8 +53,7 @@ public class SysConfigController extends BaseController
     @Log(title = "参数管理", businessType = BusinessType.EXPORT)
     @SaCheckPermission("system:config:export")
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysConfigBo config)
-    {
+    public void export(HttpServletResponse response, SysConfigBo config) {
         List<SysConfigVo> list = configService.selectConfigList(config);
         ExcelUtil.exportExcel(list, "参数数据", SysConfigVo.class, response);
     }
@@ -66,8 +63,7 @@ public class SysConfigController extends BaseController
      */
     @SaCheckPermission("system:config:query")
     @GetMapping(value = "/{configId}")
-    public R<SysConfigVo> getInfo(@PathVariable Long configId)
-    {
+    public R<SysConfigVo> getInfo(@PathVariable Long configId) {
         return R.ok(configService.selectConfigById(configId));
     }
 
@@ -76,8 +72,7 @@ public class SysConfigController extends BaseController
      */
     @SaCheckPermission("system:config:query")
     @GetMapping(value = "/configKey/{configKey}")
-    public R<Void> getConfigKey(@PathVariable String configKey)
-    {
+    public R<Void> getConfigKey(@PathVariable String configKey) {
         return R.ok(configService.selectConfigByKey(configKey));
     }
 
@@ -87,13 +82,14 @@ public class SysConfigController extends BaseController
     @SaCheckPermission("system:config:add")
     @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public R<Void>  add(@Validated @RequestBody SysConfigBo config)
-    {
-        if (!configService.checkConfigKeyUnique(config))
-        {
+    public R<Void> add(@Validated @RequestBody SysConfigBo config) {
+        if (!configService.checkConfigKeyUnique(config)) {
             return R.fail("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
-        configService.insertConfig(config);
+        int insertedRows = configService.insertConfig(config);
+        if (insertedRows != 1) {
+            return R.fail("新增参数记录失败！");
+        }
         return R.ok();
     }
 
@@ -103,13 +99,14 @@ public class SysConfigController extends BaseController
     @SaCheckPermission("system:config:edit")
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public R<Void> edit(@Validated @RequestBody SysConfigBo config)
-    {
-        if (!configService.checkConfigKeyUnique(config))
-        {
+    public R<Void> edit(@Validated @RequestBody SysConfigBo config) {
+        if (!configService.checkConfigKeyUnique(config)) {
             return R.fail("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
-        configService.updateConfig(config);
+        boolean updated = configService.updateConfig(config);
+        if (!updated) {
+            R.fail("修改参数'" + config.getConfigName() + "'失败!");
+        }
         return R.ok();
     }
 
@@ -119,8 +116,7 @@ public class SysConfigController extends BaseController
     @SaCheckPermission("system:config:remove")
     @Log(title = "参数管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{configIds}")
-    public R<Void> remove(@PathVariable Long[] configIds)
-    {
+    public R<Void> remove(@PathVariable Long[] configIds) {
         configService.deleteConfigByIds(configIds);
         return R.ok();
     }
@@ -131,8 +127,7 @@ public class SysConfigController extends BaseController
     @SaCheckPermission("system:config:remove")
     @Log(title = "参数管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
-    public R<Void> refreshCache()
-    {
+    public R<Void> refreshCache() {
         configService.resetConfigCache();
         return R.ok();
     }

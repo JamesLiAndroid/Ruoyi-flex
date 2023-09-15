@@ -18,7 +18,6 @@ import java.util.Date;
  * @author Michelle.Chung
  */
 @Data
-@AutoMapper(target = SysNotice.class)
 public class SysNoticeVo implements Serializable {
 
     @Serial

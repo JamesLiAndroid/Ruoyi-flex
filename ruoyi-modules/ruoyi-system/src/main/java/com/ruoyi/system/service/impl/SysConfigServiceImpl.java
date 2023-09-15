@@ -28,6 +28,7 @@ import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.system.domain.SysConfig;
 import com.ruoyi.system.mapper.SysConfigMapper;
 import com.ruoyi.system.service.ISysConfigService;
+import org.springframework.transaction.annotation.Transactional;
 
 import static com.ruoyi.system.domain.table.SysConfigTableDef.SYS_CONFIG;
 
@@ -156,7 +157,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      * 新增参数配置
      *
      * @param configBo 参数配置信息
-     * @return 结果
+     * @return 插入行数
      */
     @CachePut(cacheNames = CacheNames.SYS_CONFIG, key = "#configBo.configKey")
     @Override
@@ -174,7 +175,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      * 修改参数配置
      *
      * @param configBo 参数配置信息
-     * @return 结果
+     * @return true 更新成功，false 更新失败。
      */
     @CachePut(cacheNames = CacheNames.SYS_CONFIG, key = "#configBo.configKey")
     @Override
@@ -194,6 +195,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      * @param configIds 需要删除的参数ID
      */
     @Override
+    @Transactional
     public void deleteConfigByIds(Long[] configIds) {
         for (Long configId : configIds) {
             SysConfigVo config = selectConfigById(configId);

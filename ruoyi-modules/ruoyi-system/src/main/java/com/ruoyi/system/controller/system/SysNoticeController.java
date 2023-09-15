@@ -1,12 +1,12 @@
 package com.ruoyi.system.controller.system;
 
-import java.util.List;
-
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.ruoyi.common.core.core.domain.R;
 import com.ruoyi.common.log.annotation.Log;
 import com.ruoyi.common.log.enums.BusinessType;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
-import com.ruoyi.common.security.utils.LoginHelper;
+import com.ruoyi.system.domain.bo.SysNoticeBo;
+import com.ruoyi.system.domain.vo.SysNoticeVo;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -19,8 +19,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.web.core.BaseController;
-import com.ruoyi.common.core.core.domain.AjaxResult;
-import com.ruoyi.system.domain.SysNotice;
 import com.ruoyi.system.service.ISysNoticeService;
 
 /**
@@ -42,11 +40,9 @@ public class SysNoticeController extends BaseController
      */
     @SaCheckPermission("system:notice:list")
     @GetMapping("/list")
-    public TableDataInfo list(SysNotice notice)
+    public TableDataInfo<SysNoticeVo> list(SysNoticeBo noticeBo)
     {
-        startPage();
-        List<SysNotice> list = noticeService.selectNoticeList(notice);
-        return getDataTable(list);
+       return  noticeService.selectConfigPage(noticeBo);
     }
 
     /**
@@ -54,9 +50,9 @@ public class SysNoticeController extends BaseController
      */
     @SaCheckPermission("system:notice:query")
     @GetMapping(value = "/{noticeId}")
-    public AjaxResult getInfo(@PathVariable Long noticeId)
+    public R<SysNoticeVo> getInfo(@PathVariable Long noticeId)
     {
-        return success(noticeService.selectNoticeById(noticeId));
+        return R.ok(noticeService.selectNoticeById(noticeId));
     }
 
     /**
@@ -65,10 +61,13 @@ public class SysNoticeController extends BaseController
     @SaCheckPermission("system:notice:add")
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysNotice notice)
+    public R<Void> add(@Validated @RequestBody SysNoticeBo noticeBo)
     {
-        notice.setCreateBy(LoginHelper.getUserId());
-        return toAjax(noticeService.insertNotice(notice));
+        int insertedRows = noticeService.insertNotice(noticeBo);
+        if (insertedRows != 1) {
+            return R.fail("新增通知公告记录失败！");
+        }
+        return R.ok();
     }
 
     /**
@@ -77,10 +76,13 @@ public class SysNoticeController extends BaseController
     @SaCheckPermission("system:notice:edit")
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysNotice notice)
+    public R<Void> edit(@Validated @RequestBody SysNoticeBo noticeBo)
     {
-        notice.setUpdateBy(LoginHelper.getUserId());
-        return toAjax(noticeService.updateNotice(notice));
+        Boolean updated = noticeService.updateNotice(noticeBo);
+        if (!updated) {
+            R.fail("修改通知公告记录失败!");
+        }
+        return R.ok();
     }
 
     /**
@@ -89,8 +91,12 @@ public class SysNoticeController extends BaseController
     @SaCheckPermission("system:notice:remove")
     @Log(title = "通知公告", businessType = BusinessType.DELETE)
     @DeleteMapping("/{noticeIds}")
-    public AjaxResult remove(@PathVariable Long[] noticeIds)
+    public R<Void> remove(@PathVariable Long[] noticeIds)
     {
-        return toAjax(noticeService.deleteNoticeByIds(noticeIds));
+        boolean deleted = noticeService.deleteNoticeByIds(noticeIds);
+        if (!deleted) {
+            R.fail("删除通知公告记录失败!");
+        }
+        return R.ok();
     }
 }
