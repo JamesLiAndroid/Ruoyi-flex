@@ -11,14 +11,15 @@ import com.mybatisflex.core.datasource.DataSourceProperty;
 public class Decipher implements DataSourceDecipher {
     @Override
     public String decrypt(DataSourceProperty property, String value) {
-        //解密用户名，通过编码支持任意加密方式的解密
-        if (property == DataSourceProperty.USERNAME) {
-            return value.substring(0, 4);
+        //解密数据源URL、用户名、密码，通过编码支持任意加密方式的解密
+
+        String result = "";
+
+        switch (property) {
+            case URL -> result = value;
+            case USERNAME -> result = value.substring(0, 4);
+            case PASSWORD -> result = value.substring(0, 8);
         }
-        //解密密码
-        else if (property == DataSourceProperty.PASSWORD) {
-            return value.substring(0, 8);
-        }
-        return value;
+        return result;
     }
 }

@@ -116,7 +116,7 @@ management:
     logfile:
       external-file: ./logs/ruoyi-monitor.log
 
---- # 监控中心配置
+--- # 监控中心客户端配置
 spring.boot.admin.client:
   # 增加客户端开关
   enabled: true
