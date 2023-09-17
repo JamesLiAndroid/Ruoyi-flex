@@ -59,6 +59,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                                 "/error",
                                 "/*/api-docs",
                                 "/*/api-docs/**",
+                                "/swagger-ui/index.html",
                                 "/actuator",
                                 "/actuator/**",
                                 "/login",

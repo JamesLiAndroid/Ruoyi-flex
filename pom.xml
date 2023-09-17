@@ -38,7 +38,7 @@
         <guava.version>32.1.1-jre</guava.version>
         <flatten-maven-plugin.version>1.5.0</flatten-maven-plugin.version>
         <springdoc.version>2.2.0</springdoc.version>
-        <springdoc-openapi-starter-common.version>2.1.0</springdoc-openapi-starter-common.version>
+        <springdoc-openapi-starter-common.version>2.2.0</springdoc-openapi-starter-common.version>
         <therapi-runtime-javadoc.version>0.15.0</therapi-runtime-javadoc.version>
         <snakeyaml.version>1.33</snakeyaml.version>
         <lombok.version>1.18.28</lombok.version>
