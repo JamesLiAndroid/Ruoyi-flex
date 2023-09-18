@@ -14,6 +14,7 @@ import com.ruoyi.system.domain.SysDept;
 import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.domain.SysRole;
 import com.ruoyi.system.domain.SysUser;
+import com.ruoyi.system.domain.bo.SysPostBo;
 import com.ruoyi.system.service.*;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
@@ -114,7 +115,7 @@ public class SysUserController extends BaseController {
         SysRole sysRole = new SysRole();
         sysRole.setStatus(UserConstants.ROLE_NORMAL);
         List<SysRole> roles = roleService.selectRoleList(sysRole);
-        SysPost sysPost = new SysPost();
+        SysPostBo sysPost = new SysPostBo();
         sysPost.setStatus(UserConstants.POST_NORMAL);
         ajax.put("roles", SysUser.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
         ajax.put("posts", postService.selectPostList(sysPost));
