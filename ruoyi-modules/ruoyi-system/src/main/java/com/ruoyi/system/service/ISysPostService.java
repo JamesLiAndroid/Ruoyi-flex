@@ -1,99 +1,112 @@
 package com.ruoyi.system.service;
 
 import java.util.List;
+
+import com.mybatisflex.core.service.IService;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.system.domain.SysPost;
+import com.ruoyi.system.domain.bo.SysPostBo;
+import com.ruoyi.system.domain.vo.SysPostVo;
 
 /**
  * 岗位信息 服务层
- * 
+ *
  * @author ruoyi
  */
-public interface ISysPostService
+public interface ISysPostService  extends IService<SysPost>
 {
     /**
      * 查询岗位信息集合
-     * 
+     *
      * @param post 岗位信息
      * @return 岗位列表
      */
-    public List<SysPost> selectPostList(SysPost post);
+    List<SysPostVo> selectPostList(SysPostBo post);
+
+    /**
+     * 分页查询公告列表
+     *
+     * @param postBo 公告信息
+     * @return 公告集合
+     */
+    TableDataInfo<SysPostVo> selectConfigPage(SysPostBo postBo);
 
     /**
      * 查询所有岗位
-     * 
+     *
      * @return 岗位列表
      */
-    public List<SysPost> selectPostAll();
+    List<SysPostVo> selectPostAll();
 
     /**
      * 通过岗位ID查询岗位信息
-     * 
+     *
      * @param postId 岗位ID
      * @return 角色对象信息
      */
-    public SysPost selectPostById(Long postId);
+    SysPostVo selectPostById(Long postId);
 
     /**
      * 根据用户ID获取岗位选择框列表
-     * 
+     *
      * @param userId 用户ID
      * @return 选中岗位ID列表
      */
-    public List<Long> selectPostListByUserId(Long userId);
+    List<Long> selectPostListByUserId(Long userId);
 
     /**
      * 校验岗位名称
-     * 
+     *
      * @param post 岗位信息
      * @return 结果
      */
-    public boolean checkPostNameUnique(SysPost post);
+    boolean checkPostNameUnique(SysPostBo post);
 
     /**
      * 校验岗位编码
-     * 
+     *
      * @param post 岗位信息
      * @return 结果
      */
-    public boolean checkPostCodeUnique(SysPost post);
+    boolean checkPostCodeUnique(SysPostBo post);
 
     /**
      * 通过岗位ID查询岗位使用数量
-     * 
+     *
      * @param postId 岗位ID
      * @return 结果
      */
-    public int countUserPostById(Long postId);
+    int countUserPostById(Long postId);
 
     /**
      * 删除岗位信息
-     * 
+     *
      * @param postId 岗位ID
-     * @return 结果
+     * @return 结果:true 删除成功，false 删除失败。
      */
-    public int deletePostById(Long postId);
+    boolean deletePostById(Long postId);
 
     /**
      * 批量删除岗位信息
-     * 
+     *
      * @param postIds 需要删除的岗位ID
-     * @return 结果
+     * @return 结果:true 删除成功，false 删除失败。
      */
-    public int deletePostByIds(Long[] postIds);
+    boolean deletePostByIds(Long[] postIds);
 
     /**
      * 新增保存岗位信息
-     * 
+     *
      * @param post 岗位信息
      * @return 结果
      */
-    public int insertPost(SysPost post);
+    int insertPost(SysPostBo post);
 
     /**
      * 修改保存岗位信息
-     * 
+     *
      * @param post 岗位信息
-     * @return 结果
+     * @return 结果:true 更新成功，false 更新失败
      */
-    public int updatePost(SysPost post);
+    boolean updatePost(SysPostBo post);
 }

@@ -21,7 +21,6 @@ import java.util.Date;
  */
 @Data
 @ExcelIgnoreUnannotated
-@AutoMapper(target = SysPost.class)
 public class SysPostVo implements Serializable {
 
     @Serial

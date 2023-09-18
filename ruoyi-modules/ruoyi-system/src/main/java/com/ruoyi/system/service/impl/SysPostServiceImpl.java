@@ -1,7 +1,18 @@
 package com.ruoyi.system.service.impl;
 
+import java.util.Arrays;
 import java.util.List;
 
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
+import com.ruoyi.common.core.core.page.PageDomain;
+import com.ruoyi.common.core.core.page.TableSupport;
+import com.ruoyi.common.core.utils.MapstructUtils;
+import com.ruoyi.common.core.utils.sql.SqlUtil;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.system.domain.bo.SysPostBo;
+import com.ruoyi.system.domain.vo.SysPostVo;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.core.constant.UserConstants;
@@ -12,13 +23,15 @@ import com.ruoyi.system.mapper.SysPostMapper;
 import com.ruoyi.system.mapper.SysUserPostMapper;
 import com.ruoyi.system.service.ISysPostService;
 
+import static com.ruoyi.system.domain.table.SysPostTableDef.SYS_POST;
+
 /**
  * 岗位信息 服务层处理
  *
  * @author ruoyi
  */
 @Service
-public class SysPostServiceImpl implements ISysPostService
+public class SysPostServiceImpl  extends ServiceImpl<SysPostMapper, SysPost> implements ISysPostService
 {
     @Resource
     private SysPostMapper postMapper;
@@ -26,16 +39,64 @@ public class SysPostServiceImpl implements ISysPostService
     @Resource
     private SysUserPostMapper userPostMapper;
 
+    @Override
+    public QueryWrapper query() {
+        return super.query().from(SYS_POST);
+    }
+
+    /**
+     * 根据postBo构建QueryWrapper查询条件
+     * @param postBo
+     * @return
+     */
+    private QueryWrapper buildQueryWrapper(SysPostBo postBo) {
+        QueryWrapper queryWrapper = query();
+        PageDomain pageDomain = TableSupport.buildPageRequest();
+
+        if (StringUtils.isNotEmpty(postBo.getPostCode())) {
+            queryWrapper.and(SYS_POST.POST_CODE.like(postBo.getPostCode()));
+        }
+        if (StringUtils.isNotEmpty(postBo.getStatus())) {
+            queryWrapper.and(SYS_POST.STATUS.eq(postBo.getStatus()));
+        }
+        if (StringUtils.isNotEmpty(postBo.getPostName())) {
+            queryWrapper.and(SYS_POST.POST_NAME.like(postBo.getPostName()));
+        }
+
+        if (StringUtils.isNotEmpty(pageDomain.getOrderBy())) {
+            String orderBy = SqlUtil.escapeOrderBySql(pageDomain.getOrderBy());
+            queryWrapper.orderBy(orderBy);
+        }
+        return queryWrapper;
+    }
+
     /**
      * 查询岗位信息集合
      *
-     * @param post 岗位信息
+     * @param postBo 岗位信息
      * @return 岗位信息集合
      */
     @Override
-    public List<SysPost> selectPostList(SysPost post)
+    public List<SysPostVo> selectPostList(SysPostBo postBo)
     {
-        return postMapper.selectPostList(post);
+        QueryWrapper queryWrapper = buildQueryWrapper(postBo);
+        return this.listAs(queryWrapper, SysPostVo.class);
+    }
+
+    /**
+     * 分页查询公告列表
+     *
+     * @param postBo 公告信息
+     * @return 公告集合
+     */
+    @Override
+    public TableDataInfo<SysPostVo> selectConfigPage(SysPostBo postBo) {
+        QueryWrapper queryWrapper = buildQueryWrapper(postBo);
+
+        PageDomain pageDomain = TableSupport.buildPageRequest();
+
+        Page<SysPostVo> page = this.getMapper().paginateAs(pageDomain.getPageNum(), pageDomain.getPageSize(), queryWrapper, SysPostVo.class);
+        return TableDataInfo.build(page);
     }
 
     /**
@@ -44,9 +105,9 @@ public class SysPostServiceImpl implements ISysPostService
      * @return 岗位列表
      */
     @Override
-    public List<SysPost> selectPostAll()
+    public List<SysPostVo> selectPostAll()
     {
-        return postMapper.selectPostAll();
+        return this.listAs(query(), SysPostVo.class);
     }
 
     /**
@@ -56,9 +117,9 @@ public class SysPostServiceImpl implements ISysPostService
      * @return 角色对象信息
      */
     @Override
-    public SysPost selectPostById(Long postId)
+    public SysPostVo selectPostById(Long postId)
     {
-        return postMapper.selectPostById(postId);
+        return this.getOneAs(query().where(SYS_POST.POST_ID.eq(postId)), SysPostVo.class);
     }
 
     /**
@@ -80,10 +141,10 @@ public class SysPostServiceImpl implements ISysPostService
      * @return 结果
      */
     @Override
-    public boolean checkPostNameUnique(SysPost post)
+    public boolean checkPostNameUnique(SysPostBo post)
     {
         Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
-        SysPost info = postMapper.checkPostNameUnique(post.getPostName());
+        SysPost info = this.getOne(query().where(SYS_POST.POST_NAME.eq(post.getPostName())));
         if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue())
         {
             return UserConstants.NOT_UNIQUE;
@@ -98,10 +159,10 @@ public class SysPostServiceImpl implements ISysPostService
      * @return 结果
      */
     @Override
-    public boolean checkPostCodeUnique(SysPost post)
+    public boolean checkPostCodeUnique(SysPostBo post)
     {
         Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
-        SysPost info = postMapper.checkPostCodeUnique(post.getPostCode());
+        SysPost info = this.getOne(query().where(SYS_POST.POST_CODE.eq(post.getPostCode())));
         if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue())
         {
             return UserConstants.NOT_UNIQUE;
@@ -125,55 +186,57 @@ public class SysPostServiceImpl implements ISysPostService
      * 删除岗位信息
      *
      * @param postId 岗位ID
-     * @return 结果
+     * @return 结果:true 删除成功，false 删除失败。
      */
     @Override
-    public int deletePostById(Long postId)
+    public boolean deletePostById(Long postId)
     {
-        return postMapper.deletePostById(postId);
+        return this.removeById(postId);
     }
 
     /**
      * 批量删除岗位信息
      *
      * @param postIds 需要删除的岗位ID
-     * @return 结果
+     * @return 结果:true 删除成功，false 删除失败。
      */
     @Override
-    public int deletePostByIds(Long[] postIds)
+    public boolean deletePostByIds(Long[] postIds)
     {
         for (Long postId : postIds)
         {
-            SysPost post = selectPostById(postId);
+            SysPostVo post = selectPostById(postId);
             if (countUserPostById(postId) > 0)
             {
                 throw new ServiceException(String.format("%1$s已分配，不能删除！", post.getPostName()));
             }
         }
-        return postMapper.deletePostByIds(postIds);
+        return this.removeByIds(Arrays.asList(postIds));
     }
 
     /**
      * 新增保存岗位信息
      *
-     * @param post 岗位信息
+     * @param postBo 岗位信息
      * @return 结果
      */
     @Override
-    public int insertPost(SysPost post)
+    public int insertPost(SysPostBo postBo)
     {
-        return postMapper.insertPost(post);
+        SysPost sysPost = MapstructUtils.convert(postBo, SysPost.class);
+        return postMapper.insert(sysPost,false);
     }
 
     /**
      * 修改保存岗位信息
      *
-     * @param post 岗位信息
-     * @return 结果
+     * @param postBo 岗位信息
+     * @return 结果:true 更新成功，false 更新失败
      */
     @Override
-    public int updatePost(SysPost post)
+    public boolean updatePost(SysPostBo postBo)
     {
-        return postMapper.updatePost(post);
+        SysPost sysPost = MapstructUtils.convert(postBo, SysPost.class);
+        return this.updateById(sysPost);
     }
 }
