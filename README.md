@@ -55,6 +55,16 @@ Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协�
     </tr>	
 </table>
 
+## 开源协议
+
+**为什么推荐使用本项目？**
+
+① 本项目采用比 Apache 2.0 更宽松的 [MIT License](https://gitee.com/dataprince/ruoyi-flex/blob/master/LICENSE) 开源协议，个人与企业可 100% 免费使用，不用保留类作者、Copyright 信息。
+
+② 代码全部开源，不会像其它项目一样，只开源部分代码，让你无法了解整个项目的架构设计。
+
+如果这个项目让您有所收获，记得 Star 关注哦，这对我是非常不错的鼓励与支持。
+
 ## 演示图
 
 <table>
