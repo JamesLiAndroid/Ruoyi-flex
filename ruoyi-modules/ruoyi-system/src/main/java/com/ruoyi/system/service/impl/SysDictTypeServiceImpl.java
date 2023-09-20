@@ -1,5 +1,6 @@
 package com.ruoyi.system.service.impl;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -7,14 +8,24 @@ import java.util.stream.Collectors;
 
 import cn.dev33.satoken.context.SaHolder;
 import cn.hutool.core.util.ObjectUtil;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.constant.CacheConstants;
 import com.ruoyi.common.core.constant.CacheNames;
+import com.ruoyi.common.core.core.page.PageDomain;
+import com.ruoyi.common.core.core.page.TableSupport;
 import com.ruoyi.common.core.service.DictService;
+import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
 import com.ruoyi.common.core.utils.StreamUtils;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.redis.utils.CacheUtils;
-import com.ruoyi.system.domain.SysDictData;
 import com.ruoyi.system.domain.SysDictType;
+import com.ruoyi.system.domain.bo.SysDictTypeBo;
+import com.ruoyi.system.domain.vo.SysDictDataVo;
+import com.ruoyi.system.domain.vo.SysDictTypeVo;
+import com.ruoyi.system.service.ISysDictDataService;
 import jakarta.annotation.Resource;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
@@ -23,9 +34,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.common.core.constant.UserConstants;
 import com.ruoyi.common.core.exception.ServiceException;
 import com.ruoyi.common.core.utils.StringUtils;
-import com.ruoyi.system.mapper.SysDictDataMapper;
 import com.ruoyi.system.mapper.SysDictTypeMapper;
 import com.ruoyi.system.service.ISysDictTypeService;
+
+import static com.ruoyi.system.domain.table.SysDictTypeTableDef.SYS_DICT_TYPE;
 
 /**
  * 字典 业务层处理
@@ -33,33 +45,71 @@ import com.ruoyi.system.service.ISysDictTypeService;
  * @author ruoyi
  */
 @Service
-public class SysDictTypeServiceImpl implements ISysDictTypeService, DictService
+public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, SysDictType> implements ISysDictTypeService, DictService
 {
     @Resource
     private SysDictTypeMapper dictTypeMapper;
 
     @Resource
-    private SysDictDataMapper dictDataMapper;
+    private ISysDictDataService sysDictDataService;
+
+    @Override
+    public QueryWrapper query() {
+        return super.query().from(SYS_DICT_TYPE);
+    }
 
     /**
-     * 项目启动时，初始化字典到缓存
+     * 构造查询条件
+     * @param dictTypeBo
+     * @return QueryWrapper
      */
-//    @PostConstruct
-//    public void init()
-//    {
-//        loadingDictCache();
-//    }
+
+    private QueryWrapper buildQueryWrapper(SysDictTypeBo dictTypeBo){
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
+        if (StringUtils.isNotEmpty(dictTypeBo.getDictName())) {
+            queryWrapper.and(SYS_DICT_TYPE.DICT_NAME.like(dictTypeBo.getDictName()));
+        }
+        if (StringUtils.isNotEmpty(dictTypeBo.getDictType())) {
+            queryWrapper.and(SYS_DICT_TYPE.DICT_TYPE.eq(dictTypeBo.getDictType()));
+        }
+        if (StringUtils.isNotEmpty((String) dictTypeBo.getParams().get("beginTime")) ) {
+            queryWrapper.and(SYS_DICT_TYPE.CREATE_TIME.ge(dictTypeBo.getParams().get("beginTime")));
+        }
+        if (StringUtils.isNotEmpty((String) dictTypeBo.getParams().get("endTime")) ) {
+            queryWrapper.and(SYS_DICT_TYPE.CREATE_TIME.le(dictTypeBo.getParams().get("endTime")));
+        }
+
+        return queryWrapper;
+    }
 
     /**
      * 根据条件分页查询字典类型
      *
-     * @param dictType 字典类型信息
+     * @param dictTypeBo 字典类型信息
      * @return 字典类型集合信息
      */
     @Override
-    public List<SysDictType> selectDictTypeList(SysDictType dictType)
+    public List<SysDictTypeVo> selectDictTypeList(SysDictTypeBo dictTypeBo)
     {
-        return dictTypeMapper.selectDictTypeList(dictType);
+        QueryWrapper queryWrapper = buildQueryWrapper(dictTypeBo);
+
+        return this.listAs(queryWrapper, SysDictTypeVo.class);
+    }
+
+    /**
+     * 分页查询字典类型
+     *
+     * @param dictTypeBo 字典类型信息
+     * @return 字典类型集合信息
+     */
+    @Override
+    public TableDataInfo<SysDictTypeVo> selectPage(SysDictTypeBo dictTypeBo) {
+        QueryWrapper queryWrapper = buildQueryWrapper(dictTypeBo);
+
+        PageDomain pageDomain = TableSupport.buildPageRequest();
+
+        Page<SysDictTypeVo> page = this.getMapper().paginateAs(pageDomain.getPageNum(), pageDomain.getPageSize(), queryWrapper, SysDictTypeVo.class);
+        return TableDataInfo.build(page);
     }
 
     /**
@@ -68,9 +118,9 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService, DictService
      * @return 字典类型集合信息
      */
     @Override
-    public List<SysDictType> selectDictTypeAll()
+    public List<SysDictTypeVo> selectDictTypeAll()
     {
-        return dictTypeMapper.selectDictTypeAll();
+        return this.listAs(query(), SysDictTypeVo.class);
     }
 
     /**
@@ -81,13 +131,12 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService, DictService
      */
     @Cacheable(cacheNames = CacheNames.SYS_DICT, key = "#dictType")
     @Override
-    public List<SysDictData> selectDictDataByType(String dictType)
+    public List<SysDictDataVo> selectDictDataByType(String dictType)
     {
-        List<SysDictData> dictDatas = dictDataMapper.selectDictDataByType(dictType);
-        if (StringUtils.isNotEmpty(dictDatas))
+        List<SysDictDataVo> lists = sysDictDataService.selectDictDataByType(dictType);
+        if (StringUtils.isNotEmpty(lists))
         {
-            //DictUtils.setDictCache(dictType, dictDatas);
-            return dictDatas;
+            return lists;
         }
         return null;
     }
@@ -99,9 +148,9 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService, DictService
      * @return 字典类型
      */
     @Override
-    public SysDictType selectDictTypeById(Long dictId)
+    public SysDictTypeVo selectDictTypeById(Long dictId)
     {
-        return dictTypeMapper.selectDictTypeById(dictId);
+        return this.getOneAs(query().where(SYS_DICT_TYPE.DICT_ID.eq(dictId)),SysDictTypeVo.class);
     }
 
     /**
@@ -111,30 +160,30 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService, DictService
      * @return 字典类型
      */
     @Override
-    public SysDictType selectDictTypeByType(String dictType)
+    public SysDictTypeVo selectDictTypeByType(String dictType)
     {
-        return dictTypeMapper.selectDictTypeByType(dictType);
+        return this.getOneAs(query().where(SYS_DICT_TYPE.DICT_TYPE.eq(dictType)),SysDictTypeVo.class);
     }
 
     /**
      * 批量删除字典类型信息
      *
      * @param dictIds 需要删除的字典ID
+     * @return  true 删除成功，false 删除失败。
      */
     @Override
-    public void deleteDictTypeByIds(Long[] dictIds)
+    public boolean deleteDictTypeByIds(Long[] dictIds)
     {
         for (Long dictId : dictIds)
         {
-            SysDictType dictType = selectDictTypeById(dictId);
-            if (dictDataMapper.countDictDataByType(dictType.getDictType()) > 0)
+            SysDictTypeVo dictType = selectDictTypeById(dictId);
+            if (sysDictDataService.countDictDataByType(dictType.getDictType()) > 0)
             {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", dictType.getDictName()));
             }
-            dictTypeMapper.deleteDictTypeById(dictId);
-            //DictUtils.removeDictCache(dictType.getDictType());
             CacheUtils.evict(CacheNames.SYS_DICT, dictType.getDictType());
         }
+        return this.removeByIds(Arrays.asList(dictIds));
     }
 
     /**
@@ -149,56 +198,60 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService, DictService
     /**
      * 新增保存字典类型信息
      *
-     * @param dict 字典类型信息
+     * @param sysDictTypeBo 字典类型信息
      * @return 结果
      */
-    @CachePut(cacheNames = CacheNames.SYS_DICT, key = "#dict.dictType")
+    @CachePut(cacheNames = CacheNames.SYS_DICT, key = "#sysDictTypeBo.dictType")
     @Override
-    public int insertDictType(SysDictType dict)
+    public List<SysDictDataVo> insertDictType(SysDictTypeBo sysDictTypeBo)
     {
-        int row = dictTypeMapper.insertDictType(dict);
+        SysDictType dict = MapstructUtils.convert(sysDictTypeBo, SysDictType.class);
+        int row = dictTypeMapper.insert(dict,false);
         if (row > 0)
         {
-            //DictUtils.setDictCache(dict.getDictType(), null);
-            return row;
+            // 新增 type 下无 data 数据 返回空防止缓存穿透
+            return new ArrayList<>();
         }
-        return 0;
+        throw new ServiceException("插入操作失败");
     }
 
     /**
      * 修改保存字典类型信息
      *
-     * @param dict 字典类型信息
+     * @param dictTypeBo 字典类型信息
      * @return 结果
      */
-    @CachePut(cacheNames = CacheNames.SYS_DICT, key = "#dict.dictType")
+    @CachePut(cacheNames = CacheNames.SYS_DICT, key = "#dictTypeBo.dictType")
     @Override
     @Transactional
-    public int updateDictType(SysDictType dict)
+    public List<SysDictDataVo> updateDictType(SysDictTypeBo dictTypeBo)
     {
-        SysDictType oldDict = dictTypeMapper.selectDictTypeById(dict.getDictId());
-        dictDataMapper.updateDictDataType(oldDict.getDictType(), dict.getDictType());
-        int row = dictTypeMapper.updateDictType(dict);
-        if (row > 0)
-        {
-            List<SysDictData> dictDatas = dictDataMapper.selectDictDataByType(dict.getDictType());
-            //DictUtils.setDictCache(dict.getDictType(), dictDatas);
-            CacheUtils.evict(CacheNames.SYS_DICT, oldDict.getDictType());
+        SysDictType dict = MapstructUtils.convert(dictTypeBo, SysDictType.class);
+        SysDictTypeVo oldDict = selectDictTypeById(dict.getDictId());
+        if (!oldDict.getDictType().equals(dict.getDictType())) {
+            sysDictDataService.updateDictDataType(oldDict.getDictType(), dict.getDictType());
         }
-        return row;
+
+        boolean updated = this.updateById(dict);
+        if (updated)
+        {
+            CacheUtils.evict(CacheNames.SYS_DICT, oldDict.getDictType());
+            return sysDictDataService.selectDictDataByType(dict.getDictType());
+        }
+        throw new ServiceException("修改操作失败");
     }
 
     /**
      * 校验字典类型称是否唯一
      *
-     * @param dict 字典类型
+     * @param dictTypeBo 字典类型
      * @return 结果
      */
     @Override
-    public boolean checkDictTypeUnique(SysDictType dict)
+    public boolean checkDictTypeUnique(SysDictTypeBo dictTypeBo)
     {
-        Long dictId = StringUtils.isNull(dict.getDictId()) ? -1L : dict.getDictId();
-        SysDictType dictType = dictTypeMapper.checkDictTypeUnique(dict.getDictType());
+        Long dictId = StringUtils.isNull(dictTypeBo.getDictId()) ? -1L : dictTypeBo.getDictId();
+        SysDictType dictType = this.getOne(query().where(SYS_DICT_TYPE.DICT_TYPE.eq(dictTypeBo.getDictType())));
         if (StringUtils.isNotNull(dictType) && dictType.getDictId().longValue() != dictId.longValue())
         {
             return UserConstants.NOT_UNIQUE;
@@ -218,13 +271,13 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService, DictService
     @Override
     public String getDictLabel(String dictType, String dictValue, String separator) {
         // 优先从本地缓存获取
-        List<SysDictData> datas = (List<SysDictData>) SaHolder.getStorage().get(CacheConstants.SYS_DICT_KEY + dictType);
-        if (ObjectUtil.isNull(datas)) {
-            datas = SpringUtils.getAopProxy(this).selectDictDataByType(dictType);
-            SaHolder.getStorage().set(CacheConstants.SYS_DICT_KEY + dictType, datas);
+        List<SysDictDataVo> lists = (List<SysDictDataVo>) SaHolder.getStorage().get(CacheConstants.SYS_DICT_KEY + dictType);
+        if (ObjectUtil.isNull(lists)) {
+            lists = SpringUtils.getAopProxy(this).selectDictDataByType(dictType);
+            SaHolder.getStorage().set(CacheConstants.SYS_DICT_KEY + dictType, lists);
         }
 
-        Map<String, String> map = StreamUtils.toMap(datas, SysDictData::getDictValue, SysDictData::getDictLabel);
+        Map<String, String> map = StreamUtils.toMap(lists, SysDictDataVo::getDictValue, SysDictDataVo::getDictLabel);
         if (StringUtils.containsAny(dictValue, separator)) {
             return Arrays.stream(dictValue.split(separator))
                 .map(v -> map.getOrDefault(v, StringUtils.EMPTY))
@@ -246,13 +299,13 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService, DictService
     @Override
     public String getDictValue(String dictType, String dictLabel, String separator) {
         // 优先从本地缓存获取
-        List<SysDictData> datas = (List<SysDictData>) SaHolder.getStorage().get(CacheConstants.SYS_DICT_KEY + dictType);
-        if (ObjectUtil.isNull(datas)) {
-            datas = SpringUtils.getAopProxy(this).selectDictDataByType(dictType);
-            SaHolder.getStorage().set(CacheConstants.SYS_DICT_KEY + dictType, datas);
+        List<SysDictDataVo> lists = (List<SysDictDataVo>) SaHolder.getStorage().get(CacheConstants.SYS_DICT_KEY + dictType);
+        if (ObjectUtil.isNull(lists)) {
+            lists = SpringUtils.getAopProxy(this).selectDictDataByType(dictType);
+            SaHolder.getStorage().set(CacheConstants.SYS_DICT_KEY + dictType, lists);
         }
 
-        Map<String, String> map = StreamUtils.toMap(datas, SysDictData::getDictLabel, SysDictData::getDictValue);
+        Map<String, String> map = StreamUtils.toMap(lists, SysDictDataVo::getDictLabel, SysDictDataVo::getDictValue);
         if (StringUtils.containsAny(dictLabel, separator)) {
             return Arrays.stream(dictLabel.split(separator))
                 .map(l -> map.getOrDefault(l, StringUtils.EMPTY))
@@ -264,7 +317,7 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService, DictService
 
     @Override
     public Map<String, String> getAllDictByDictType(String dictType) {
-        List<SysDictData> list = selectDictDataByType(dictType);
-        return StreamUtils.toMap(list, SysDictData::getDictValue, SysDictData::getDictLabel);
+        List<SysDictDataVo> list = selectDictDataByType(dictType);
+        return StreamUtils.toMap(list, SysDictDataVo::getDictValue, SysDictDataVo::getDictLabel);
     }
 }

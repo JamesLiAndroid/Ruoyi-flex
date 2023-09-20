@@ -5,12 +5,12 @@ import java.util.List;
 
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
-import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.ruoyi.common.core.core.page.PageDomain;
 import com.ruoyi.common.core.core.page.TableSupport;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.sql.SqlUtil;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.system.domain.bo.SysPostBo;
 import com.ruoyi.system.domain.vo.SysPostVo;
 import jakarta.annotation.Resource;
@@ -31,7 +31,7 @@ import static com.ruoyi.system.domain.table.SysPostTableDef.SYS_POST;
  * @author ruoyi
  */
 @Service
-public class SysPostServiceImpl  extends ServiceImpl<SysPostMapper, SysPost> implements ISysPostService
+public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> implements ISysPostService
 {
     @Resource
     private SysPostMapper postMapper;
@@ -47,10 +47,10 @@ public class SysPostServiceImpl  extends ServiceImpl<SysPostMapper, SysPost> imp
     /**
      * 根据postBo构建QueryWrapper查询条件
      * @param postBo
-     * @return
+     * @return 查询条件
      */
     private QueryWrapper buildQueryWrapper(SysPostBo postBo) {
-        QueryWrapper queryWrapper = query();
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
         PageDomain pageDomain = TableSupport.buildPageRequest();
 
         if (StringUtils.isNotEmpty(postBo.getPostCode())) {
@@ -90,7 +90,7 @@ public class SysPostServiceImpl  extends ServiceImpl<SysPostMapper, SysPost> imp
      * @return 公告集合
      */
     @Override
-    public TableDataInfo<SysPostVo> selectConfigPage(SysPostBo postBo) {
+    public TableDataInfo<SysPostVo> selectPage(SysPostBo postBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(postBo);
 
         PageDomain pageDomain = TableSupport.buildPageRequest();

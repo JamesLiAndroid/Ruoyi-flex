@@ -20,7 +20,6 @@ import java.util.Date;
  */
 @Data
 @ExcelIgnoreUnannotated
-@AutoMapper(target = SysDictData.class)
 public class SysDictDataVo implements Serializable {
 
     @Serial

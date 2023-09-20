@@ -47,7 +47,7 @@ public class SysPostController extends BaseController
     @GetMapping("/list")
     public TableDataInfo<SysPostVo> list(SysPostBo postBo)
     {
-        return postService.selectConfigPage(postBo);
+        return postService.selectPage(postBo);
     }
 
     @Log(title = "岗位管理", businessType = BusinessType.EXPORT)

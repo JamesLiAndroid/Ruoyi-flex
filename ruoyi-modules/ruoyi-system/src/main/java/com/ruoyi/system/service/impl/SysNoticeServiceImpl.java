@@ -5,13 +5,13 @@ import java.util.List;
 
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
-import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.ruoyi.common.core.core.page.PageDomain;
 import com.ruoyi.common.core.core.page.TableSupport;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.sql.SqlUtil;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.system.domain.bo.SysNoticeBo;
 import com.ruoyi.system.domain.vo.SysNoticeVo;
 import jakarta.annotation.Resource;
@@ -29,7 +29,7 @@ import static com.ruoyi.system.domain.table.SysNoticeTableDef.SYS_NOTICE;
  * @author 数据小王子
  */
 @Service
-public class SysNoticeServiceImpl extends ServiceImpl<SysNoticeMapper, SysNotice> implements ISysNoticeService {
+public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNotice> implements ISysNoticeService {
     @Resource
     private SysNoticeMapper noticeMapper;
 
@@ -53,10 +53,10 @@ public class SysNoticeServiceImpl extends ServiceImpl<SysNoticeMapper, SysNotice
      * 根据noticeBo构建QueryWrapper查询条件
      *
      * @param noticeBo
-     * @return
+     * @return 查询条件
      */
     private QueryWrapper buildQueryWrapper(SysNoticeBo noticeBo) {
-        QueryWrapper queryWrapper = query();
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
         PageDomain pageDomain = TableSupport.buildPageRequest();
 
         if (StringUtils.isNotEmpty(noticeBo.getNoticeTitle())) {
@@ -95,7 +95,7 @@ public class SysNoticeServiceImpl extends ServiceImpl<SysNoticeMapper, SysNotice
      * @return 公告集合
      */
     @Override
-    public TableDataInfo<SysNoticeVo> selectConfigPage(SysNoticeBo noticeBo) {
+    public TableDataInfo<SysNoticeVo> selectPage(SysNoticeBo noticeBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(noticeBo);
 
         PageDomain pageDomain = TableSupport.buildPageRequest();

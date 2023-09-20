@@ -37,7 +37,7 @@ public interface ISysNoticeService extends IService<SysNotice>
      * @param noticeBo 公告信息
      * @return 公告集合
      */
-    TableDataInfo<SysNoticeVo> selectConfigPage(SysNoticeBo noticeBo);
+    TableDataInfo<SysNoticeVo> selectPage(SysNoticeBo noticeBo);
 
     /**
      * 新增公告

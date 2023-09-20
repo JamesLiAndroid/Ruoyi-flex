@@ -1,7 +1,12 @@
 package com.ruoyi.system.service;
 
+import com.mybatisflex.core.service.IService;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.system.domain.SysDictData;
 import com.ruoyi.system.domain.SysDictType;
+import com.ruoyi.system.domain.bo.SysDictTypeBo;
+import com.ruoyi.system.domain.vo.SysDictDataVo;
+import com.ruoyi.system.domain.vo.SysDictTypeVo;
 
 import java.util.List;
 
@@ -10,7 +15,7 @@ import java.util.List;
  *
  * @author ruoyi
  */
-public interface ISysDictTypeService
+public interface ISysDictTypeService extends IService<SysDictType>
 {
     /**
      * 根据条件分页查询字典类型
@@ -18,14 +23,22 @@ public interface ISysDictTypeService
      * @param dictType 字典类型信息
      * @return 字典类型集合信息
      */
-    List<SysDictType> selectDictTypeList(SysDictType dictType);
+    List<SysDictTypeVo> selectDictTypeList(SysDictTypeBo dictType);
+
+    /**
+     * 分页查询公告列表
+     *
+     * @param dictTypeBo 字典类型信息
+     * @return 分页字典类型集合信息
+     */
+    TableDataInfo<SysDictTypeVo> selectPage(SysDictTypeBo dictTypeBo);
 
     /**
      * 根据所有字典类型
      *
      * @return 字典类型集合信息
      */
-    List<SysDictType> selectDictTypeAll();
+    List<SysDictTypeVo> selectDictTypeAll();
 
     /**
      * 根据字典类型查询字典数据
@@ -33,7 +46,7 @@ public interface ISysDictTypeService
      * @param dictType 字典类型
      * @return 字典数据集合信息
      */
-    List<SysDictData> selectDictDataByType(String dictType);
+    List<SysDictDataVo> selectDictDataByType(String dictType);
 
     /**
      * 根据字典类型ID查询信息
@@ -41,7 +54,7 @@ public interface ISysDictTypeService
      * @param dictId 字典类型ID
      * @return 字典类型
      */
-    SysDictType selectDictTypeById(Long dictId);
+    SysDictTypeVo selectDictTypeById(Long dictId);
 
     /**
      * 根据字典类型查询信息
@@ -49,14 +62,15 @@ public interface ISysDictTypeService
      * @param dictType 字典类型
      * @return 字典类型
      */
-    SysDictType selectDictTypeByType(String dictType);
+    SysDictTypeVo selectDictTypeByType(String dictType);
 
     /**
      * 批量删除字典信息
      *
      * @param dictIds 需要删除的字典ID
+     * @return  true 删除成功，false 删除失败。
      */
-    void deleteDictTypeByIds(Long[] dictIds);
+    boolean deleteDictTypeByIds(Long[] dictIds);
 
     /**
      * 加载字典缓存数据
@@ -76,26 +90,26 @@ public interface ISysDictTypeService
     /**
      * 新增保存字典类型信息
      *
-     * @param dictType 字典类型信息
+     * @param sysDictTypeBo 字典类型信息
      * @return 结果
      */
-    int insertDictType(SysDictType dictType);
+    List<SysDictDataVo> insertDictType(SysDictTypeBo sysDictTypeBo);
 
     /**
      * 修改保存字典类型信息
      *
-     * @param dictType 字典类型信息
+     * @param dictTypeBo 字典类型信息
      * @return 结果
      */
-    int updateDictType(SysDictType dictType);
+    public List<SysDictDataVo> updateDictType(SysDictTypeBo dictTypeBo);
 
     /**
      * 校验字典类型称是否唯一
      *
-     * @param dictType 字典类型
+     * @param dictTypeBo 字典类型
      * @return 结果
      */
-    boolean checkDictTypeUnique(SysDictType dictType);
+    boolean checkDictTypeUnique(SysDictTypeBo dictTypeBo);
 
 
 }

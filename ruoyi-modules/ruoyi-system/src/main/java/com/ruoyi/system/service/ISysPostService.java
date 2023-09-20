@@ -29,7 +29,7 @@ public interface ISysPostService  extends IService<SysPost>
      * @param postBo 公告信息
      * @return 公告集合
      */
-    TableDataInfo<SysPostVo> selectConfigPage(SysPostBo postBo);
+    TableDataInfo<SysPostVo> selectPage(SysPostBo postBo);
 
     /**
      * 查询所有岗位

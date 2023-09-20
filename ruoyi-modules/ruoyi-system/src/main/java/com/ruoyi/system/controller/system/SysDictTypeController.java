@@ -3,11 +3,13 @@ package com.ruoyi.system.controller.system;
 import java.util.List;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.ruoyi.common.core.core.domain.R;
+import com.ruoyi.common.excel.utils.ExcelUtil;
 import com.ruoyi.common.log.annotation.Log;
 import com.ruoyi.common.log.enums.BusinessType;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
-import com.ruoyi.common.security.utils.LoginHelper;
-import com.ruoyi.system.domain.SysDictType;
+import com.ruoyi.system.domain.bo.SysDictTypeBo;
+import com.ruoyi.system.domain.vo.SysDictTypeVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -21,8 +23,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.web.core.BaseController;
-import com.ruoyi.common.core.core.domain.AjaxResult;
-import com.ruoyi.common.core.utils.poi.ExcelUtil;
 import com.ruoyi.system.service.ISysDictTypeService;
 
 /**
@@ -41,21 +41,18 @@ public class SysDictTypeController extends BaseController
 
     @SaCheckPermission("system:dict:list")
     @GetMapping("/list")
-    public TableDataInfo list(SysDictType dictType)
+    public TableDataInfo<SysDictTypeVo> list(SysDictTypeBo dictTypeBo)
     {
-        startPage();
-        List<SysDictType> list = dictTypeService.selectDictTypeList(dictType);
-        return getDataTable(list);
+        return dictTypeService.selectPage(dictTypeBo);
     }
 
     @Log(title = "字典类型", businessType = BusinessType.EXPORT)
     @SaCheckPermission("system:dict:export")
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysDictType dictType)
+    public void export(HttpServletResponse response, SysDictTypeBo dictTypeBo)
     {
-        List<SysDictType> list = dictTypeService.selectDictTypeList(dictType);
-        ExcelUtil<SysDictType> util = new ExcelUtil<>(SysDictType.class);
-        util.exportExcel(response, list, "字典类型");
+        List<SysDictTypeVo> list = dictTypeService.selectDictTypeList(dictTypeBo);
+        ExcelUtil.exportExcel(list, "数据字典类型信息数据", SysDictTypeVo.class, response);
     }
 
     /**
@@ -63,9 +60,9 @@ public class SysDictTypeController extends BaseController
      */
     @SaCheckPermission("system:dict:query")
     @GetMapping(value = "/{dictId}")
-    public AjaxResult getInfo(@PathVariable Long dictId)
+    public R<SysDictTypeVo> getInfo(@PathVariable Long dictId)
     {
-        return success(dictTypeService.selectDictTypeById(dictId));
+        return R.ok(dictTypeService.selectDictTypeById(dictId));
     }
 
     /**
@@ -74,14 +71,14 @@ public class SysDictTypeController extends BaseController
     @SaCheckPermission("system:dict:add")
     @Log(title = "字典类型", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDictType dict)
+    public R<Void> add(@Validated @RequestBody SysDictTypeBo dictTypeBo)
     {
-        if (!dictTypeService.checkDictTypeUnique(dict))
+        if (!dictTypeService.checkDictTypeUnique(dictTypeBo))
         {
-            return error("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
+            return R.fail("新增字典'" + dictTypeBo.getDictName() + "'失败，字典类型已存在");
         }
-        dict.setCreateBy(LoginHelper.getUserId());
-        return toAjax(dictTypeService.insertDictType(dict));
+        dictTypeService.insertDictType(dictTypeBo);
+        return R.ok();
     }
 
     /**
@@ -90,14 +87,14 @@ public class SysDictTypeController extends BaseController
     @SaCheckPermission("system:dict:edit")
     @Log(title = "字典类型", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDictType dict)
+    public R<Void> edit(@Validated @RequestBody SysDictTypeBo dictTypeBo)
     {
-        if (!dictTypeService.checkDictTypeUnique(dict))
+        if (!dictTypeService.checkDictTypeUnique(dictTypeBo))
         {
-            return error("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
+            return R.fail("修改字典'" + dictTypeBo.getDictName() + "'失败，字典类型已存在");
         }
-        dict.setUpdateBy(LoginHelper.getUserId());
-        return toAjax(dictTypeService.updateDictType(dict));
+        dictTypeService.updateDictType(dictTypeBo);
+        return R.ok();
     }
 
     /**
@@ -106,10 +103,13 @@ public class SysDictTypeController extends BaseController
     @SaCheckPermission("system:dict:remove")
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictIds}")
-    public AjaxResult remove(@PathVariable Long[] dictIds)
+    public R<Void> remove(@PathVariable Long[] dictIds)
     {
-        dictTypeService.deleteDictTypeByIds(dictIds);
-        return success();
+        boolean deleted = dictTypeService.deleteDictTypeByIds(dictIds);
+        if (!deleted) {
+            R.fail("删除字典类型记录失败!");
+        }
+        return R.ok();
     }
 
     /**
@@ -118,19 +118,19 @@ public class SysDictTypeController extends BaseController
     @SaCheckPermission("system:dict:remove")
     @Log(title = "字典类型", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
-    public AjaxResult refreshCache()
+    public R<Void> refreshCache()
     {
         dictTypeService.resetDictCache();
-        return success();
+        return R.ok();
     }
 
     /**
      * 获取字典选择框列表
      */
     @GetMapping("/optionselect")
-    public AjaxResult optionselect()
+    public R<List<SysDictTypeVo>> optionselect()
     {
-        List<SysDictType> dictTypes = dictTypeService.selectDictTypeAll();
-        return success(dictTypes);
+        List<SysDictTypeVo> dictTypes = dictTypeService.selectDictTypeAll();
+        return R.ok(dictTypes);
     }
 }

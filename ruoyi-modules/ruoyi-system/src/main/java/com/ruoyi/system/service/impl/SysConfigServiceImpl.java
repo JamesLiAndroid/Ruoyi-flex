@@ -4,21 +4,20 @@ import java.util.List;
 
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
-import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.ruoyi.common.core.constant.CacheNames;
 import com.ruoyi.common.core.core.page.PageDomain;
 import com.ruoyi.common.core.core.page.TableSupport;
 import com.ruoyi.common.core.service.ConfigService;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
-import com.ruoyi.common.core.utils.sql.SqlUtil;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.redis.utils.CacheUtils;
 import com.ruoyi.system.domain.bo.SysConfigBo;
 import com.ruoyi.system.domain.vo.SysConfigVo;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.core.constant.UserConstants;
@@ -39,7 +38,7 @@ import static com.ruoyi.system.domain.table.SysConfigTableDef.SYS_CONFIG;
  */
 @RequiredArgsConstructor
 @Service
-public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig> implements ISysConfigService, ConfigService {
+public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysConfig> implements ISysConfigService, ConfigService {
     @Resource
     private SysConfigMapper configMapper;
 
@@ -92,12 +91,11 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
     /**
      * 构造查询条件
      * @param config
-     * @return
+     * @return 查询条件
      */
 
     private QueryWrapper buildQueryWrapper(SysConfigBo config) {
-        QueryWrapper queryWrapper = query();
-        PageDomain pageDomain = TableSupport.buildPageRequest();
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
 
         if (StringUtils.isNotEmpty(config.getConfigName())) {
             queryWrapper.and(SYS_CONFIG.CONFIG_NAME.like(config.getConfigName()));
@@ -114,11 +112,6 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
         }
         if (StringUtils.isNotEmpty((String) config.getParams().get("endTime"))) {
             queryWrapper.and(SYS_CONFIG.CREATE_TIME.le(config.getParams().get("endTime")));
-        }
-
-        if (StringUtils.isNotEmpty(pageDomain.getOrderBy())) {
-            String orderBy = SqlUtil.escapeOrderBySql(pageDomain.getOrderBy());
-            queryWrapper.orderBy(orderBy);
         }
 
         return queryWrapper;
@@ -141,7 +134,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      * 分页查询参数配置
      *
      * @param config 参数配置信息
-     * @return
+     * @return 分页数据
      */
     @Override
     public TableDataInfo<SysConfigVo> selectConfigPage(SysConfigBo config) {
@@ -159,7 +152,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      * @param configBo 参数配置信息
      * @return 插入行数
      */
-    @CachePut(cacheNames = CacheNames.SYS_CONFIG, key = "#configBo.configKey")
+    @CacheEvict(cacheNames = CacheNames.SYS_CONFIG, key = "#configBo.configKey")
     @Override
     public int insertConfig(SysConfigBo configBo) {
         SysConfig sysConfig = MapstructUtils.convert(configBo, SysConfig.class);
@@ -177,15 +170,10 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      * @param configBo 参数配置信息
      * @return true 更新成功，false 更新失败。
      */
-    @CachePut(cacheNames = CacheNames.SYS_CONFIG, key = "#configBo.configKey")
+    @CacheEvict(cacheNames = CacheNames.SYS_CONFIG, key = "#configBo.configKey")
     @Override
     public boolean updateConfig(SysConfigBo configBo) {
         SysConfig config = MapstructUtils.convert(configBo, SysConfig.class);
-        SysConfig temp = this.getById(config.getConfigId());
-        if (!StringUtils.equals(temp.getConfigKey(), config.getConfigKey())) {
-            CacheUtils.evict(CacheNames.SYS_CONFIG, temp.getConfigKey());
-        }
-
         return this.updateById(config);
     }
 

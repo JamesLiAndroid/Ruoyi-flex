@@ -42,7 +42,7 @@ public class SysNoticeController extends BaseController
     @GetMapping("/list")
     public TableDataInfo<SysNoticeVo> list(SysNoticeBo noticeBo)
     {
-       return  noticeService.selectConfigPage(noticeBo);
+       return  noticeService.selectPage(noticeBo);
     }
 
     /**
