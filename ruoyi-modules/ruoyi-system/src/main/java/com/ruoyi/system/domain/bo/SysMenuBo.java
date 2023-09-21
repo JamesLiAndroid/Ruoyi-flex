@@ -62,7 +62,7 @@ public class SysMenuBo extends BaseEntity {
     /**
      * 路由参数
      */
-    private String queryParam;
+    private String query;
 
     /**
      * 是否为外链（0是 1否）

@@ -4,7 +4,7 @@ import java.io.Serial;
 
 /**
  * 用户密码不正确或不符合规范异常类
- * 
+ *
  * @author ruoyi
  */
 public class UserPasswordNotMatchException extends UserException
@@ -14,6 +14,6 @@ public class UserPasswordNotMatchException extends UserException
 
     public UserPasswordNotMatchException()
     {
-        super("user.password.not.match", null);
+        super("user.password.not.match", (Object)null);
     }
 }

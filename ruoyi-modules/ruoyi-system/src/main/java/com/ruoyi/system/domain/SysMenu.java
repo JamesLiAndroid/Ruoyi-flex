@@ -1,13 +1,17 @@
 package com.ruoyi.system.domain;
 
-import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
+
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Id;
+import com.mybatisflex.annotation.KeyType;
+import com.mybatisflex.annotation.Table;
+import com.ruoyi.common.core.constant.Constants;
+import com.ruoyi.common.core.constant.UserConstants;
+import com.ruoyi.common.core.utils.StringUtils;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 
 /**
@@ -15,18 +19,22 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
  *
  * @author ruoyi
  */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@Table(value = "sys_menu")
 public class SysMenu extends BaseEntity
 {
-    @Serial
-    private static final long serialVersionUID = 1L;
+
 
     /** 菜单ID */
+    @Id(keyType = KeyType.Auto)
     private Long menuId;
 
     /** 菜单名称 */
     private String menuName;
 
     /** 父菜单名称 */
+    @Column(ignore = true)
     private String parentName;
 
     /** 父菜单ID */
@@ -65,210 +73,86 @@ public class SysMenu extends BaseEntity
     /** 菜单图标 */
     private String icon;
 
-    /**
-     * 备注
-     */
+    /** 备注   */
     private String remark;
 
     /** 子菜单 */
-    private List<SysMenu> children = new ArrayList<SysMenu>();
+    private List<SysMenu> children = new ArrayList<>();
 
-    public Long getMenuId()
-    {
-        return menuId;
-    }
-
-    public void setMenuId(Long menuId)
-    {
-        this.menuId = menuId;
-    }
-
-    @NotBlank(message = "菜单名称不能为空")
-    @Size(min = 0, max = 50, message = "菜单名称长度不能超过50个字符")
-    public String getMenuName()
-    {
-        return menuName;
-    }
-
-    public void setMenuName(String menuName)
-    {
-        this.menuName = menuName;
-    }
-
-    public String getParentName()
-    {
-        return parentName;
-    }
-
-    public void setParentName(String parentName)
-    {
-        this.parentName = parentName;
-    }
-
-    public Long getParentId()
-    {
-        return parentId;
-    }
-
-    public void setParentId(Long parentId)
-    {
-        this.parentId = parentId;
-    }
-
-    @NotNull(message = "显示顺序不能为空")
-    public Integer getOrderNum()
-    {
-        return orderNum;
-    }
-
-    public void setOrderNum(Integer orderNum)
-    {
-        this.orderNum = orderNum;
-    }
-
-    @Size(min = 0, max = 200, message = "路由地址不能超过200个字符")
-    public String getPath()
-    {
-        return path;
-    }
-
-    public void setPath(String path)
-    {
-        this.path = path;
-    }
-
-    @Size(min = 0, max = 200, message = "组件路径不能超过255个字符")
-    public String getComponent()
-    {
-        return component;
-    }
-
-    public void setComponent(String component)
-    {
-        this.component = component;
-    }
-
-    public String getQuery()
-    {
-        return query;
-    }
-
-    public void setQuery(String query)
-    {
-        this.query = query;
-    }
-
-    public String getIsFrame()
-    {
-        return isFrame;
-    }
-
-    public void setIsFrame(String isFrame)
-    {
-        this.isFrame = isFrame;
-    }
-
-    public String getIsCache()
-    {
-        return isCache;
-    }
-
-    public void setIsCache(String isCache)
-    {
-        this.isCache = isCache;
-    }
-
-    @NotBlank(message = "菜单类型不能为空")
-    public String getMenuType()
-    {
-        return menuType;
-    }
-
-    public void setMenuType(String menuType)
-    {
-        this.menuType = menuType;
-    }
-
-    public String getVisible()
-    {
-        return visible;
-    }
-
-    public void setVisible(String visible)
-    {
-        this.visible = visible;
-    }
-
-    public String getStatus()
-    {
-        return status;
-    }
-
-    public void setStatus(String status)
-    {
-        this.status = status;
-    }
-
-    @Size(min = 0, max = 100, message = "权限标识长度不能超过100个字符")
-    public String getPerms()
-    {
-        return perms;
-    }
-
-    public void setPerms(String perms)
-    {
-        this.perms = perms;
-    }
-
-    public String getIcon()
-    {
-        return icon;
-    }
-
-    public void setIcon(String icon)
-    {
-        this.icon = icon;
-    }
-
-    public List<SysMenu> getChildren()
-    {
-        return children;
-    }
-
-    public void setChildren(List<SysMenu> children)
-    {
-        this.children = children;
-    }
-
-    public String getRemark() {
-        return remark;
-    }
-
-    public void setRemark(String remark) {
-        this.remark = remark;
-    }
-
-    @Override
-    public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("menuId", getMenuId())
-            .append("menuName", getMenuName())
-            .append("parentId", getParentId())
-            .append("orderNum", getOrderNum())
-            .append("path", getPath())
-            .append("component", getComponent())
-            .append("isFrame", getIsFrame())
-            .append("IsCache", getIsCache())
-            .append("menuType", getMenuType())
-            .append("visible", getVisible())
-            .append("status ", getStatus())
-            .append("perms", getPerms())
-            .append("icon", getIcon())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .append("remark", getRemark())
-            .toString();
-    }
+//    /**
+//     * 获取路由名称
+//     */
+//    public String getRouteName() {
+//        String routerName = StringUtils.capitalize(path);
+//        // 非外链并且是一级目录（类型为目录）
+//        if (isMenuFrame()) {
+//            routerName = StringUtils.EMPTY;
+//        }
+//        return routerName;
+//    }
+//
+//    /**
+//     * 获取路由地址
+//     */
+//    public String getRouterPath() {
+//        String routerPath = this.path;
+//        // 内链打开外网方式
+//        if (getParentId() != 0L && isInnerLink()) {
+//            routerPath = innerLinkReplaceEach(routerPath);
+//        }
+//        // 非外链并且是一级目录（类型为目录）
+//        if (0L == getParentId() && UserConstants.TYPE_DIR.equals(getMenuType())
+//            && UserConstants.NO_FRAME.equals(getIsFrame())) {
+//            routerPath = "/" + this.path;
+//        }
+//        // 非外链并且是一级目录（类型为菜单）
+//        else if (isMenuFrame()) {
+//            routerPath = "/";
+//        }
+//        return routerPath;
+//    }
+//
+//    /**
+//     * 获取组件信息
+//     */
+//    public String getComponentInfo() {
+//        String component = UserConstants.LAYOUT;
+//        if (StringUtils.isNotEmpty(this.component) && !isMenuFrame()) {
+//            component = this.component;
+//        } else if (StringUtils.isEmpty(this.component) && getParentId() != 0L && isInnerLink()) {
+//            component = UserConstants.INNER_LINK;
+//        } else if (StringUtils.isEmpty(this.component) && isParentView()) {
+//            component = UserConstants.PARENT_VIEW;
+//        }
+//        return component;
+//    }
+//
+//    /**
+//     * 是否为菜单内部跳转
+//     */
+//    public boolean isMenuFrame() {
+//        return getParentId() == 0L && UserConstants.TYPE_MENU.equals(menuType) && isFrame.equals(UserConstants.NO_FRAME);
+//    }
+//
+//    /**
+//     * 是否为内链组件
+//     */
+//    public boolean isInnerLink() {
+//        return isFrame.equals(UserConstants.NO_FRAME) && StringUtils.ishttp(path);
+//    }
+//
+//    /**
+//     * 是否为parent_view组件
+//     */
+//    public boolean isParentView() {
+//        return getParentId() != 0L && UserConstants.TYPE_DIR.equals(menuType);
+//    }
+//
+//    /**
+//     * 内链域名特殊字符替换
+//     */
+//    public static String innerLinkReplaceEach(String path) {
+//        return StringUtils.replaceEach(path, new String[]{Constants.HTTP, Constants.HTTPS, Constants.WWW, "."},
+//            new String[]{"", "", "", "/"});
+//    }
 }

@@ -50,7 +50,7 @@ Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协�
         <td>[Ruoyi-Flex交流一群]</td>
     </tr>
     <tr>
-        <td>2、付费微信VIP交流群（需加好友捐助99元）：</td>
+        <td>2、付费微信VIP交流群（需扫码捐助99元后加好友入群）：</td>
         <td><img src="https://gitee.com/dataprince/ruoyi-flex/raw/master/image/dataprince.jpg"/></td>
     </tr>	
 </table>

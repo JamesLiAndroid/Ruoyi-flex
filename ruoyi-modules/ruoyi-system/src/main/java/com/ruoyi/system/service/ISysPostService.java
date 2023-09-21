@@ -2,8 +2,8 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 
-import com.mybatisflex.core.service.IService;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.domain.bo.SysPostBo;
 import com.ruoyi.system.domain.vo.SysPostVo;
@@ -13,7 +13,7 @@ import com.ruoyi.system.domain.vo.SysPostVo;
  *
  * @author ruoyi
  */
-public interface ISysPostService  extends IService<SysPost>
+public interface ISysPostService  extends IBaseService<SysPost>
 {
     /**
      * 查询岗位信息集合

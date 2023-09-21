@@ -2,8 +2,8 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 
-import com.mybatisflex.core.service.IService;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.system.domain.SysNotice;
 import com.ruoyi.system.domain.bo.SysNoticeBo;
 import com.ruoyi.system.domain.vo.SysNoticeVo;
@@ -13,7 +13,7 @@ import com.ruoyi.system.domain.vo.SysNoticeVo;
  *
  * @author 数据小王子
  */
-public interface ISysNoticeService extends IService<SysNotice>
+public interface ISysNoticeService extends IBaseService<SysNotice>
 {
     /**
      * 查询公告信息

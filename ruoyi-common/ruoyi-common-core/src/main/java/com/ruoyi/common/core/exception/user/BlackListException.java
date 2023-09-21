@@ -4,7 +4,7 @@ import java.io.Serial;
 
 /**
  * 黑名单IP异常类
- * 
+ *
  * @author ruoyi
  */
 public class BlackListException extends UserException
@@ -14,6 +14,6 @@ public class BlackListException extends UserException
 
     public BlackListException()
     {
-        super("login.blocked", null);
+        super("login.blocked", (Object)null);
     }
 }

@@ -4,7 +4,7 @@ import java.io.Serial;
 
 /**
  * 验证码错误异常类
- * 
+ *
  * @author ruoyi
  */
 public class CaptchaException extends UserException
@@ -14,6 +14,6 @@ public class CaptchaException extends UserException
 
     public CaptchaException()
     {
-        super("user.jcaptcha.error", null);
+        super("user.jcaptcha.error", (Object)null);
     }
 }

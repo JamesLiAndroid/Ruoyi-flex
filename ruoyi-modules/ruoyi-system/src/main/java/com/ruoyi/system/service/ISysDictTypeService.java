@@ -1,8 +1,7 @@
 package com.ruoyi.system.service;
 
-import com.mybatisflex.core.service.IService;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
-import com.ruoyi.system.domain.SysDictData;
+import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.system.domain.SysDictType;
 import com.ruoyi.system.domain.bo.SysDictTypeBo;
 import com.ruoyi.system.domain.vo.SysDictDataVo;
@@ -15,7 +14,7 @@ import java.util.List;
  *
  * @author ruoyi
  */
-public interface ISysDictTypeService extends IService<SysDictType>
+public interface ISysDictTypeService extends IBaseService<SysDictType>
 {
     /**
      * 根据条件分页查询字典类型

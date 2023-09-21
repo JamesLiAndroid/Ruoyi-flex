@@ -62,11 +62,6 @@ public class UserConstants {
     public static final String POST_DISABLE = "1";
 
     /**
-     * 字典正常状态
-     */
-    public static final String DICT_NORMAL = "0";
-
-    /**
      * 是否为系统默认（是）
      */
     public static final String YES = "Y";
@@ -80,6 +75,16 @@ public class UserConstants {
      * 是否菜单外链（否）
      */
     public static final String NO_FRAME = "1";
+
+    /**
+     * 菜单正常状态
+     */
+    public static final String MENU_NORMAL = "0";
+
+    /**
+     * 菜单停用状态
+     */
+    public static final String MENU_DISABLE = "1";
 
     /**
      * 菜单类型（目录）

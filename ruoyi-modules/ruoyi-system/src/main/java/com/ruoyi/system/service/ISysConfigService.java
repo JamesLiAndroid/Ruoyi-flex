@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.mybatisflex.core.service.IService;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.system.domain.SysConfig;
 import com.ruoyi.system.domain.bo.SysConfigBo;
 import com.ruoyi.system.domain.vo.SysConfigVo;
@@ -13,8 +14,7 @@ import com.ruoyi.system.domain.vo.SysConfigVo;
  *
  * @author ruoyi
  */
-//public interface ISysConfigService extends IBaseService<SysConfig>
-public interface ISysConfigService extends IService<SysConfig>
+public interface ISysConfigService extends IBaseService<SysConfig>
 {
     /**
      * 查询参数配置信息
