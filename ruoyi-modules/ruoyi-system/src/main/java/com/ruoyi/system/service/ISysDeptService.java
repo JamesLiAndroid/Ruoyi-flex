@@ -1,15 +1,19 @@
 package com.ruoyi.system.service;
 
 import java.util.List;
-import com.ruoyi.system.domain.TreeSelect;
+
+import cn.hutool.core.lang.tree.Tree;
+import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.system.domain.SysDept;
+import com.ruoyi.system.domain.bo.SysDeptBo;
+import com.ruoyi.system.domain.vo.SysDeptVo;
 
 /**
  * 部门管理 服务层
  *
  * @author ruoyi
  */
-public interface ISysDeptService
+public interface ISysDeptService extends IBaseService<SysDept>
 {
     /**
      * 查询部门管理数据
@@ -17,7 +21,7 @@ public interface ISysDeptService
      * @param dept 部门信息
      * @return 部门信息集合
      */
-    List<SysDept> selectDeptList(SysDept dept);
+    List<SysDeptVo> selectDeptList(SysDeptBo dept);
 
     /**
      * 查询部门树结构信息
@@ -25,15 +29,7 @@ public interface ISysDeptService
      * @param dept 部门信息
      * @return 部门树信息集合
      */
-    List<TreeSelect> selectDeptTreeList(SysDept dept);
-
-    /**
-     * 构建前端所需要树结构
-     *
-     * @param depts 部门列表
-     * @return 树结构列表
-     */
-    List<SysDept> buildDeptTree(List<SysDept> depts);
+    List<Tree<Long>> selectDeptTreeList(SysDeptBo dept) ;
 
     /**
      * 构建前端所需要下拉树结构
@@ -41,7 +37,7 @@ public interface ISysDeptService
      * @param depts 部门列表
      * @return 下拉树结构列表
      */
-    List<TreeSelect> buildDeptTreeSelect(List<SysDept> depts);
+    List<Tree<Long>> buildDeptTreeSelect(List<SysDeptVo> depts);
 
     /**
      * 根据角色ID查询部门树信息
@@ -57,7 +53,7 @@ public interface ISysDeptService
      * @param deptId 部门ID
      * @return 部门信息
      */
-    SysDept selectDeptById(Long deptId);
+    SysDeptVo selectDeptById(Long deptId);
 
     /**
      * 根据ID查询所有子部门（正常状态）
@@ -76,20 +72,12 @@ public interface ISysDeptService
     boolean hasChildByDeptId(Long deptId);
 
     /**
-     * 查询部门是否存在用户
-     *
-     * @param deptId 部门ID
-     * @return 结果 true 存在 false 不存在
-     */
-    boolean checkDeptExistUser(Long deptId);
-
-    /**
      * 校验部门名称是否唯一
      *
      * @param dept 部门信息
      * @return 结果
      */
-    boolean checkDeptNameUnique(SysDept dept);
+    boolean checkDeptNameUnique(SysDeptBo dept);
 
     /**
      * 校验部门是否有数据权限
@@ -101,10 +89,10 @@ public interface ISysDeptService
     /**
      * 新增保存部门信息
      *
-     * @param dept 部门信息
-     * @return 结果
+     * @param deptBo 部门信息
+     * @return 受影响的行数
      */
-    int insertDept(SysDept dept);
+    int insertDept(SysDeptBo deptBo);
 
     /**
      * 修改保存部门信息
@@ -112,7 +100,7 @@ public interface ISysDeptService
      * @param dept 部门信息
      * @return 结果
      */
-    int updateDept(SysDept dept);
+    boolean updateDept(SysDeptBo dept);
 
     /**
      * 删除部门管理信息
@@ -120,5 +108,5 @@ public interface ISysDeptService
      * @param deptId 部门ID
      * @return 结果
      */
-    int deleteDeptById(Long deptId);
+    boolean deleteDeptById(Long deptId);
 }

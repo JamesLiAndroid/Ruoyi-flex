@@ -1,6 +1,6 @@
 package com.ruoyi.system.domain.bo;
 
-import com.ruoyi.common.tenant.core.TenantEntity;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -22,7 +22,7 @@ import com.ruoyi.system.domain.SysUser;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @AutoMapper(target = SysUser.class)
-public class SysUserBo extends TenantEntity {
+public class SysUserBo extends BaseEntity {
 
     /**
      * 用户ID
@@ -70,7 +70,7 @@ public class SysUserBo extends TenantEntity {
     /**
      * 用户性别（0男 1女 2未知）
      */
-    private String sex;
+    private String gender;
 
     /**
      * 密码

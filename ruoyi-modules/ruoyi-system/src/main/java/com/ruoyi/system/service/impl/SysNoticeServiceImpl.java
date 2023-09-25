@@ -3,6 +3,7 @@ package com.ruoyi.system.service.impl;
 import java.util.Arrays;
 import java.util.List;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.core.page.PageDomain;
@@ -65,7 +66,7 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
         if (StringUtils.isNotEmpty(noticeBo.getNoticeType())) {
             queryWrapper.and(SYS_NOTICE.NOTICE_TYPE.eq(noticeBo.getNoticeType()));
         }
-        if (StringUtils.isNotNull(noticeBo.getCreateBy())) {
+        if (ObjectUtil.isNotNull(noticeBo.getCreateBy())) {
             queryWrapper.and(SYS_NOTICE.CREATE_BY.like(noticeBo.getCreateBy()));
         }
 

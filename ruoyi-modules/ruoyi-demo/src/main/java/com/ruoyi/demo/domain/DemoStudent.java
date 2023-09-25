@@ -2,6 +2,7 @@ package com.ruoyi.demo.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.NotBlank;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.annotation.Excel;
@@ -26,6 +27,8 @@ public class DemoStudent extends BaseEntity
 
     /** 年龄 */
     @Excel(name = "年龄")
+    //@NotBlank
+    //private int studentAge;
     private Long studentAge;
 
     /** 爱好（0代码 1音乐 2电影） */

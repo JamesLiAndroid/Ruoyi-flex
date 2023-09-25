@@ -1,5 +1,6 @@
 package com.ruoyi.system.service;
 
+import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.system.domain.SysUser;
 import com.ruoyi.system.domain.bo.SysUserBo;
 import com.ruoyi.system.domain.vo.SysUserVo;
@@ -11,7 +12,7 @@ import java.util.List;
  *
  * @author ruoyi
  */
-public interface ISysUserService
+public interface ISysUserService extends IBaseService<SysUser>
 {
     /**
      * 根据条件分页查询用户列表
@@ -106,6 +107,14 @@ public interface ISysUserService
      * @param userId 用户id
      */
     void checkUserDataScope(Long userId);
+
+    /**
+     * 查询部门是否存在用户
+     *
+     * @param deptId 部门ID
+     * @return 结果 true 存在 false 不存在
+     */
+    boolean checkDeptExistUser(Long deptId);
 
     /**
      * 新增用户信息

@@ -1,10 +1,18 @@
 package com.ruoyi.system.domain;
 
+import java.io.Serial;
 import java.util.Date;
 import java.util.List;
 
-import com.ruoyi.common.tenant.core.TenantEntity;
+import com.mybatisflex.annotation.Id;
+import com.mybatisflex.annotation.KeyType;
+import com.mybatisflex.annotation.Table;
+import com.ruoyi.common.core.constant.UserConstants;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 import jakarta.validation.constraints.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -13,7 +21,6 @@ import com.ruoyi.common.core.annotation.Excel;
 import com.ruoyi.common.core.annotation.Excel.ColumnType;
 import com.ruoyi.common.core.annotation.Excel.Type;
 import com.ruoyi.common.core.annotation.Excels;
-import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.common.core.xss.Xss;
 
 /**
@@ -21,12 +28,13 @@ import com.ruoyi.common.core.xss.Xss;
  *
  * @author ruoyi
  */
-public class SysUser extends TenantEntity
-{
-    private static final long serialVersionUID = 1L;
 
+@Table(value = "sys_user")
+public class SysUser extends BaseEntity
+{
     /** 用户ID */
     @Excel(name = "用户序号", cellType = ColumnType.NUMERIC, prompt = "用户编号")
+    @Id(keyType = KeyType.Auto)
     private Long userId;
 
     /** 部门ID */
@@ -56,7 +64,7 @@ public class SysUser extends TenantEntity
 
     /** 用户性别 */
     @Excel(name = "用户性别", readConverterExp = "0=男,1=女,2=未知")
-    private String sex;
+    private String gender;
 
     /** 用户头像 */
     private String avatar;
@@ -202,14 +210,14 @@ public class SysUser extends TenantEntity
         this.phonenumber = phonenumber;
     }
 
-    public String getSex()
+    public String getGender()
     {
-        return sex;
+        return gender;
     }
 
-    public void setSex(String sex)
+    public void setGender(String gender)
     {
-        this.sex = sex;
+        this.gender = gender;
     }
 
     public String getAvatar()
@@ -352,7 +360,7 @@ public class SysUser extends TenantEntity
             .append("userType", getUserType())
             .append("email", getEmail())
             .append("phonenumber", getPhonenumber())
-            .append("sex", getSex())
+            .append("sex", getGender())
             .append("avatar", getAvatar())
             .append("password", getPassword())
             .append("salt", getSalt())
@@ -368,4 +376,9 @@ public class SysUser extends TenantEntity
             .append("dept", getDept())
             .toString();
     }
+
+    public boolean isSuperAdmin() {
+        return UserConstants.SUPER_ADMIN_ID.equals(this.userId);
+    }
+
 }

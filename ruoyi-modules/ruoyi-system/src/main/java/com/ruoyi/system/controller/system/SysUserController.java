@@ -14,6 +14,7 @@ import com.ruoyi.system.domain.SysDept;
 import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.domain.SysRole;
 import com.ruoyi.system.domain.SysUser;
+import com.ruoyi.system.domain.bo.SysDeptBo;
 import com.ruoyi.system.domain.bo.SysPostBo;
 import com.ruoyi.system.service.*;
 import jakarta.annotation.Resource;
@@ -238,7 +239,7 @@ public class SysUserController extends BaseController {
      */
     @SaCheckPermission("system:user:list")
     @GetMapping("/deptTree")
-    public AjaxResult deptTree(SysDept dept) {
+    public AjaxResult deptTree(SysDeptBo dept) {
         return success(deptService.selectDeptTreeList(dept));
     }
 

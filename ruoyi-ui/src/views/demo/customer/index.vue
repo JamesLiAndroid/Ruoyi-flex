@@ -20,7 +20,7 @@
       <el-form-item label="客户性别" prop="sex">
         <el-select v-model="queryParams.sex" placeholder="请选择客户性别" clearable>
           <el-option
-            v-for="dict in sys_user_sex"
+            v-for="dict in sys_user_gender"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -91,7 +91,7 @@
       <el-table-column label="手机号码" align="center" prop="phonenumber" />
       <el-table-column label="客户性别" align="center" prop="sex">
         <template #default="scope">
-          <dict-tag :options="sys_user_sex" :value="scope.row.sex"/>
+          <dict-tag :options="sys_user_gender" :value="scope.row.sex"/>
         </template>
       </el-table-column>
       <el-table-column label="客户生日" align="center" prop="birthday" width="180">
@@ -138,7 +138,7 @@
         <el-form-item label="客户性别" prop="sex">
           <el-select v-model="form.sex" placeholder="请选择客户性别">
             <el-option
-              v-for="dict in sys_user_sex"
+              v-for="dict in sys_user_gender"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
@@ -216,7 +216,7 @@
 <script setup>
 import { listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer } from "@/api/demo/customer";
 const { proxy } = getCurrentInstance();
-const {sys_goods_type, sys_user_sex } = proxy.useDict('sys_goods_type', 'sys_user_sex');
+const {sys_goods_type, sys_user_gender } = proxy.useDict('sys_goods_type', 'sys_user_gender');
 
 // 遮罩层
 const loading = ref(true);

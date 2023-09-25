@@ -249,7 +249,7 @@
             <el-form-item label="用户性别">
               <el-select v-model="form.sex" placeholder="请选择">
                 <el-option
-                  v-for="dict in sys_user_sex"
+                  v-for="dict in sys_user_gender"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -355,7 +355,7 @@ import { getToken } from "@/utils/auth";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
-const { sys_normal_disable, sys_user_sex } = proxy.useDict("sys_normal_disable", "sys_user_sex");
+const { sys_normal_disable, sys_user_gender } = proxy.useDict("sys_normal_disable", "sys_user_gender");
 
 const userList = ref([]);
 const open = ref(false);

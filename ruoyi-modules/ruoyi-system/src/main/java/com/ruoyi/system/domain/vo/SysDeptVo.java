@@ -2,6 +2,7 @@ package com.ruoyi.system.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.mybatisflex.annotation.Column;
 import com.ruoyi.common.excel.annotation.ExcelDictFormat;
 import com.ruoyi.common.excel.convert.ExcelDictConvert;
 import com.ruoyi.system.domain.SysDept;
@@ -39,6 +40,7 @@ public class SysDeptVo implements Serializable {
     /**
      * 父部门名称
      */
+    @Column(ignore = true)
     private String parentName;
 
     /**

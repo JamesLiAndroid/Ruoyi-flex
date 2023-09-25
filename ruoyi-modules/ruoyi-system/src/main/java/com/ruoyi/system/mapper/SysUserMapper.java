@@ -2,8 +2,8 @@ package com.ruoyi.system.mapper;
 
 import java.util.List;
 
+import com.mybatisflex.core.BaseMapper;
 import com.ruoyi.system.domain.SysUser;
-import com.ruoyi.system.domain.vo.SysUserVo;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Param;
  *
  * @author ruoyi
  */
-public interface SysUserMapper
+public interface SysUserMapper extends BaseMapper<SysUser>
 {
     /**
      * 根据条件分页查询用户列表

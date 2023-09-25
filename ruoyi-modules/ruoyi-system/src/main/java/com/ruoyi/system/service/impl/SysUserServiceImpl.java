@@ -6,12 +6,16 @@ import java.util.stream.Collectors;
 
 import cn.dev33.satoken.secure.BCrypt;
 import cn.hutool.core.util.ObjectUtil;
+import com.mybatisflex.core.query.QueryMethods;
+import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.constant.CacheNames;
 import com.ruoyi.common.core.service.UserService;
 import com.ruoyi.common.core.utils.MapstructUtils;
+import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.system.domain.*;
 import com.ruoyi.system.domain.bo.SysUserBo;
+import com.ruoyi.system.mapper.*;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.slf4j.Logger;
@@ -26,13 +30,11 @@ import com.ruoyi.common.core.exception.ServiceException;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.bean.BeanValidators;
 import com.ruoyi.common.core.utils.SpringUtils;
-import com.ruoyi.system.mapper.SysPostMapper;
-import com.ruoyi.system.mapper.SysRoleMapper;
-import com.ruoyi.system.mapper.SysUserMapper;
-import com.ruoyi.system.mapper.SysUserPostMapper;
-import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysUserService;
+
+import static com.ruoyi.system.domain.table.SysDeptTableDef.SYS_DEPT;
+import static com.ruoyi.system.domain.table.SysUserTableDef.SYS_USER;
 
 /**
  * 用户 业务层处理
@@ -40,7 +42,7 @@ import com.ruoyi.system.service.ISysUserService;
  * @author ruoyi
  */
 @Service
-public class SysUserServiceImpl implements ISysUserService, UserService {
+public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> implements ISysUserService, UserService {
     private static final Logger log = LoggerFactory.getLogger(SysUserServiceImpl.class);
 
     @Resource
@@ -232,6 +234,24 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
         if (StringUtils.isEmpty(users)) {
             throw new ServiceException("没有权限访问用户数据！");
         }
+    }
+
+    /**
+     * 查询部门是否存在用户
+     *
+     * @param deptId 部门ID
+     * @return 结果 true 存在 false 不存在
+     */
+    @Override
+    public boolean checkDeptExistUser(Long deptId) {
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(QueryMethods.count(SYS_USER.USER_ID))
+            .from(SYS_USER)
+            .where(SYS_USER.DEPT_ID.eq(deptId))
+            .and(SYS_USER.DEL_FLAG.eq("0"));
+
+        int result = userMapper.selectObjectByQueryAs(queryWrapper,Integer.class);
+        return result > 0;
     }
 
     /**

@@ -77,7 +77,7 @@
       </el-table-column>
       <el-table-column label="性别" align="center" prop="studentSex">
         <template #default="scope">
-          <dict-tag :options="sys_user_sex" :value="scope.row.studentSex"/>
+          <dict-tag :options="sys_user_gender" :value="scope.row.studentSex"/>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="studentStatus">
@@ -138,7 +138,7 @@
         <el-form-item label="性别" prop="studentSex">
           <el-select v-model="form.studentSex" placeholder="请选择性别">
             <el-option
-              v-for="dict in sys_user_sex"
+              v-for="dict in sys_user_gender"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
@@ -179,7 +179,7 @@ import { listStudent, getStudent, delStudent, addStudent, updateStudent } from "
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
-const { sys_student_hobby, sys_user_sex, sys_student_status } = proxy.useDict("sys_student_hobby", "sys_user_sex","sys_student_status");
+const { sys_student_hobby, sys_user_gender, sys_student_status } = proxy.useDict("sys_student_hobby", "sys_user_gender","sys_student_status");
 
 
 // 是否显示弹出层
