@@ -10,6 +10,7 @@ import com.ruoyi.common.core.core.page.TableSupport;
 import com.ruoyi.common.core.service.ConfigService;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
+import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.redis.utils.CacheUtils;
@@ -139,10 +140,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
     @Override
     public TableDataInfo<SysConfigVo> selectConfigPage(SysConfigBo config) {
         QueryWrapper queryWrapper = buildQueryWrapper(config);
-
-        PageDomain pageDomain = TableSupport.buildPageRequest();
-
-        Page<SysConfigVo> page = this.getMapper().paginateAs(pageDomain.getPageNum(), pageDomain.getPageSize(), queryWrapper,SysConfigVo.class);
+        Page<SysConfigVo> page = this.pageAs(PageQuery.build(), queryWrapper,SysConfigVo.class);
         return TableDataInfo.build(page);
     }
 

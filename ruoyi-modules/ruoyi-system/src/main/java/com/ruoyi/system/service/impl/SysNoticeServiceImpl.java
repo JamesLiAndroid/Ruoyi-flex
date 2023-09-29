@@ -11,6 +11,7 @@ import com.ruoyi.common.core.core.page.TableSupport;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.sql.SqlUtil;
+import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.system.domain.bo.SysNoticeBo;
@@ -98,10 +99,7 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
     @Override
     public TableDataInfo<SysNoticeVo> selectPage(SysNoticeBo noticeBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(noticeBo);
-
-        PageDomain pageDomain = TableSupport.buildPageRequest();
-
-        Page<SysNoticeVo> page = this.getMapper().paginateAs(pageDomain.getPageNum(), pageDomain.getPageSize(), queryWrapper, SysNoticeVo.class);
+        Page<SysNoticeVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysNoticeVo.class);
         return TableDataInfo.build(page);
     }
 

@@ -12,6 +12,7 @@ import com.ruoyi.common.core.core.page.PageDomain;
 import com.ruoyi.common.core.core.page.TableSupport;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.StringUtils;
+import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.redis.utils.CacheUtils;
@@ -85,10 +86,7 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
     @Override
     public TableDataInfo<SysDictDataVo> selectPage(SysDictDataBo dictDataBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(dictDataBo);
-
-        PageDomain pageDomain = TableSupport.buildPageRequest();
-
-        Page<SysDictDataVo> page = this.getMapper().paginateAs(pageDomain.getPageNum(), pageDomain.getPageSize(), queryWrapper, SysDictDataVo.class);
+        Page<SysDictDataVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysDictDataVo.class);
         return TableDataInfo.build(page);
     }
 
