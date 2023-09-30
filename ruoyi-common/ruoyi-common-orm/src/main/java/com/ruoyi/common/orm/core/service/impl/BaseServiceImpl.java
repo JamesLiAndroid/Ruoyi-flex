@@ -15,7 +15,7 @@ import com.ruoyi.common.orm.core.service.IBaseService;
  *
  * @author dataprince数据小王子
  */
-public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> extends ServiceImpl<M , T> implements IBaseService<T> {
+public class BaseServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M , T> implements IBaseService<T> {
 
     /**
      * 构造基本查询条件
