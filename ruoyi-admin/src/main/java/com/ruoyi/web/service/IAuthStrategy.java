@@ -6,6 +6,7 @@ import com.ruoyi.common.core.core.domain.model.LoginBody;
 import com.ruoyi.common.core.exception.ServiceException;
 import com.ruoyi.common.core.utils.SpringUtils;
 import com.ruoyi.system.domain.SysClient;
+import com.ruoyi.web.domain.vo.LoginVo;
 
 /**
  * 授权策略
@@ -19,7 +20,7 @@ public interface IAuthStrategy {
     /**
      * 登录
      */
-    static String login(LoginBody loginBody, SysClient client) {
+    static LoginVo login(LoginBody loginBody, SysClient client) {
         // 授权类型和客户端id
         String clientId = loginBody.getClientId();
         String grantType = loginBody.getGrantType();
@@ -40,6 +41,6 @@ public interface IAuthStrategy {
     /**
      * 登录
      */
-    String login(String clientId, LoginBody loginBody, SysClient client);
+    LoginVo login(String clientId, LoginBody loginBody, SysClient client);
 
 }

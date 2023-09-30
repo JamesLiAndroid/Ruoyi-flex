@@ -10,6 +10,7 @@ import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.system.domain.SysMenu;
 import com.ruoyi.system.domain.SysUser;
 import com.ruoyi.system.service.*;
+import com.ruoyi.web.domain.vo.LoginVo;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -60,7 +61,7 @@ public class AuthController {
      * @return 结果
      */
     @PostMapping("/login")
-    public AjaxResult login(@Validated @RequestBody LoginBody loginBody) {
+    public R<LoginVo> login(@Validated @RequestBody LoginBody loginBody) {
 
         AjaxResult ajax = AjaxResult.success();
         // 授权类型和客户端id
@@ -71,18 +72,14 @@ public class AuthController {
         // 查询不到 client 或 client 内不包含 grantType
         if (ObjectUtil.isNull(client) || !StringUtils.contains(client.getGrantType(), grantType)) {
             log.info("客户端id: {} 认证类型：{} 异常!.", clientId, grantType);
-            return AjaxResult.error(MessageUtils.message("auth.grant.type.error"));
+            return R.fail(MessageUtils.message("auth.grant.type.error"));
         }
 
         // TODO:校验租户
         //loginService.checkTenant(loginBody.getTenantId());
 
-        // 生成令牌
-        String token =IAuthStrategy.login(loginBody, client);
-        ajax.put(Constants.TOKEN, token);
-
         // 登录
-        return ajax;
+        return R.ok(IAuthStrategy.login(loginBody, client));
     }
 
     /**

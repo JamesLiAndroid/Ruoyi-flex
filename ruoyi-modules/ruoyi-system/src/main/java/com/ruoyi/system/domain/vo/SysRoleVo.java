@@ -2,6 +2,7 @@ package com.ruoyi.system.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.mybatisflex.annotation.Column;
 import com.ruoyi.common.core.constant.UserConstants;
 import com.ruoyi.common.excel.annotation.ExcelDictFormat;
 import com.ruoyi.common.excel.convert.ExcelDictConvert;
@@ -91,10 +92,19 @@ public class SysRoleVo implements Serializable {
     /**
      * 用户是否存在此角色标识 默认不存在
      */
+    @Column(ignore = true)
     private boolean flag = false;
 
     public boolean isSuperAdmin() {
         return UserConstants.SUPER_ADMIN_ID.equals(this.roleId);
+    }
+
+    public boolean isAdmin() {
+        return isAdmin(this.roleId);
+    }
+
+    public static boolean isAdmin(Long roleId) {
+        return roleId != null && 1L == roleId;
     }
 
 }

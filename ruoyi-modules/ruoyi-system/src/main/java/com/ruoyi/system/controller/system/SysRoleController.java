@@ -3,14 +3,17 @@ package com.ruoyi.system.controller.system;
 import java.util.List;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.ruoyi.common.core.core.domain.R;
+import com.ruoyi.common.excel.utils.ExcelUtil;
 import com.ruoyi.common.log.annotation.Log;
 import com.ruoyi.common.log.enums.BusinessType;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
-import com.ruoyi.common.security.utils.LoginHelper;
-import com.ruoyi.system.domain.SysDept;
-import com.ruoyi.system.domain.SysRole;
 import com.ruoyi.system.domain.SysUser;
 import com.ruoyi.system.domain.bo.SysDeptBo;
+import com.ruoyi.system.domain.bo.SysRoleBo;
+import com.ruoyi.system.domain.vo.DeptTreeSelectVo;
+import com.ruoyi.system.domain.vo.SysRoleVo;
+import com.ruoyi.system.service.ISysUserRoleService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +28,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.web.core.BaseController;
 import com.ruoyi.common.core.core.domain.AjaxResult;
-import com.ruoyi.common.core.utils.poi.ExcelUtil;
 import com.ruoyi.system.domain.SysUserRole;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysRoleService;
@@ -40,8 +42,7 @@ import com.ruoyi.system.service.ISysUserService;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/role")
-public class SysRoleController extends BaseController
-{
+public class SysRoleController extends BaseController {
     @Resource
     private ISysRoleService roleService;
 
@@ -49,25 +50,23 @@ public class SysRoleController extends BaseController
     private ISysUserService userService;
 
     @Resource
+    private ISysUserRoleService userRoleService;
+
+    @Resource
     private ISysDeptService deptService;
 
     @SaCheckPermission("system:role:list")
     @GetMapping("/list")
-    public TableDataInfo list(SysRole role)
-    {
-        startPage();
-        List<SysRole> list = roleService.selectRoleList(role);
-        return getDataTable(list);
+    public TableDataInfo<SysRoleVo> list(SysRoleBo roleBo) {
+        return roleService.selectPage(roleBo);
     }
 
     @Log(title = "角色管理", businessType = BusinessType.EXPORT)
     @SaCheckPermission("system:role:export")
     @PostMapping("/export")
-    public void export(HttpServletResponse response, SysRole role)
-    {
-        List<SysRole> list = roleService.selectRoleList(role);
-        ExcelUtil<SysRole> util = new ExcelUtil<>(SysRole.class);
-        util.exportExcel(response, list, "角色数据");
+    public void export(HttpServletResponse response, SysRoleBo roleBo) {
+        List<SysRoleVo> list = roleService.selectRoleList(roleBo);
+        ExcelUtil.exportExcel(list, "角色数据", SysRoleVo.class, response);
     }
 
     /**
@@ -75,10 +74,9 @@ public class SysRoleController extends BaseController
      */
     @SaCheckPermission("system:role:query")
     @GetMapping(value = "/{roleId}")
-    public AjaxResult getInfo(@PathVariable Long roleId)
-    {
+    public R<SysRoleVo> getInfo(@PathVariable Long roleId) {
         roleService.checkRoleDataScope(roleId);
-        return success(roleService.selectRoleById(roleId));
+        return R.ok(roleService.selectRoleById(roleId));
     }
 
     /**
@@ -87,19 +85,18 @@ public class SysRoleController extends BaseController
     @SaCheckPermission("system:role:add")
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysRole role)
-    {
-        if (!roleService.checkRoleNameUnique(role))
-        {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
+    public R<Void> add(@Validated @RequestBody SysRoleBo roleBo) {
+        roleService.checkRoleAllowed(roleBo);
+        if (!roleService.checkRoleNameUnique(roleBo)) {
+            return R.fail("新增角色'" + roleBo.getRoleName() + "'失败，角色名称已存在");
+        } else if (!roleService.checkRoleKeyUnique(roleBo)) {
+            return R.fail("新增角色'" + roleBo.getRoleName() + "'失败，角色权限已存在");
         }
-        else if (!roleService.checkRoleKeyUnique(role))
-        {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
+        boolean inserted = roleService.insertRole(roleBo);
+        if (!inserted) {
+            return R.fail("新增角色记录失败！");
         }
-        role.setCreateBy(LoginHelper.getUserId());
-        return toAjax(roleService.insertRole(role));
-
+        return R.ok();
     }
 
     /**
@@ -108,26 +105,20 @@ public class SysRoleController extends BaseController
     @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysRole role)
-    {
-        roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
-        if (!roleService.checkRoleNameUnique(role))
-        {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
+    public R<Void> edit(@Validated @RequestBody SysRoleBo roleBo) {
+        roleService.checkRoleAllowed(roleBo);
+        roleService.checkRoleDataScope(roleBo.getRoleId());
+        if (!roleService.checkRoleNameUnique(roleBo)) {
+            return R.fail("修改角色'" + roleBo.getRoleName() + "'失败，角色名称已存在");
+        } else if (!roleService.checkRoleKeyUnique(roleBo)) {
+            return R.fail("修改角色'" + roleBo.getRoleName() + "'失败，角色权限已存在");
         }
-        else if (!roleService.checkRoleKeyUnique(role))
-        {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
+        boolean updated = roleService.updateRole(roleBo);
+        if (updated) {
+            roleService.cleanOnlineUserByRole(roleBo.getRoleId());
+            return R.ok();
         }
-        role.setUpdateBy(LoginHelper.getUserId());
-
-        if (roleService.updateRole(role) > 0)
-        {
-            roleService.cleanOnlineUserByRole(role.getRoleId());
-            return success();
-        }
-        return error("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
+        return R.fail("修改角色'" + roleBo.getRoleName() + "'失败，请联系管理员");
     }
 
     /**
@@ -136,11 +127,15 @@ public class SysRoleController extends BaseController
     @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
-    public AjaxResult dataScope(@RequestBody SysRole role)
-    {
-        roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
-        return toAjax(roleService.authDataScope(role));
+    public R<Void> dataScope(@RequestBody SysRoleBo roleBo) {
+        roleService.checkRoleAllowed(roleBo);
+        roleService.checkRoleDataScope(roleBo.getRoleId());
+        boolean updated = roleService.authDataScope(roleBo);
+        if (!updated) {
+            return R.fail("修改角色'" + roleBo.getRoleName() + "'数据权限失败，请联系管理员");
+        }
+
+        return R.ok();
     }
 
     /**
@@ -149,12 +144,14 @@ public class SysRoleController extends BaseController
     @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult changeStatus(@RequestBody SysRole role)
-    {
-        roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
-        role.setUpdateBy(LoginHelper.getUserId());
-        return toAjax(roleService.updateRoleStatus(role));
+    public R<Void> changeStatus(@RequestBody SysRoleBo roleBo) {
+        roleService.checkRoleAllowed(roleBo);
+        roleService.checkRoleDataScope(roleBo.getRoleId());
+        boolean updated = roleService.updateRoleStatus(roleBo);
+        if (!updated) {
+            return R.fail("修改角色'" + roleBo.getRoleName() + "'的状态失败，请联系管理员");
+        }
+        return R.ok();
     }
 
     /**
@@ -163,9 +160,12 @@ public class SysRoleController extends BaseController
     @SaCheckPermission("system:role:remove")
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
-    public AjaxResult remove(@PathVariable Long[] roleIds)
-    {
-        return toAjax(roleService.deleteRoleByIds(roleIds));
+    public R<Void> remove(@PathVariable Long[] roleIds) {
+        boolean deleted = roleService.deleteRoleByIds(roleIds);
+        if (!deleted) {
+            return R.fail("批量删除角色失败，请联系管理员");
+        }
+        return R.ok();
     }
 
     /**
@@ -173,9 +173,8 @@ public class SysRoleController extends BaseController
      */
     @SaCheckPermission("system:role:query")
     @GetMapping("/optionselect")
-    public AjaxResult optionselect()
-    {
-        return success(roleService.selectRoleAll());
+    public R<List<SysRoleVo>> optionSelect() {
+        return R.ok(roleService.selectRoleAll());
     }
 
     /**
@@ -183,8 +182,7 @@ public class SysRoleController extends BaseController
      */
     @SaCheckPermission("system:role:list")
     @GetMapping("/authUser/allocatedList")
-    public TableDataInfo allocatedList(SysUser user)
-    {
+    public TableDataInfo allocatedList(SysUser user) {
         startPage();
         List<SysUser> list = userService.selectAllocatedList(user);
         return getDataTable(list);
@@ -195,8 +193,7 @@ public class SysRoleController extends BaseController
      */
     @SaCheckPermission("system:role:list")
     @GetMapping("/authUser/unallocatedList")
-    public TableDataInfo unallocatedList(SysUser user)
-    {
+    public TableDataInfo unallocatedList(SysUser user) {
         startPage();
         List<SysUser> list = userService.selectUnallocatedList(user);
         return getDataTable(list);
@@ -208,9 +205,12 @@ public class SysRoleController extends BaseController
     @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancel")
-    public AjaxResult cancelAuthUser(@RequestBody SysUserRole userRole)
-    {
-        return toAjax(roleService.deleteAuthUser(userRole));
+    public R<Void> cancelAuthUser(@RequestBody SysUserRole userRole) {
+        boolean deleted = userRoleService.deleteUserRoleInfo(userRole);
+        if (!deleted) {
+            return R.fail("取消授权用户角色失败，请联系管理员");
+        }
+        return R.ok();
     }
 
     /**
@@ -219,9 +219,12 @@ public class SysRoleController extends BaseController
     @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancelAll")
-    public AjaxResult cancelAuthUserAll(Long roleId, Long[] userIds)
-    {
-        return toAjax(roleService.deleteAuthUsers(roleId, userIds));
+    public R<Void> cancelAuthUserAll(Long roleId, Long[] userIds) {
+        boolean deleted = userRoleService.deleteUserRoleInfos(roleId,userIds);
+        if (!deleted) {
+            return R.fail("批量取消授权用户角色失败，请联系管理员");
+        }
+        return R.ok();
     }
 
     /**
@@ -230,10 +233,13 @@ public class SysRoleController extends BaseController
     @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/selectAll")
-    public AjaxResult selectAuthUserAll(Long roleId, Long[] userIds)
-    {
+    public R<Void> selectAuthUserAll(Long roleId, Long[] userIds) {
         roleService.checkRoleDataScope(roleId);
-        return toAjax(roleService.insertAuthUsers(roleId, userIds));
+        boolean inserted = userRoleService.insertAuthUsers(roleId, userIds);
+        if (!inserted) {
+            return R.fail("批量选择用户授权失败，请联系管理员");
+        }
+        return R.ok();
     }
 
     /**
@@ -241,11 +247,10 @@ public class SysRoleController extends BaseController
      */
     @SaCheckPermission("system:role:query")
     @GetMapping(value = "/deptTree/{roleId}")
-    public AjaxResult deptTree(@PathVariable("roleId") Long roleId)
-    {
-        AjaxResult ajax = AjaxResult.success();
-        ajax.put("checkedKeys", deptService.selectDeptListByRoleId(roleId));
-        ajax.put("depts", deptService.selectDeptTreeList(new SysDeptBo()));
-        return ajax;
+    public R<DeptTreeSelectVo> deptTree(@PathVariable("roleId") Long roleId) {
+        DeptTreeSelectVo selectVo = new DeptTreeSelectVo();
+        selectVo.setCheckedKeys(deptService.selectDeptListByRoleId(roleId));
+        selectVo.setDepts(deptService.selectDeptTreeList(new SysDeptBo()));
+        return R.ok(selectVo);
     }
 }

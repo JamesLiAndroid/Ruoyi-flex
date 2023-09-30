@@ -15,7 +15,10 @@ import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.system.domain.*;
 import com.ruoyi.system.domain.bo.SysUserBo;
+import com.ruoyi.system.domain.vo.SysRoleVo;
 import com.ruoyi.system.mapper.*;
+import com.ruoyi.system.service.ISysRoleService;
+import com.ruoyi.system.service.ISysUserRoleService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.slf4j.Logger;
@@ -49,13 +52,15 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     private SysUserMapper userMapper;
 
     @Resource
-    private SysRoleMapper roleMapper;
+    private ISysRoleService roleService;
 
     @Resource
     private SysPostMapper postMapper;
 
     @Resource
     private SysUserRoleMapper userRoleMapper;
+    @Resource
+    private ISysUserRoleService userRoleService;
 
     @Resource
     private SysUserPostMapper userPostMapper;
@@ -132,11 +137,12 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      */
     @Override
     public String selectUserRoleGroup(String userName) {
-        List<SysRole> list = roleMapper.selectRolesByUserName(userName);
+        //List<SysRole> list = roleMapper.selectRolesByUserName(userName);
+        List<SysRoleVo> list = roleService.selectRolesByUserName(userName);
         if (CollectionUtils.isEmpty(list)) {
             return StringUtils.EMPTY;
         }
-        return list.stream().map(SysRole::getRoleName).collect(Collectors.joining(","));
+        return list.stream().map(SysRoleVo::getRoleName).collect(Collectors.joining(","));
     }
 
     /**
@@ -414,17 +420,18 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      * @param roleIds 角色组
      */
     public void insertUserRole(Long userId, Long[] roleIds) {
-        if (StringUtils.isNotEmpty(roleIds)) {
-            // 新增用户与角色管理
-            List<SysUserRole> list = new ArrayList<>(roleIds.length);
-            for (Long roleId : roleIds) {
-                SysUserRole ur = new SysUserRole();
-                ur.setUserId(userId);
-                ur.setRoleId(roleId);
-                list.add(ur);
-            }
-            userRoleMapper.batchUserRole(list);
-        }
+        userRoleService.insertAuthUsers(userId,roleIds);
+//        if (StringUtils.isNotEmpty(roleIds)) {
+//            // 新增用户与角色管理
+//            List<SysUserRole> list = new ArrayList<>(roleIds.length);
+//            for (Long roleId : roleIds) {
+//                SysUserRole ur = new SysUserRole();
+//                ur.setUserId(userId);
+//                ur.setRoleId(roleId);
+//                list.add(ur);
+//            }
+//            userRoleMapper.batchUserRole(list);
+//        }
     }
 
     /**

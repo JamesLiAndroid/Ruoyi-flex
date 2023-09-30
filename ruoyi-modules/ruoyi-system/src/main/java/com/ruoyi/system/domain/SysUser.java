@@ -4,9 +4,7 @@ import java.io.Serial;
 import java.util.Date;
 import java.util.List;
 
-import com.mybatisflex.annotation.Id;
-import com.mybatisflex.annotation.KeyType;
-import com.mybatisflex.annotation.Table;
+import com.mybatisflex.annotation.*;
 import com.ruoyi.common.core.constant.UserConstants;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 import jakarta.validation.constraints.*;
@@ -40,6 +38,14 @@ public class SysUser extends BaseEntity
     /** 部门ID */
     @Excel(name = "部门编号", type = Type.IMPORT)
     private Long deptId;
+
+    /** 部门对象 */
+    @Excels({
+        @Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT),
+        @Excel(name = "部门负责人", targetAttr = "leader", type = Type.EXPORT)
+    })
+    @RelationManyToOne(selfField = "deptId", targetField = "deptId")
+    private SysDept dept;
 
     /** 用户账号 */
     @Excel(name = "登录名称")
@@ -90,18 +96,25 @@ public class SysUser extends BaseEntity
     @Excel(name = "最后登录时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss", type = Type.EXPORT)
     private Date loginDate;
 
-    /** 部门对象 */
-    @Excels({
-        @Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT),
-        @Excel(name = "部门负责人", targetAttr = "leader", type = Type.EXPORT)
-    })
-    private SysDept dept;
+
 
     /** 角色对象 */
+    @RelationManyToMany(
+        selfField = "userId", targetField = "roleId",
+        joinTable = "sys_user_role",
+        joinSelfColumn = "user_id", joinTargetColumn = "role_id"
+    )
     private List<SysRole> roles;
 
     /** 角色组 */
     private Long[] roleIds;
+
+    @RelationManyToMany(
+        selfField = "userId", targetField = "postId",
+        joinTable = "sys_user_post",
+        joinSelfColumn = "user_id", joinTargetColumn = "post_id"
+    )
+    private List<SysPost> postList;
 
     /** 岗位组 */
     private Long[] postIds;

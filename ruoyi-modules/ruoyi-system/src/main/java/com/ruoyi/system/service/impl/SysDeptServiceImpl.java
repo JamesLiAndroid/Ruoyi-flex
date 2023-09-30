@@ -23,6 +23,8 @@ import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.system.domain.*;
 import com.ruoyi.system.domain.bo.SysDeptBo;
 import com.ruoyi.system.domain.vo.SysDeptVo;
+import com.ruoyi.system.domain.vo.SysRoleVo;
+import com.ruoyi.system.service.ISysRoleService;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
@@ -51,9 +53,8 @@ import static com.ruoyi.system.domain.table.SysDeptTableDef.SYS_DEPT;
 public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> implements ISysDeptService, DeptService {
     @Resource
     private SysDeptMapper deptMapper;
-
     @Resource
-    private SysRoleMapper roleMapper;
+    private ISysRoleService sysRoleService;
 
     @Override
     public QueryWrapper query() {
@@ -141,8 +142,8 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      */
     @Override
     public List<Long> selectDeptListByRoleId(Long roleId) {
-        SysRole role = roleMapper.selectRoleById(roleId);
-        return deptMapper.selectDeptListByRoleId(roleId, role.isDeptCheckStrictly());
+        SysRoleVo role = sysRoleService.selectRoleById(roleId);
+        return deptMapper.selectDeptListByRoleId(roleId, role.getDeptCheckStrictly());
     }
 
     /**
@@ -167,7 +168,6 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      */
     @Override
     public int selectNormalChildrenDeptById(Long deptId) {
-//        return deptMapper.selectNormalChildrenDeptById(deptId);
         QueryWrapper queryWrapper = QueryWrapper.create()
             .select(QueryMethods.count(SYS_DEPT.DEPT_ID))
             .from(SYS_DEPT)

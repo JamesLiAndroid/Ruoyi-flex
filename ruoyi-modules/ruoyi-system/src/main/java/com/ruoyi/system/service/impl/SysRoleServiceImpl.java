@@ -1,18 +1,30 @@
 package com.ruoyi.system.service.impl;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryMethods;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.update.UpdateChain;
+import com.ruoyi.common.core.constant.TenantConstants;
+import com.ruoyi.common.core.core.domain.dto.RoleDTO;
 import com.ruoyi.common.core.core.domain.model.LoginUser;
+import com.ruoyi.common.core.utils.MapstructUtils;
+import com.ruoyi.common.orm.core.page.PageQuery;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.system.domain.*;
+import com.ruoyi.system.domain.bo.SysRoleBo;
+import com.ruoyi.system.domain.vo.SysRoleVo;
+import com.ruoyi.system.mapper.*;
+import com.ruoyi.system.service.ISysRoleDeptService;
+import com.ruoyi.system.service.ISysRoleMenuService;
+import com.ruoyi.system.service.ISysUserRoleService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +33,13 @@ import com.ruoyi.common.core.constant.UserConstants;
 import com.ruoyi.common.core.exception.ServiceException;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
-import com.ruoyi.system.mapper.SysRoleDeptMapper;
-import com.ruoyi.system.mapper.SysRoleMapper;
-import com.ruoyi.system.mapper.SysRoleMenuMapper;
-import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.system.service.ISysRoleService;
+
+import static com.ruoyi.system.domain.table.SysDeptTableDef.SYS_DEPT;
+import static com.ruoyi.system.domain.table.SysRoleMenuTableDef.SYS_ROLE_MENU;
+import static com.ruoyi.system.domain.table.SysRoleTableDef.SYS_ROLE;
+import static com.ruoyi.system.domain.table.SysUserRoleTableDef.SYS_USER_ROLE;
+import static com.ruoyi.system.domain.table.SysUserTableDef.SYS_USER;
 
 /**
  * 角色 业务层处理
@@ -33,29 +47,89 @@ import com.ruoyi.system.service.ISysRoleService;
  * @author ruoyi
  */
 @Service
-public class SysRoleServiceImpl implements ISysRoleService {
+public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> implements ISysRoleService {
     @Resource
     private SysRoleMapper roleMapper;
-
     @Resource
-    private SysRoleMenuMapper roleMenuMapper;
-
+    private ISysRoleMenuService roleMenuService;
     @Resource
-    private SysUserRoleMapper userRoleMapper;
-
+    private ISysRoleDeptService roleDeptService;
     @Resource
-    private SysRoleDeptMapper roleDeptMapper;
+    private ISysUserRoleService userRoleService;
+
+
+    @Override
+    public QueryWrapper query() {
+        return super.query().from(SYS_ROLE);
+    }
+
+    private QueryWrapper buildQueryWrapper(SysRoleBo roleBo) {
+         /*  select distinct r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.menu_check_strictly, r.dept_check_strictly,
+            r.status, r.del_flag, r.create_time, r.remark
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id*/
+
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(QueryMethods.distinct(SYS_ROLE.ALL_COLUMNS))
+            .from(SYS_ROLE.as("r"))
+            .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
+            .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
+
+        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq("0"));
+        if (ObjectUtil.isNotNull(roleBo.getRoleId())) {
+            queryWrapper.and(SYS_ROLE.ROLE_ID.eq(roleBo.getRoleId()));
+        }
+        if (StringUtils.isNotEmpty(roleBo.getRoleName())) {
+            queryWrapper.and(SYS_ROLE.ROLE_NAME.like(roleBo.getRoleName()));
+        }
+        if (StringUtils.isNotEmpty(roleBo.getStatus())) {
+            queryWrapper.and(SYS_ROLE.STATUS.eq(roleBo.getStatus()));
+        }
+        if (StringUtils.isNotEmpty(roleBo.getRoleKey())) {
+            queryWrapper.and(SYS_ROLE.ROLE_KEY.like(roleBo.getRoleKey()));
+        }
+        Map<String, Object> params = roleBo.getParams();
+        if (params.get("beginTime") != null && params.get("endTime") != null) {
+            queryWrapper.and(SYS_ROLE.CREATE_TIME.between(params.get("beginTime"), params.get("endTime")));
+        }
+
+        //TODO:添加 数据权限 过滤条件
+
+        queryWrapper.orderBy(SYS_ROLE.ROLE_SORT.asc());
+
+        return queryWrapper;
+    }
 
     /**
      * 根据条件分页查询角色数据
      *
-     * @param role 角色信息
+     * @param roleBo 角色信息
      * @return 角色数据集合信息
      */
     @Override
-    @DataScope(deptAlias = "d")
-    public List<SysRole> selectRoleList(SysRole role) {
-        return roleMapper.selectRoleList(role);
+    //@DataScope(deptAlias = "d")
+    public List<SysRoleVo> selectRoleList(SysRoleBo roleBo) {
+        //return roleMapper.selectRoleList(roleBo);
+
+        QueryWrapper queryWrapper = buildQueryWrapper(roleBo);
+        //List<SysRoleVo> list = roleMapper.selectListByQueryAs(queryWrapper, SysRoleVo.class);
+        return this.listAs(queryWrapper, SysRoleVo.class);
+    }
+
+    /**
+     * 分页查询角色列表
+     *
+     * @param roleBo 角色信息
+     * @return 角色集合
+     */
+    @Override
+    public TableDataInfo<SysRoleVo> selectPage(SysRoleBo roleBo) {
+        QueryWrapper queryWrapper = buildQueryWrapper(roleBo);
+        Page<SysRoleVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysRoleVo.class);
+        return TableDataInfo.build(page);
     }
 
     /**
@@ -65,11 +139,27 @@ public class SysRoleServiceImpl implements ISysRoleService {
      * @return 角色列表
      */
     @Override
-    public List<SysRole> selectRolesByUserId(Long userId) {
-        List<SysRole> userRoles = roleMapper.selectRolePermissionByUserId(userId);
-        List<SysRole> roles = selectRoleAll();
-        for (SysRole role : roles) {
-            for (SysRole userRole : userRoles) {
+    public List<SysRoleVo> selectRolesByUserId(Long userId) {
+        /*select distinct r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.menu_check_strictly, r.dept_check_strictly,
+            r.status, r.del_flag, r.create_time, r.remark
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        where r.del_flag = '0' and ur.user_id = #{userId}*/
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(QueryMethods.distinct(SYS_ROLE.ALL_COLUMNS))
+            .from(SYS_ROLE.as("r"))
+            .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
+            .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
+        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq("0"))
+            .and(SYS_USER_ROLE.USER_ID.eq(userId));
+
+        //List<SysRole> userRoles = roleMapper.selectRolePermissionByUserId(userId);
+        List<SysRoleVo> userRoles = this.listAs(queryWrapper, SysRoleVo.class);
+        List<SysRoleVo> roles = selectRoleAll();
+        for (SysRoleVo role : roles) {
+            for (SysRoleVo userRole : userRoles) {
                 if (role.getRoleId().longValue() == userRole.getRoleId().longValue()) {
                     role.setFlag(true);
                     break;
@@ -87,9 +177,18 @@ public class SysRoleServiceImpl implements ISysRoleService {
      */
     @Override
     public Set<String> selectRolePermissionByUserId(Long userId) {
-        List<SysRole> perms = roleMapper.selectRolePermissionByUserId(userId);
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(QueryMethods.distinct(SYS_ROLE.ALL_COLUMNS))
+            .from(SYS_ROLE.as("r"))
+            .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
+            .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
+        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq("0"))
+            .and(SYS_USER_ROLE.USER_ID.eq(userId));
+        List<SysRoleVo> perms = this.listAs(queryWrapper, SysRoleVo.class);
+        //List<SysRole> perms = roleMapper.selectRolePermissionByUserId(userId);
         Set<String> permsSet = new HashSet<>();
-        for (SysRole perm : perms) {
+        for (SysRoleVo perm : perms) {
             if (StringUtils.isNotNull(perm)) {
                 permsSet.addAll(Arrays.asList(perm.getRoleKey().trim().split(",")));
             }
@@ -103,8 +202,8 @@ public class SysRoleServiceImpl implements ISysRoleService {
      * @return 角色列表
      */
     @Override
-    public List<SysRole> selectRoleAll() {
-        return SpringUtils.getAopProxy(this).selectRoleList(new SysRole());
+    public List<SysRoleVo> selectRoleAll() {
+        return SpringUtils.getAopProxy(this).selectRoleList(new SysRoleBo());
     }
 
     /**
@@ -115,7 +214,19 @@ public class SysRoleServiceImpl implements ISysRoleService {
      */
     @Override
     public List<Long> selectRoleListByUserId(Long userId) {
-        return roleMapper.selectRoleListByUserId(userId);
+        //return roleMapper.selectRoleListByUserId(userId);
+        /*select r.role_id
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        where u.user_id = #{userId}*/
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(SYS_ROLE.ROLE_ID)
+            .from(SYS_ROLE.as("r"))
+            .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
+            .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
+            .where(SYS_USER.USER_ID.eq(userId));
+        return roleMapper.selectObjectListByQueryAs(queryWrapper, Long.class);
     }
 
     /**
@@ -125,21 +236,23 @@ public class SysRoleServiceImpl implements ISysRoleService {
      * @return 角色对象信息
      */
     @Override
-    public SysRole selectRoleById(Long roleId) {
-        return roleMapper.selectRoleById(roleId);
+    public SysRoleVo selectRoleById(Long roleId) {
+        return this.getOneAs(query().where(SYS_ROLE.ROLE_ID.eq(roleId)), SysRoleVo.class);
     }
 
     /**
      * 校验角色名称是否唯一
      *
-     * @param role 角色信息
+     * @param roleBo 角色信息
      * @return 结果
      */
     @Override
-    public boolean checkRoleNameUnique(SysRole role) {
-        Long roleId = StringUtils.isNull(role.getRoleId()) ? -1L : role.getRoleId();
-        SysRole info = roleMapper.checkRoleNameUnique(role.getRoleName());
-        if (StringUtils.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
+    public boolean checkRoleNameUnique(SysRoleBo roleBo) {
+        Long roleId = ObjectUtil.isNull(roleBo.getRoleId()) ? -1L : roleBo.getRoleId();
+        QueryWrapper queryWrapper = query().where(SYS_ROLE.ROLE_NAME.eq(roleBo.getRoleName()))
+            .and(SYS_ROLE.DEL_FLAG.eq("0"));
+        SysRole info = this.getOne(queryWrapper);
+        if (ObjectUtil.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
             return UserConstants.NOT_UNIQUE;
         }
         return UserConstants.UNIQUE;
@@ -148,14 +261,16 @@ public class SysRoleServiceImpl implements ISysRoleService {
     /**
      * 校验角色权限是否唯一
      *
-     * @param role 角色信息
+     * @param roleBo 角色信息
      * @return 结果
      */
     @Override
-    public boolean checkRoleKeyUnique(SysRole role) {
-        Long roleId = StringUtils.isNull(role.getRoleId()) ? -1L : role.getRoleId();
-        SysRole info = roleMapper.checkRoleKeyUnique(role.getRoleKey());
-        if (StringUtils.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
+    public boolean checkRoleKeyUnique(SysRoleBo roleBo) {
+        Long roleId = ObjectUtil.isNull(roleBo.getRoleId()) ? -1L : roleBo.getRoleId();
+        QueryWrapper queryWrapper = query().where(SYS_ROLE.ROLE_KEY.eq(roleBo.getRoleKey()))
+            .and(SYS_ROLE.DEL_FLAG.eq("0"));
+        SysRole info = this.getOne(queryWrapper);
+        if (ObjectUtil.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
             return UserConstants.NOT_UNIQUE;
         }
         return UserConstants.UNIQUE;
@@ -164,12 +279,28 @@ public class SysRoleServiceImpl implements ISysRoleService {
     /**
      * 校验角色是否允许操作
      *
-     * @param role 角色信息
+     * @param roleBo 角色信息
      */
     @Override
-    public void checkRoleAllowed(SysRole role) {
-        if (StringUtils.isNotNull(role.getRoleId()) && role.isAdmin()) {
+    public void checkRoleAllowed(SysRoleBo roleBo) {
+        if (ObjectUtil.isNotNull(roleBo.getRoleId()) && LoginHelper.isSuperAdmin(roleBo.getRoleId())) {
             throw new ServiceException("不允许操作超级管理员角色");
+        }
+        // 新增:不允许使用 管理员标识符
+        if (ObjectUtil.isNull(roleBo.getRoleId())
+            && StringUtils.equalsAny(roleBo.getRoleKey(),
+            TenantConstants.SUPER_ADMIN_ROLE_KEY, TenantConstants.TENANT_ADMIN_ROLE_KEY)) {
+            throw new ServiceException("不允许使用系统内置管理员角色标识符!");
+        }
+        // 修改:不允许修改 管理员标识符
+        if (ObjectUtil.isNotNull(roleBo.getRoleId())) {
+            SysRole sysRole = this.getById(roleBo.getRoleId());
+            // 如果标识符不相等 判断为修改了管理员标识符
+            if (!StringUtils.equals(sysRole.getRoleKey(), roleBo.getRoleKey())
+                && StringUtils.equalsAny(sysRole.getRoleKey(),
+                TenantConstants.SUPER_ADMIN_ROLE_KEY, TenantConstants.TENANT_ADMIN_ROLE_KEY)) {
+                throw new ServiceException("不允许修改系统内置管理员角色标识符!");
+            }
         }
     }
 
@@ -186,95 +317,106 @@ public class SysRoleServiceImpl implements ISysRoleService {
         if (LoginHelper.isSuperAdmin()) {
             return;
         }
-        SysRole role = new SysRole();
+        SysRoleBo role = new SysRoleBo();
         role.setRoleId(roleId);
-        List<SysRole> roles = SpringUtils.getAopProxy(this).selectRoleList(role);
-        if (StringUtils.isEmpty(roles)) {
+        List<SysRoleVo> roles = SpringUtils.getAopProxy(this).selectRoleList(role);
+        if (CollUtil.isEmpty(roles)) {
             throw new ServiceException("没有权限访问角色数据！");
         }
     }
 
     /**
-     * 通过角色ID查询角色使用数量
-     *
-     * @param roleId 角色ID
-     * @return 结果
-     */
-    @Override
-    public int countUserRoleByRoleId(Long roleId) {
-        return userRoleMapper.countUserRoleByRoleId(roleId);
-    }
-
-    /**
      * 新增保存角色信息
      *
-     * @param role 角色信息
-     * @return 结果
+     * @param roleBo 角色信息
+     * @return true 操作成功，false 操作失败
      */
     @Override
     @Transactional
-    public int insertRole(SysRole role) {
+    public boolean insertRole(SysRoleBo roleBo) {
+        SysRole role = MapstructUtils.convert(roleBo, SysRole.class);
+        role.setDelFlag("0");
+        role.setDataScope("1");//默认1：全部数据权限
         // 新增角色信息
-        roleMapper.insertRole(role);
-        return insertRoleMenu(role);
+        boolean inserted = this.save(role);//使用全局配置的雪花算法主键生成器生成ID值
+        if (inserted) {
+            return insertRoleMenu(role);
+        }
+        return false;
     }
 
     /**
      * 修改保存角色信息
      *
-     * @param role 角色信息
-     * @return 结果
+     * @param roleBo 角色信息
+     * @return true 操作成功，false 操作失败
      */
     @Override
     @Transactional
-    public int updateRole(SysRole role) {
+    public boolean updateRole(SysRoleBo roleBo) {
+        SysRole role = MapstructUtils.convert(roleBo, SysRole.class);
         // 修改角色信息
-        roleMapper.updateRole(role);
+        boolean updated = this.updateById(role);
         // 删除角色与菜单关联
-        roleMenuMapper.deleteRoleMenuByRoleId(role.getRoleId());
-        return insertRoleMenu(role);
+        if (updated) {
+            QueryWrapper queryWrapper = QueryWrapper.create().from(SYS_ROLE_MENU).where(SYS_ROLE_MENU.ROLE_ID.eq(role.getRoleId()));
+            roleMenuService.remove(queryWrapper);//TODO:这两行封装到 roleMenuService一个方法中
+
+            return insertRoleMenu(role);
+        }
+        return false;
     }
 
     /**
      * 修改角色状态
      *
-     * @param role 角色信息
-     * @return 结果
+     * @param roleBo 角色信息
+     * @return boolean
      */
     @Override
-    public int updateRoleStatus(SysRole role) {
-        Long roleId = role.getRoleId();
-        String status = role.getStatus();
-        if (UserConstants.ROLE_DISABLE.equals(status) && this.countUserRoleByRoleId(roleId) > 0) {
+    public boolean updateRoleStatus(SysRoleBo roleBo) {
+        Long roleId = roleBo.getRoleId();
+        String status = roleBo.getStatus();
+        if (UserConstants.ROLE_DISABLE.equals(status) && userRoleService.countUserRoleByRoleId(roleId) > 0) {
             throw new ServiceException("角色已分配，不能禁用!");
         }
-        return roleMapper.updateRole(role);
+
+        return UpdateChain.of(SysRole.class)
+            .set(SysRole::getStatus, status)
+            .where(SysRole::getRoleId).eq(roleId)
+            .update();
     }
 
     /**
      * 修改数据权限信息
      *
-     * @param role 角色信息
-     * @return 结果
+     * @param roleBo 角色信息
+     * @return 结果:true 成功，false 失败
      */
     @Override
     @Transactional
-    public int authDataScope(SysRole role) {
+    public boolean authDataScope(SysRoleBo roleBo) {
         // 修改角色信息
-        roleMapper.updateRole(role);
+        SysRole role = MapstructUtils.convert(roleBo, SysRole.class);
+        // 修改角色信息
+        boolean updated = this.updateById(role);
         // 删除角色与部门关联
-        roleDeptMapper.deleteRoleDeptByRoleId(role.getRoleId());
-        // 新增角色和部门信息（数据权限）
-        return insertRoleDept(role);
+        roleDeptService.deleteRoleDeptByRoleId(role.getRoleId());
+        // 新增角色和部门 信息（数据权限）
+        insertRoleDept(role);
+
+        return updated;
     }
 
     /**
      * 新增角色菜单信息
      *
      * @param role 角色对象
+     * @return true 保存成功，false 保存失败
      */
-    public int insertRoleMenu(SysRole role) {
-        int rows = 1;
+    public boolean insertRoleMenu(SysRole role) {
+        boolean inserted = true;
+        int insertedRows = 0;
         // 新增用户与角色管理
         List<SysRoleMenu> list = new ArrayList<>();
         for (Long menuId : role.getMenuIds()) {
@@ -284,9 +426,9 @@ public class SysRoleServiceImpl implements ISysRoleService {
             list.add(rm);
         }
         if (list.size() > 0) {
-            rows = roleMenuMapper.batchRoleMenu(list);
+            inserted = roleMenuService.saveBatchWithPk(list, 100);//批量保存
         }
-        return rows;
+        return inserted;
     }
 
     /**
@@ -294,8 +436,8 @@ public class SysRoleServiceImpl implements ISysRoleService {
      *
      * @param role 角色对象
      */
-    public int insertRoleDept(SysRole role) {
-        int rows = 1;
+    public boolean insertRoleDept(SysRole role) {
+        boolean inserted = true;
         // 新增角色与部门（数据权限）管理
         List<SysRoleDept> list = new ArrayList<>();
         for (Long deptId : role.getDeptIds()) {
@@ -305,25 +447,9 @@ public class SysRoleServiceImpl implements ISysRoleService {
             list.add(rd);
         }
         if (list.size() > 0) {
-            rows = roleDeptMapper.batchRoleDept(list);
+            inserted = roleDeptService.saveBatchWithPk(list, 100);//批量保存
         }
-        return rows;
-    }
-
-    /**
-     * 通过角色ID删除角色
-     *
-     * @param roleId 角色ID
-     * @return 结果
-     */
-    @Override
-    @Transactional
-    public int deleteRoleById(Long roleId) {
-        // 删除角色与菜单关联
-        roleMenuMapper.deleteRoleMenuByRoleId(roleId);
-        // 删除角色与部门关联
-        roleDeptMapper.deleteRoleDeptByRoleId(roleId);
-        return roleMapper.deleteRoleById(roleId);
+        return inserted;
     }
 
     /**
@@ -334,73 +460,36 @@ public class SysRoleServiceImpl implements ISysRoleService {
      */
     @Override
     @Transactional
-    public int deleteRoleByIds(Long[] roleIds) {
+    public boolean deleteRoleByIds(Long[] roleIds) {
         for (Long roleId : roleIds) {
-            checkRoleAllowed(new SysRole(roleId));
+            checkRoleAllowed(new SysRoleBo(roleId));
             checkRoleDataScope(roleId);
-            SysRole role = selectRoleById(roleId);
-            if (countUserRoleByRoleId(roleId) > 0) {
+            SysRoleVo role = selectRoleById(roleId);
+            if (userRoleService.countUserRoleByRoleId(roleId) > 0) {
                 throw new ServiceException(String.format("%1$s已分配,不能删除!", role.getRoleName()));
             }
         }
         // 删除角色与菜单关联
-        roleMenuMapper.deleteRoleMenu(roleIds);
+        roleMenuService.deleteRoleMenu(roleIds);
         // 删除角色与部门关联
-        roleDeptMapper.deleteRoleDept(roleIds);
-        return roleMapper.deleteRoleByIds(roleIds);
-    }
+        roleDeptService.deleteRoleDept(roleIds);
 
-    /**
-     * 取消授权用户角色
-     *
-     * @param userRole 用户和角色关联信息
-     * @return 结果
-     */
-    @Override
-    public int deleteAuthUser(SysUserRole userRole) {
-        return userRoleMapper.deleteUserRoleInfo(userRole);
-    }
-
-    /**
-     * 批量取消授权用户角色
-     *
-     * @param roleId  角色ID
-     * @param userIds 需要取消授权的用户数据ID
-     * @return 结果
-     */
-    @Override
-    public int deleteAuthUsers(Long roleId, Long[] userIds) {
-        return userRoleMapper.deleteUserRoleInfos(roleId, userIds);
-    }
-
-    /**
-     * 批量选择授权用户角色
-     *
-     * @param roleId  角色ID
-     * @param userIds 需要授权的用户数据ID
-     * @return 结果
-     */
-    @Override
-    public int insertAuthUsers(Long roleId, Long[] userIds) {
-        // 新增用户与角色管理
-        List<SysUserRole> list = new ArrayList<>();
-        for (Long userId : userIds) {
-            SysUserRole ur = new SysUserRole();
-            ur.setUserId(userId);
-            ur.setRoleId(roleId);
-            list.add(ur);
-        }
-        return userRoleMapper.batchUserRole(list);
+        //逻辑删除：update sys_role set del_flag = '1' where role_id in
+        return UpdateChain.of(SysRole.class)
+            .set(SysRole::getDelFlag, "1")
+            .where(SysRole::getRoleId).in(Arrays.asList(roleIds))
+            .update();
     }
 
     /**
      * 注销该角色的在线用户
-     * @param roleId
+     *
+     * @param roleId 主键
      */
     @Override
     public void cleanOnlineUserByRole(Long roleId) {
         // 如果角色未绑定用户 直接返回
-        int num = userRoleMapper.countUserRoleByRoleId(roleId);
+        int num = userRoleService.countUserRoleByRoleId(roleId);
         if (num == 0) {
             return;
         }
@@ -416,12 +505,42 @@ public class SysRoleServiceImpl implements ISysRoleService {
                 return;
             }
             LoginUser loginUser = LoginHelper.getLoginUser(token);
-            if (loginUser.getRoles().stream().anyMatch(r -> r.getRoleId().equals(roleId))) {
-                try {
-                    StpUtil.logoutByTokenValue(token);
-                } catch (NotLoginException ignored) {
+            for (RoleDTO roleDTO : loginUser.getRoles()) {
+                if (ObjectUtil.isNotNull(roleDTO.getRoleId()) && roleDTO.getRoleId().equals(roleId)) {
+                    try {
+                        StpUtil.logoutByTokenValue(token);
+                        break;
+                    } catch (NotLoginException ignored) {
+                    }
                 }
             }
         });
+    }
+
+    /**
+     * 根据用户ID查询角色
+     *
+     * @param userName 用户名
+     * @return 角色列表
+     */
+    @Override
+    public List<SysRoleVo> selectRolesByUserName(String userName) {
+         /*  select distinct r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.menu_check_strictly, r.dept_check_strictly,
+            r.status, r.del_flag, r.create_time, r.remark
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.role_id
+        left join sys_user u on u.user_id = ur.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
+        WHERE r.del_flag = '0' and u.user_name = #{userName}  */
+        //List<SysRole> list = roleMapper.selectRolesByUserName(userName);
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(QueryMethods.distinct(SYS_ROLE.ALL_COLUMNS))
+            .from(SYS_ROLE.as("r"))
+            .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
+            .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
+            .where(SYS_ROLE.DEL_FLAG.eq("0"))
+            .and(SYS_USER.USER_NAME.eq(userName));
+        return this.listAs(queryWrapper, SysRoleVo.class);
     }
 }

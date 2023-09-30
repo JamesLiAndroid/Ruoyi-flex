@@ -159,6 +159,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
         //return this.getMapper().insertSelective(sysConfig);
         //return configMapper.insertSelective(sysConfig);
         int ret=configMapper.insert(sysConfig,false);
+        //boolean saved = this.save(sysConfig);
         return ret;
     }
 

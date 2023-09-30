@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.ruoyi.common.core.core.domain.AjaxResult;
+import com.ruoyi.web.domain.vo.LoginVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import com.ruoyi.common.core.constant.Constants;
@@ -46,7 +47,7 @@ public class EmailAuthStrategy implements IAuthStrategy {
     }
 
     @Override
-    public String login(String clientId, LoginBody loginBody, SysClient client) {
+    public LoginVo login(String clientId, LoginBody loginBody, SysClient client) {
         Long tenantId = loginBody.getTenantId();
         String email = loginBody.getEmail();
         String emailCode = loginBody.getEmailCode();
@@ -70,12 +71,12 @@ public class EmailAuthStrategy implements IAuthStrategy {
         loginService.recordLogininfor(loginUser.getTenantId(), user.getUserName(), Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success"));
         loginService.recordLoginInfo(user.getUserId());
 
-//        LoginVo loginVo = new LoginVo();
-//        loginVo.setAccessToken(StpUtil.getTokenValue());
-//        loginVo.setExpireIn(StpUtil.getTokenTimeout());
-//        loginVo.setClientId(clientId);
-//        return loginVo;
-        return StpUtil.getTokenValue();
+        LoginVo loginVo = new LoginVo();
+        loginVo.setAccessToken(StpUtil.getTokenValue());
+        loginVo.setExpireIn(StpUtil.getTokenTimeout());
+        loginVo.setClientId(clientId);
+        return loginVo;
+//        return StpUtil.getTokenValue();
     }
 
     /**

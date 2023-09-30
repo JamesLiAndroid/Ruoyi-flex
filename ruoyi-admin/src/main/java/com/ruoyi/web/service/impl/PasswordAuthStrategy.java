@@ -57,7 +57,7 @@ public class PasswordAuthStrategy implements IAuthStrategy {
     }
 
     @Override
-    public String login(String clientId, LoginBody loginBody, SysClient client) {
+    public LoginVo login(String clientId, LoginBody loginBody, SysClient client) {
         Long tenantId = loginBody.getTenantId();
         String username = loginBody.getUsername();
         String password = loginBody.getPassword();
@@ -87,13 +87,13 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         loginService.recordLogininfor(loginUser.getTenantId(), username, Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success"));
         loginService.recordLoginInfo(user.getUserId());
 
-//        LoginVo loginVo = new LoginVo();
-//        loginVo.setAccessToken(StpUtil.getTokenValue());
-//        loginVo.setExpireIn(StpUtil.getTokenTimeout());
-//        loginVo.setClientId(clientId);
-//        return loginVo;
+        LoginVo loginVo = new LoginVo();
+        loginVo.setAccessToken(StpUtil.getTokenValue());
+        loginVo.setExpireIn(StpUtil.getTokenTimeout());
+        loginVo.setClientId(clientId);
+        return loginVo;
 
-        return StpUtil.getTokenValue();
+        //return StpUtil.getTokenValue();
 
     }
 

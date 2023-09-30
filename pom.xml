@@ -18,7 +18,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>17</java.version>
         <spring-boot.version>3.1.4</spring-boot.version>
-        <mybatis-flex.version>1.6.7</mybatis-flex.version>
+        <mybatis-flex.version>1.6.8</mybatis-flex.version>
         <satoken.version>1.36.0</satoken.version>
         <mysql.version>8.0.33</mysql.version>
         <maven-jar-plugin.version>3.1.1</maven-jar-plugin.version>
