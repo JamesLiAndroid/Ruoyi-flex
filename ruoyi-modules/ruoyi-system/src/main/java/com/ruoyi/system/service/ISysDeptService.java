@@ -90,9 +90,9 @@ public interface ISysDeptService extends IBaseService<SysDept>
      * 新增保存部门信息
      *
      * @param deptBo 部门信息
-     * @return 受影响的行数
+     * @return true 操作成功，false 操作失败
      */
-    int insertDept(SysDeptBo deptBo);
+    boolean insertDept(SysDeptBo deptBo);
 
     /**
      * 修改保存部门信息

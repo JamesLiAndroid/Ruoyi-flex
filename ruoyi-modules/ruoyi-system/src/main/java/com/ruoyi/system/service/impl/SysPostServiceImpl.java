@@ -216,13 +216,13 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * 新增保存岗位信息
      *
      * @param postBo 岗位信息
-     * @return 结果
+     * @return true 操作成功，false 操作失败
      */
     @Override
-    public int insertPost(SysPostBo postBo)
+    public boolean insertPost(SysPostBo postBo)
     {
         SysPost sysPost = MapstructUtils.convert(postBo, SysPost.class);
-        return postMapper.insert(sysPost,false);
+        return this.save(sysPost);
     }
 
     /**

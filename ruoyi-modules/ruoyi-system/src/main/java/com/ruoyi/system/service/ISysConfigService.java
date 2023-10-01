@@ -59,9 +59,9 @@ public interface ISysConfigService extends IBaseService<SysConfig>
      * 新增参数配置
      *
      * @param config 参数配置信息
-     * @return 结果
+     * @return true 操作成功，false 操作失败
      */
-    int insertConfig(SysConfigBo config);
+    boolean insertConfig(SysConfigBo config);
 
     /**
      * 修改参数配置

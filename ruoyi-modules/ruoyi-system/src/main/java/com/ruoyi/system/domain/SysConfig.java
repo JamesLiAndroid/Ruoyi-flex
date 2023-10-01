@@ -1,9 +1,7 @@
 package com.ruoyi.system.domain;
 
 import com.mybatisflex.annotation.Id;
-import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.annotation.Table;
-import com.mybatisflex.core.keygen.KeyGenerators;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
@@ -21,11 +19,7 @@ public class SysConfig extends BaseEntity
 {
 
     /** 参数主键 */
-//    @Id(keyType = KeyType.Generator, value = KeyGenerators.snowFlakeId) //TODO:ID主键修改为雪花算法
-//    @Id(keyType = KeyType.Generator, value = KeyGenerators.flexId)
-    //@Id
-    //@Excel(name = "参数主键", cellType = ColumnType.NUMERIC)
-    @Id(keyType = KeyType.Auto)
+    @Id
     private Long configId;
 
     /** 参数名称 */

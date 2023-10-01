@@ -244,10 +244,10 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      * 新增保存部门信息
      *
      * @param deptBo 部门信息
-     * @return 受影响的行数
+     * @return true 操作成功，false 操作失败
      */
     @Override
-    public int insertDept(SysDeptBo deptBo) {
+    public boolean insertDept(SysDeptBo deptBo) {
         SysDeptVo info = selectDeptById(deptBo.getParentId());
         // 如果父节点不为正常状态,则不允许新增子节点
         if (!UserConstants.DEPT_NORMAL.equals(info.getStatus())) {
@@ -256,7 +256,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         SysDept dept = MapstructUtils.convert(deptBo, SysDept.class);
         dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
         dept.setDelFlag("0");//0代表存在
-        return deptMapper.insert(dept, false);
+        return this.save(dept);
     }
 
     /**

@@ -98,9 +98,9 @@ public interface ISysPostService  extends IBaseService<SysPost>
      * 新增保存岗位信息
      *
      * @param post 岗位信息
-     * @return 结果
+     * @return true 操作成功，false 操作失败
      */
-    int insertPost(SysPostBo post);
+    boolean insertPost(SysPostBo post);
 
     /**
      * 修改保存岗位信息

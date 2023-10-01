@@ -63,8 +63,8 @@ public class SysNoticeController extends BaseController
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysNoticeBo noticeBo)
     {
-        int insertedRows = noticeService.insertNotice(noticeBo);
-        if (insertedRows != 1) {
+        boolean inserted = noticeService.insertNotice(noticeBo);
+        if (!inserted) {
             return R.fail("新增通知公告记录失败！");
         }
         return R.ok();

@@ -49,9 +49,6 @@ import static com.ruoyi.system.domain.table.SysDictTypeTableDef.SYS_DICT_TYPE;
 public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, SysDictType> implements ISysDictTypeService, DictService
 {
     @Resource
-    private SysDictTypeMapper dictTypeMapper;
-
-    @Resource
     private ISysDictDataService sysDictDataService;
 
     @Override
@@ -204,8 +201,8 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
     public List<SysDictDataVo> insertDictType(SysDictTypeBo sysDictTypeBo)
     {
         SysDictType dict = MapstructUtils.convert(sysDictTypeBo, SysDictType.class);
-        int row = dictTypeMapper.insert(dict,false);
-        if (row > 0)
+        boolean saved = this.save(dict);
+        if (saved)
         {
             // 新增 type 下无 data 数据 返回空防止缓存穿透
             return new ArrayList<>();

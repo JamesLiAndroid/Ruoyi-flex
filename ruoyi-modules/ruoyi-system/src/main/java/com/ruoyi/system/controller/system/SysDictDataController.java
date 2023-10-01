@@ -91,8 +91,8 @@ public class SysDictDataController extends BaseController {
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysDictDataBo dictDataBo) {
-        int insertedRows = dictDataService.insertDictData(dictDataBo);
-        if (insertedRows == 0) {
+        boolean inserted = dictDataService.insertDictData(dictDataBo);
+        if (!inserted) {
             return R.fail("新增字典数据记录失败！");
         }
         return R.ok();

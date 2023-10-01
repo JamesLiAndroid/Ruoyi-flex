@@ -29,7 +29,7 @@ public class SysDept extends BaseEntity
 {
 
     /** 部门ID */
-    @Id(keyType = KeyType.Auto)
+    @Id
     private Long deptId;
 
     /** 父部门ID */

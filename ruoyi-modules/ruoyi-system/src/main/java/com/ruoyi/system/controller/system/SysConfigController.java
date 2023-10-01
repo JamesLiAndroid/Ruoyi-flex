@@ -86,8 +86,8 @@ public class SysConfigController extends BaseController {
         if (!configService.checkConfigKeyUnique(config)) {
             return R.fail("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
-        int insertedRows = configService.insertConfig(config);
-        if (insertedRows != 1) {
+        boolean inserted =  configService.insertConfig(config);
+        if (!inserted) {
             return R.fail("新增参数记录失败！");
         }
         return R.ok();

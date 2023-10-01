@@ -1,7 +1,6 @@
 package com.ruoyi.system.domain;
 
 import com.mybatisflex.annotation.Id;
-import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.annotation.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -18,7 +17,7 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
 public class SysDictType extends BaseEntity
 {
     /** 字典主键 */
-    @Id(keyType = KeyType.Auto)
+    @Id
     private Long dictId;
 
     /** 字典名称 */

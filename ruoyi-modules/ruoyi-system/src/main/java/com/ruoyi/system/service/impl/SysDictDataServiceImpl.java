@@ -172,14 +172,14 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
      * 新增保存字典数据信息
      *
      * @param dataBo 字典数据信息
-     * @return 结果:受影响的行数
+     * @return true 操作成功，false 操作失败
      */
     @CacheEvict(cacheNames = CacheNames.SYS_DICT, key = "#dataBo.dictType")
     @Override
-    public int insertDictData(SysDictDataBo dataBo)
+    public boolean insertDictData(SysDictDataBo dataBo)
     {
         SysDictData data = MapstructUtils.convert(dataBo, SysDictData.class);
-        return dictDataMapper.insert(data,false);
+        return this.save(data);
     }
 
     /**

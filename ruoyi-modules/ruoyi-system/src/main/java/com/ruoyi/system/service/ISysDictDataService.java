@@ -77,9 +77,9 @@ public interface ISysDictDataService  extends IBaseService<SysDictData>
      * 新增保存字典数据信息
      *
      * @param dataBo 字典数据信息
-     * @return 结果:受影响的行数
+     * @return true 操作成功，false 操作失败
      */
-    int insertDictData(SysDictDataBo dataBo);
+    boolean insertDictData(SysDictDataBo dataBo);
 
     /**
      * 修改保存字典数据信息

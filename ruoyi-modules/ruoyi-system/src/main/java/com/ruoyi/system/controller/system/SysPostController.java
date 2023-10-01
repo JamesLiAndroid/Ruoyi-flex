@@ -85,8 +85,8 @@ public class SysPostController extends BaseController
         {
             return R.fail("新增岗位'" + postBo.getPostName() + "'失败，岗位编码已存在");
         }
-        int insertedRows = postService.insertPost(postBo);
-        if (insertedRows != 1) {
+        boolean inserted = postService.insertPost(postBo);
+        if (!inserted) {
             return R.fail("新增岗位记录失败！");
         }
         return R.ok();

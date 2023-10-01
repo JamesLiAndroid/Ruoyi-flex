@@ -85,8 +85,8 @@ public class SysDeptController extends BaseController {
         if (!deptService.checkDeptNameUnique(dept)) {
             return R.fail("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
         }
-        int inserted = deptService.insertDept(dept);
-        if (inserted != 1) {
+        boolean inserted = deptService.insertDept(dept);
+        if (!inserted) {
             return R.fail("新增部门记录失败！");
         }
         return R.ok();

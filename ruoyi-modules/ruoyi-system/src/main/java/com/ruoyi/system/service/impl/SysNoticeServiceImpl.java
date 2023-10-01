@@ -108,13 +108,12 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
      * 新增公告
      *
      * @param noticeBo 公告信息
-     * @return 受影响的行数
+     * @return true 操作成功，false 操作失败
      */
     @Override
-    public int insertNotice(SysNoticeBo noticeBo) {
+    public boolean insertNotice(SysNoticeBo noticeBo) {
         SysNotice sysNotice = MapstructUtils.convert(noticeBo, SysNotice.class);
-        int ret = noticeMapper.insert(sysNotice, false);
-        return ret;
+        return this.save(sysNotice);
     }
 
     /**

@@ -43,9 +43,9 @@ public interface ISysNoticeService extends IBaseService<SysNotice>
      * 新增公告
      *
      * @param noticeBo 公告信息
-     * @return 结果:受影响的行数
+     * @return true 操作成功，false 操作失败
      */
-    int insertNotice(SysNoticeBo noticeBo);
+    boolean insertNotice(SysNoticeBo noticeBo);
 
     /**
      * 修改公告

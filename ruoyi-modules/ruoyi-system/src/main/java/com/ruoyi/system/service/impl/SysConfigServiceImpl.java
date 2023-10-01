@@ -5,8 +5,6 @@ import java.util.List;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.constant.CacheNames;
-import com.ruoyi.common.core.core.page.PageDomain;
-import com.ruoyi.common.core.core.page.TableSupport;
 import com.ruoyi.common.core.service.ConfigService;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
@@ -40,8 +38,6 @@ import static com.ruoyi.system.domain.table.SysConfigTableDef.SYS_CONFIG;
 @RequiredArgsConstructor
 @Service
 public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysConfig> implements ISysConfigService, ConfigService {
-    @Resource
-    private SysConfigMapper configMapper;
 
     @Override
     public QueryWrapper query() {
@@ -148,19 +144,13 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
      * 新增参数配置
      *
      * @param configBo 参数配置信息
-     * @return 插入行数
+     * @return true 操作成功，false 操作失败
      */
     @CacheEvict(cacheNames = CacheNames.SYS_CONFIG, key = "#configBo.configKey")
     @Override
-    public int insertConfig(SysConfigBo configBo) {
+    public boolean insertConfig(SysConfigBo configBo) {
         SysConfig sysConfig = MapstructUtils.convert(configBo, SysConfig.class);
-        //boolean ret = this.save(sysConfig);
-        //int  ret = this.getMapper().insert(sysConfig,false);
-        //return this.getMapper().insertSelective(sysConfig);
-        //return configMapper.insertSelective(sysConfig);
-        int ret=configMapper.insert(sysConfig,false);
-        //boolean saved = this.save(sysConfig);
-        return ret;
+        return this.save(sysConfig);
     }
 
     /**
