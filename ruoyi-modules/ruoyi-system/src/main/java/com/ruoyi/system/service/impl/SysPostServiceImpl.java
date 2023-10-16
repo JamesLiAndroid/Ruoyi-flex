@@ -14,6 +14,7 @@ import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.system.domain.bo.SysPostBo;
 import com.ruoyi.system.domain.vo.SysPostVo;
+import com.ruoyi.system.service.ISysUserPostService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.core.constant.UserConstants;
@@ -23,8 +24,11 @@ import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.mapper.SysPostMapper;
 import com.ruoyi.system.mapper.SysUserPostMapper;
 import com.ruoyi.system.service.ISysPostService;
+import org.springframework.transaction.annotation.Transactional;
 
 import static com.ruoyi.system.domain.table.SysPostTableDef.SYS_POST;
+import static com.ruoyi.system.domain.table.SysUserPostTableDef.SYS_USER_POST;
+import static com.ruoyi.system.domain.table.SysUserTableDef.SYS_USER;
 
 /**
  * 岗位信息 服务层处理
@@ -35,10 +39,7 @@ import static com.ruoyi.system.domain.table.SysPostTableDef.SYS_POST;
 public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> implements ISysPostService
 {
     @Resource
-    private SysPostMapper postMapper;
-
-    @Resource
-    private SysUserPostMapper userPostMapper;
+    private ISysUserPostService userPostService;
 
     @Override
     public QueryWrapper query() {
@@ -129,7 +130,39 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
     @Override
     public List<Long> selectPostListByUserId(Long userId)
     {
-        return postMapper.selectPostListByUserId(userId);
+        /*select p.post_id
+        from sys_post p
+        left join sys_user_post up on up.post_id = p.post_id
+        left join sys_user u on u.user_id = up.user_id
+        where u.user_id = #{userId}*/
+
+        QueryWrapper queryWrapper = QueryWrapper.create().select(SYS_POST.POST_ID)
+            .from(SYS_POST).as("p")
+            .leftJoin(SYS_USER_POST).as("up").on(SYS_USER_POST.POST_ID.eq(SYS_POST.POST_ID))
+            .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_POST.USER_ID))
+            .where(SYS_USER.USER_ID.eq(userId));
+        return this.listAs(queryWrapper,Long.class);
+    }
+
+    /**
+     * 查询用户所属岗位组
+     *
+     * @param userName 用户名
+     * @return 结果:SysPostVo集合
+     */
+    @Override
+    public List<SysPostVo> selectPostsByUserName(String userName) {
+         /* select p.post_id, p.post_name, p.post_code
+        from sys_post p
+        left join sys_user_post up on up.post_id = p.post_id
+        left join sys_user u on u.user_id = up.user_id
+        where u.user_name = #{userName}*/
+        QueryWrapper queryWrapper = QueryWrapper.create().select(SYS_POST.POST_ID,SYS_POST.POST_NAME,SYS_POST.POST_CODE)
+                                        .from(SYS_POST).as("p")
+                                        .leftJoin(SYS_USER_POST).as("up").on(SYS_USER_POST.POST_ID.eq(SYS_POST.POST_ID))
+                                        .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_POST.USER_ID))
+                                        .where(SYS_USER.USER_NAME.eq(userName));
+        return this.listAs(queryWrapper,SysPostVo.class);
     }
 
     /**
@@ -168,17 +201,17 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
         return UserConstants.UNIQUE;
     }
 
-    /**
-     * 通过岗位ID查询岗位使用数量
-     *
-     * @param postId 岗位ID
-     * @return 结果
-     */
-    @Override
-    public int countUserPostById(Long postId)
-    {
-        return userPostMapper.countUserPostById(postId);
-    }
+//    /**
+//     * 通过岗位ID查询岗位使用数量
+//     *
+//     * @param postId 岗位ID
+//     * @return 结果
+//     */
+//    @Override
+//    public int countUserPostById(Long postId)
+//    {
+//        return userPostMapper.countUserPostById(postId);
+//    }
 
     /**
      * 删除岗位信息
@@ -199,12 +232,13 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return 结果:true 删除成功，false 删除失败。
      */
     @Override
+    @Transactional
     public boolean deletePostByIds(Long[] postIds)
     {
         for (Long postId : postIds)
         {
             SysPostVo post = selectPostById(postId);
-            if (countUserPostById(postId) > 0)
+            if (userPostService.countUserPostById(postId) > 0)
             {
                 throw new ServiceException(String.format("%1$s已分配，不能删除！", post.getPostName()));
             }

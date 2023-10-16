@@ -309,6 +309,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      * @param newAncestors 新的父ID集合
      * @param oldAncestors 旧的父ID集合
      */
+    @Transactional
     public void updateDeptChildren(Long deptId, String newAncestors, String oldAncestors) {
         //select * from sys_dept where find_in_set(#{deptId}, ancestors)
         QueryWrapper queryWrapper = QueryWrapper.create()

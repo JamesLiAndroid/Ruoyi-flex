@@ -31,28 +31,25 @@ import com.ruoyi.common.core.xss.Xss;
 public class SysUser extends BaseEntity
 {
     /** 用户ID */
-    @Excel(name = "用户序号", cellType = ColumnType.NUMERIC, prompt = "用户编号")
-    @Id(keyType = KeyType.Auto)
+    @Id
     private Long userId;
 
+    /**
+     * 租户编号
+     */
+    private Long tenantId;
+
     /** 部门ID */
-    @Excel(name = "部门编号", type = Type.IMPORT)
     private Long deptId;
 
     /** 部门对象 */
-    @Excels({
-        @Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT),
-        @Excel(name = "部门负责人", targetAttr = "leader", type = Type.EXPORT)
-    })
-    @RelationManyToOne(selfField = "deptId", targetField = "deptId")
+    //@RelationManyToOne(selfField = "deptId", targetField = "deptId")
     private SysDept dept;
 
     /** 用户账号 */
-    @Excel(name = "登录名称")
     private String userName;
 
     /** 用户昵称 */
-    @Excel(name = "用户名称")
     private String nickName;
 
     /**
@@ -61,15 +58,12 @@ public class SysUser extends BaseEntity
     private String userType;
 
     /** 用户邮箱 */
-    @Excel(name = "用户邮箱")
     private String email;
 
     /** 手机号码 */
-    @Excel(name = "手机号码")
     private String phonenumber;
 
     /** 用户性别 */
-    @Excel(name = "用户性别", readConverterExp = "0=男,1=女,2=未知")
     private String gender;
 
     /** 用户头像 */
@@ -78,49 +72,40 @@ public class SysUser extends BaseEntity
     /** 密码 */
     private String password;
 
-    /** 盐加密 */
-    private String salt;
-
     /** 帐号状态（0正常 1停用） */
-    @Excel(name = "帐号状态", readConverterExp = "0=正常,1=停用")
     private String status;
 
     /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
     /** 最后登录IP */
-    @Excel(name = "最后登录IP", type = Type.EXPORT)
     private String loginIp;
 
     /** 最后登录时间 */
-    @Excel(name = "最后登录时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss", type = Type.EXPORT)
     private Date loginDate;
 
 
 
     /** 角色对象 */
-    @RelationManyToMany(
-        selfField = "userId", targetField = "roleId",
-        joinTable = "sys_user_role",
-        joinSelfColumn = "user_id", joinTargetColumn = "role_id"
-    )
+//    @RelationManyToMany(
+//        selfField = "userId", targetField = "roleId",
+//        joinTable = "sys_user_role",
+//        joinSelfColumn = "user_id", joinTargetColumn = "role_id"
+//    )
     private List<SysRole> roles;
 
     /** 角色组 */
     private Long[] roleIds;
 
-    @RelationManyToMany(
-        selfField = "userId", targetField = "postId",
-        joinTable = "sys_user_post",
-        joinSelfColumn = "user_id", joinTargetColumn = "post_id"
-    )
+//    @RelationManyToMany(
+//        selfField = "userId", targetField = "postId",
+//        joinTable = "sys_user_post",
+//        joinSelfColumn = "user_id", joinTargetColumn = "post_id"
+//    )
     private List<SysPost> postList;
 
     /** 岗位组 */
     private Long[] postIds;
-
-    /** 角色ID */
-    private Long roleId;
 
     /**
      * 备注
@@ -255,16 +240,6 @@ public class SysUser extends BaseEntity
         this.password = password;
     }
 
-    public String getSalt()
-    {
-        return salt;
-    }
-
-    public void setSalt(String salt)
-    {
-        this.salt = salt;
-    }
-
     public String getStatus()
     {
         return status;
@@ -345,22 +320,20 @@ public class SysUser extends BaseEntity
         this.postIds = postIds;
     }
 
-    public Long getRoleId()
-    {
-        return roleId;
-    }
-
-    public void setRoleId(Long roleId)
-    {
-        this.roleId = roleId;
-    }
-
     public String getRemark() {
         return remark;
     }
 
     public void setRemark(String remark) {
         this.remark = remark;
+    }
+
+    public Long getTenantId() {
+        return tenantId;
+    }
+
+    public void setTenantId(Long tenantId) {
+        this.tenantId = tenantId;
     }
 
     @Override
@@ -376,7 +349,6 @@ public class SysUser extends BaseEntity
             .append("sex", getGender())
             .append("avatar", getAvatar())
             .append("password", getPassword())
-            .append("salt", getSalt())
             .append("status", getStatus())
             .append("delFlag", getDelFlag())
             .append("loginIp", getLoginIp())

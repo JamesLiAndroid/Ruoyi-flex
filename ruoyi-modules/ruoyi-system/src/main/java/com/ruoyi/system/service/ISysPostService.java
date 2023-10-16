@@ -70,13 +70,13 @@ public interface ISysPostService  extends IBaseService<SysPost>
      */
     boolean checkPostCodeUnique(SysPostBo post);
 
-    /**
-     * 通过岗位ID查询岗位使用数量
-     *
-     * @param postId 岗位ID
-     * @return 结果
-     */
-    int countUserPostById(Long postId);
+//    /**
+//     * 通过岗位ID查询岗位使用数量
+//     *
+//     * @param postId 岗位ID
+//     * @return 结果
+//     */
+//    int countUserPostById(Long postId);
 
     /**
      * 删除岗位信息
@@ -109,4 +109,13 @@ public interface ISysPostService  extends IBaseService<SysPost>
      * @return 结果:true 更新成功，false 更新失败
      */
     boolean updatePost(SysPostBo post);
+
+
+    /**
+     * 查询用户所属岗位组
+     *
+     * @param userName 用户名
+     * @return 结果:SysPostVo集合
+     */
+    List<SysPostVo> selectPostsByUserName(String userName);
 }

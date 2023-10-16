@@ -19,6 +19,7 @@ import com.ruoyi.system.domain.*;
 import com.ruoyi.system.domain.bo.SysMenuBo;
 import com.ruoyi.system.domain.vo.SysMenuVo;
 import com.ruoyi.system.domain.vo.SysRoleVo;
+import com.ruoyi.system.service.ISysRoleMenuService;
 import com.ruoyi.system.service.ISysRoleService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -48,7 +49,8 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
     private ISysRoleService sysRoleService;
 
     @Resource
-    private SysRoleMenuMapper roleMenuMapper;
+    private ISysRoleMenuService roleMenuService;
+
     @Override
     public QueryWrapper query() {
         return super.query().from(SYS_MENU);
@@ -275,7 +277,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
      */
     @Override
     public boolean checkMenuExistRole(Long menuId) {
-        int result = roleMenuMapper.checkMenuExistRole(menuId);//TODO:转化为mybatis-flex
+        int result = roleMenuService.checkMenuExistRole(menuId);
         return result > 0;
     }
 

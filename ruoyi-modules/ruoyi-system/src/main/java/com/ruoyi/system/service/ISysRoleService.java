@@ -44,6 +44,14 @@ public interface ISysRoleService extends IBaseService<SysRole>
     List<SysRoleVo> selectRolesByUserId(Long userId);
 
     /**
+     * 根据用户ID查询其拥有的角色列表
+     *
+     * @param userId 用户ID
+     * @return 拥有的角色列表
+     */
+    List<SysRoleVo> selectUserRolesByUserId(Long userId);
+
+    /**
      * 根据用户ID查询角色权限
      *
      * @param userId 用户ID

@@ -5,7 +5,10 @@ import java.lang.reflect.Method;
 import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.system.domain.SysRole;
 import com.ruoyi.system.domain.SysUser;
+import com.ruoyi.system.domain.vo.SysRoleVo;
+import com.ruoyi.system.domain.vo.SysUserVo;
 import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.service.ISysUserService;
 import jakarta.annotation.Resource;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.Signature;
@@ -61,7 +64,7 @@ public class DataScopeAspect
     public static final String DATA_SCOPE = "dataScope";
 
     @Resource
-    private SysUserMapper userMapper;
+    private ISysUserService userService;
 
     // 配置织入点
     @Pointcut("@annotation(com.ruoyi.common.core.annotation.DataScope)")
@@ -89,11 +92,11 @@ public class DataScopeAspect
         LoginUser loginUser = LoginHelper.getLoginUser();
         if (StringUtils.isNotNull(loginUser))
         {
-            Long usetId=loginUser.getUserId();
-            if (usetId>0){
-                SysUser currentUser = userMapper.selectUserById(usetId);
+            Long userId=loginUser.getUserId();
+            if (userId>0){
+                SysUserVo currentUser = userService.selectUserById(userId);
                 // 如果是超级管理员，则不过滤数据
-                if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin())
+                if (StringUtils.isNotNull(currentUser) && !LoginHelper.isSuperAdmin(userId))
                 {
 //                    String permission = StringUtils.defaultIfEmpty(controllerDataScope.permission(), PermissionContextHolder.getContext());
 //                    dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(),
@@ -130,12 +133,12 @@ public class DataScopeAspect
      * @param deptAlias 部门别名
      * @param userAlias 用户别名
      */
-    public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String deptAlias, String userAlias)
+    public static void dataScopeFilter(JoinPoint joinPoint, SysUserVo user, String deptAlias, String userAlias)
     {
         StringBuilder sqlString = new StringBuilder();
         List<String> conditions = new ArrayList<>();
 
-        for (SysRole role : user.getRoles())
+        for (SysRoleVo role : user.getRoles())
         {
             String dataScope = role.getDataScope();
             if (!DATA_SCOPE_CUSTOM.equals(dataScope) && conditions.contains(dataScope))

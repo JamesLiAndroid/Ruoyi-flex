@@ -49,7 +49,6 @@ public class PasswordAuthStrategy implements IAuthStrategy {
 
     @Resource
     private ISysUserService userService;
-    //private final SysUserMapper userMapper;
 
     @Override
     public void validate(LoginBody loginBody) {
@@ -70,7 +69,7 @@ public class PasswordAuthStrategy implements IAuthStrategy {
             validateCaptcha(tenantId, username, code, uuid);
         }
 
-        SysUser user = loadUserByUsername(tenantId, username);
+        SysUserVo user = loadUserByUsername(tenantId, username);
         loginService.checkLogin(LoginType.PASSWORD, tenantId, username, () -> !BCrypt.checkpw(password, user.getPassword()));
         // 此处可根据登录用户的数据不同 自行创建 loginUser
         LoginUser loginUser = loginService.buildLoginUser(user);
@@ -118,9 +117,9 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         }
     }
 
-    private SysUser loadUserByUsername(Long tenantId, String username) {
+    private SysUserVo loadUserByUsername(Long tenantId, String username) {
         //TODO:以后根据tenantId条件过滤查询：
-        SysUser user = userService.selectUserByUserName(username);
+        SysUserVo user = userService.selectUserByUserName(username);
         if (ObjectUtil.isNull(user)) {
             log.info("登录用户：{} 不存在.", username);
             throw new UserException("user.not.exists", username);

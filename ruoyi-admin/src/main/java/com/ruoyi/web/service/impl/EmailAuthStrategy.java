@@ -4,7 +4,10 @@ import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.ruoyi.common.core.core.domain.AjaxResult;
+import com.ruoyi.system.domain.vo.SysUserVo;
+import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.web.domain.vo.LoginVo;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import com.ruoyi.common.core.constant.Constants;
@@ -38,8 +41,12 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class EmailAuthStrategy implements IAuthStrategy {
 
+    @Resource
     private final SysLoginService loginService;
-    private final SysUserMapper userMapper;
+
+    @Resource
+    private ISysUserService userService;
+//    private final SysUserMapper userMapper;
 
     @Override
     public void validate(LoginBody loginBody) {
@@ -53,7 +60,7 @@ public class EmailAuthStrategy implements IAuthStrategy {
         String emailCode = loginBody.getEmailCode();
 
         // 通过邮箱查找用户
-        SysUser user = loadUserByEmail(tenantId, email);
+        SysUserVo user = loadUserByEmail(tenantId, email);
 
         loginService.checkLogin(LoginType.EMAIL, tenantId, user.getUserName(), () -> !validateEmailCode(tenantId, email, emailCode));
         // 此处可根据登录用户的数据不同 自行创建 loginUser 属性不够用继承扩展就行了
@@ -91,12 +98,12 @@ public class EmailAuthStrategy implements IAuthStrategy {
         return code.equals(emailCode);
     }
 
-    private SysUser loadUserByEmail(Long tenantId, String email) {
+    private SysUserVo loadUserByEmail(Long tenantId, String email) {
 //        SysUser user = userMapper.selectOne(new LambdaQueryWrapper<SysUser>()
 //            .select(SysUser::getEmail, SysUser::getStatus)
 //            .eq(TenantHelper.isEnable(), SysUser::getTenantId, tenantId)
 //            .eq(SysUser::getEmail, email));
-        SysUser user =userMapper.selectUserByEmail(email);
+        SysUserVo user =userService.selectUserByEmail(email);
         if (ObjectUtil.isNull(user)) {
             log.info("登录用户：{} 不存在.", email);
             throw new UserException("user.not.exists", email);

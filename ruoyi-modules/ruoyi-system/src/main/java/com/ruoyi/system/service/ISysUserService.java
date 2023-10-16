@@ -1,8 +1,11 @@
 package com.ruoyi.system.service;
 
+import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.system.domain.SysUser;
+import com.ruoyi.system.domain.bo.SysPostBo;
 import com.ruoyi.system.domain.bo.SysUserBo;
+import com.ruoyi.system.domain.vo.SysPostVo;
 import com.ruoyi.system.domain.vo.SysUserVo;
 
 import java.util.List;
@@ -17,26 +20,34 @@ public interface ISysUserService extends IBaseService<SysUser>
     /**
      * 根据条件分页查询用户列表
      *
-     * @param user 用户信息
+     * @param userBo 用户信息
      * @return 用户信息集合信息
      */
-    List<SysUser> selectUserList(SysUser user);
+    List<SysUserVo> selectUserList(SysUserBo userBo);
 
     /**
-     * 根据条件分页查询已分配用户角色列表
+     * 分页查询用户信息
      *
-     * @param user 用户信息
+     * @param userBo 用户信息
      * @return 用户信息集合信息
      */
-    List<SysUser> selectAllocatedList(SysUser user);
+    TableDataInfo<SysUserVo> selectPage(SysUserBo userBo);
 
     /**
-     * 根据条件分页查询未分配用户角色列表
+     * 根据条件分页查询已分配用户角色分页列表
      *
-     * @param user 用户信息
+     * @param userBo 用户信息
      * @return 用户信息集合信息
      */
-    List<SysUser> selectUnallocatedList(SysUser user);
+    TableDataInfo<SysUserVo> selectAllocatedPage(SysUserBo userBo);
+
+    /**
+     * 根据条件分页查询未分配用户角色分页列表
+     *
+     * @param userBo 用户信息
+     * @return 用户信息集合信息
+     */
+    TableDataInfo<SysUserVo> selectUnallocatedPage(SysUserBo userBo);
 
     /**
      * 通过用户名查询用户
@@ -44,7 +55,15 @@ public interface ISysUserService extends IBaseService<SysUser>
      * @param userName 用户名
      * @return 用户对象信息
      */
-    SysUser selectUserByUserName(String userName);
+    SysUserVo selectUserByUserName(String userName);
+
+    /**
+     * 通过邮箱查询用户
+     *
+     * @param email 邮箱
+     * @return 用户对象信息
+     */
+    SysUserVo selectUserByEmail(String email);
 
     /**
      * 通过用户ID查询用户
@@ -52,7 +71,7 @@ public interface ISysUserService extends IBaseService<SysUser>
      * @param userId 用户ID
      * @return 用户对象信息
      */
-    SysUser selectUserById(Long userId);
+    SysUserVo selectUserById(Long userId);
 
     /**
      * 根据用户ID查询用户所属角色组
@@ -73,18 +92,18 @@ public interface ISysUserService extends IBaseService<SysUser>
     /**
      * 校验用户名称是否唯一
      *
-     * @param user 用户信息
+     * @param userBo 用户信息
      * @return 结果
      */
-    boolean checkUserNameUnique(SysUser user);
+    boolean checkUserNameUnique(SysUserBo userBo);
 
     /**
      * 校验手机号码是否唯一
      *
-     * @param user 用户信息
+     * @param userBo 用户信息
      * @return 结果
      */
-    boolean checkPhoneUnique(SysUser user);
+    boolean checkPhoneUnique(SysUserBo userBo);
 
     /**
      * 校验email是否唯一
@@ -92,14 +111,14 @@ public interface ISysUserService extends IBaseService<SysUser>
      * @param user 用户信息
      * @return 结果
      */
-    boolean checkEmailUnique(SysUser user);
+    boolean checkEmailUnique(SysUserBo user);
 
     /**
      * 校验用户是否允许操作
      *
-     * @param user 用户信息
+     * @param userId 用户Id
      */
-    void checkUserAllowed(SysUser user);
+    void checkUserAllowed(Long userId);
 
     /**
      * 校验用户是否有数据权限
@@ -119,10 +138,10 @@ public interface ISysUserService extends IBaseService<SysUser>
     /**
      * 新增用户信息
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param userBo 用户信息
+     * @return 结果:true 保存成功，false 保存失败
      */
-    int insertUser(SysUser user);
+    boolean insertUser(SysUserBo userBo);
 
     /**
      * 注册用户信息
@@ -130,15 +149,15 @@ public interface ISysUserService extends IBaseService<SysUser>
      * @param user 用户信息
      * @return 结果
      */
-    boolean registerUser(SysUser user, Long tenantId);
+    boolean registerUser(SysUserBo user, Long tenantId);
 
     /**
      * 修改用户信息
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param userBo 用户信息
+     * @return 结果：true 更新成功，false 更新失败
      */
-    int updateUser(SysUser user);
+    boolean updateUser(SysUserBo userBo);
 
     /**
      * 用户授权角色
@@ -152,9 +171,9 @@ public interface ISysUserService extends IBaseService<SysUser>
      * 修改用户状态
      *
      * @param user 用户信息
-     * @return 结果
+     * @return 结果：true 操作成功，false 操作失败。
      */
-    int updateUserStatus(SysUser user);
+    boolean updateUserStatus(SysUserBo user);
 
     /**
      * 修改用户基本信息
@@ -162,14 +181,14 @@ public interface ISysUserService extends IBaseService<SysUser>
      * @param user 用户信息
      * @return 结果
      */
-    int updateUserProfile(SysUser user);
+    boolean updateUserProfile(SysUserBo user);
 
     /**
      * 修改用户头像
      *
      * @param userName 用户名
      * @param avatar 头像地址
-     * @return 结果
+     * @return 结果:true 更新成功，false 更新失败
      */
     boolean updateUserAvatar(String userName, String avatar);
 
@@ -177,34 +196,34 @@ public interface ISysUserService extends IBaseService<SysUser>
      * 重置用户密码
      *
      * @param user 用户信息
-     * @return 结果
+     * @return 结果：true 操作成功，false 操作失败。
      */
-    int resetPwd(SysUser user);
+    boolean resetPwd(SysUserBo user);
 
     /**
      * 重置用户密码
      *
      * @param userName 用户名
      * @param password 密码
-     * @return 结果
+     * @return 结果:true 更新成功，false 更新失败
      */
-    int resetUserPwd(String userName, String password);
+    boolean resetUserPwd(String userName, String password);
 
     /**
      * 通过用户ID删除用户
      *
      * @param userId 用户ID
-     * @return 结果
+     * @return 结果:true 更新成功，false 更新失败
      */
-    int deleteUserById(Long userId);
+    boolean deleteUserById(Long userId);
 
     /**
      * 批量删除用户信息
      *
      * @param userIds 需要删除的用户ID
-     * @return 结果
+     * @return 结果：true 更新成功，false 更新失败。
      */
-    int deleteUserByIds(Long[] userIds);
+    boolean deleteUserByIds(Long[] userIds);
 
     /**
      * 导入用户数据
@@ -215,4 +234,12 @@ public interface ISysUserService extends IBaseService<SysUser>
      * @return 结果
      */
     String importUser(List<SysUser> userList, Boolean isUpdateSupport, Long operID);
+
+    /**
+     * 通过部门id查询当前部门所有用户
+     *
+     * @param deptId
+     * @return 用户vo列表
+     */
+    List<SysUserVo> selectUserListByDept(Long deptId);
 }

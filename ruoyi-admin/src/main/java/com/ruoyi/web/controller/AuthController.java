@@ -9,6 +9,7 @@ import com.ruoyi.common.core.core.domain.model.LoginUser;
 import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.system.domain.SysMenu;
 import com.ruoyi.system.domain.SysUser;
+import com.ruoyi.system.domain.vo.SysUserVo;
 import com.ruoyi.system.service.*;
 import com.ruoyi.web.domain.vo.LoginVo;
 import jakarta.annotation.Resource;
@@ -94,7 +95,7 @@ public class AuthController {
 
         //TODO:多租户 超级管理员 如果重新加载用户信息需清除动态租户
 
-        SysUser user = sysUserService.selectUserById(loginUser.getUserId());
+        SysUserVo user = sysUserService.selectUserById(loginUser.getUserId());
         // 角色集合
         Set<String> roles = permissionService.getRolePermission(user.getUserId());
         // 权限集合
@@ -117,7 +118,7 @@ public class AuthController {
     {
         LoginUser loginUser = LoginHelper.getLoginUser();
         // 用户信息
-        SysUser user = sysUserService.selectUserById(loginUser.getUserId());
+        SysUserVo user = sysUserService.selectUserById(loginUser.getUserId());
         List<SysMenu> menus = menuService.selectMenuTreeByUserId(user.getUserId());
         return AjaxResult.success(menuService.buildMenus(menus));
     }
@@ -126,9 +127,9 @@ public class AuthController {
      * 退出登录
      */
     @PostMapping("/logout")
-    public AjaxResult logout() {
+    public R<Void> logout() {
         loginService.logout();
-        return AjaxResult.success("退出成功！");
+        return R.ok("退出成功！");
     }
 
     /**

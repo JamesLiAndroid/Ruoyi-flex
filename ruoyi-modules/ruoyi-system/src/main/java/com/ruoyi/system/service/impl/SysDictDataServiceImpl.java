@@ -26,6 +26,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysDictDataMapper;
 import com.ruoyi.system.service.ISysDictDataService;
+import org.springframework.transaction.annotation.Transactional;
 
 import static com.ruoyi.system.domain.table.SysDictDataTableDef.SYS_DICT_DATA;
 
@@ -158,6 +159,7 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
      * @return 结果:true 删除成功，false 删除失败。
      */
     @Override
+    @Transactional
     public boolean deleteDictDataByIds(Long[] dictCodes)
     {
         for (Long dictCode : dictCodes)

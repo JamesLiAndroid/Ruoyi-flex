@@ -60,8 +60,8 @@ public class SysUserExportVo implements Serializable {
      * 用户性别
      */
     @ExcelProperty(value = "用户性别", converter = ExcelDictConvert.class)
-    @ExcelDictFormat(dictType = "sys_user_sex")
-    private String sex;
+    @ExcelDictFormat(dictType = "sys_user_gender")
+    private String gender;
 
     /**
      * 帐号状态（0正常 1停用）
@@ -92,7 +92,7 @@ public class SysUserExportVo implements Serializable {
     /**
      * 负责人
      */
-    @ReverseAutoMapping(target = "leader", source = "dept.leader")
+    //@ReverseAutoMapping(target = "leader", source = "dept.leader")
     @ExcelProperty(value = "部门负责人")
     private String leader;
 

@@ -136,12 +136,7 @@
           <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible" width="120" />
           <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
             <template #default="scope">
-              <el-switch
-                v-model="scope.row.status"
-                active-value="0"
-                inactive-value="1"
-                @change="handleStatusChange(scope.row)"
-              ></el-switch>
+              <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" @change="handleStatusChange(scope.row)"></el-switch>
             </template>
           </el-table-column>
           <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
@@ -247,7 +242,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="用户性别">
-              <el-select v-model="form.sex" placeholder="请选择">
+              <el-select v-model="form.gender" placeholder="请选择">
                 <el-option
                   v-for="dict in sys_user_gender"
                   :key="dict.value"
@@ -351,6 +346,7 @@
 
 <script setup>
 import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user";
+import { getConfigKey } from "@/api/system/config";
 import { getToken } from "@/utils/auth";
 
 const router = useRouter();
@@ -369,7 +365,7 @@ const title = ref("");
 const dateRange = ref([]);
 const deptName = ref("");
 const deptOptions = ref(undefined);
-const initPassword = ref('123456');//TODO:修改默认密码的加载方式，允许终端用户自定义
+const initPassword = ref('123456');//允许终端用户可以通过“参数设置”模块自定义默认密码
 const postOptions = ref([]);
 const roleOptions = ref([]);
 /*** 用户导入参数 */
@@ -428,6 +424,12 @@ const filterNode = (value, data) => {
 watch(deptName, val => {
   proxy.$refs["deptTreeRef"].filter(val);
 });
+/** 从参数设置模块获取账号初始密码 */
+function getInitPassword() {
+  getConfigKey("sys.user.initPassword").then(response => {
+    initPassword.value = response.msg;
+  });
+}
 /** 查询部门下拉树结构 */
 function getTreeselect() {
   deptTreeSelect().then(response => {
@@ -570,7 +572,7 @@ function reset() {
     password: undefined,
     phonenumber: undefined,
     email: undefined,
-    sex: undefined,
+    gender: undefined,
     status: "0",
     remark: undefined,
     postIds: [],
@@ -588,11 +590,11 @@ function handleAdd() {
   reset();
   initTreeData();
   getUser().then(response => {
-    postOptions.value = response.posts;
-    roleOptions.value = response.roles;
+    postOptions.value = response.data.posts;
+    roleOptions.value = response.data.roles;
     open.value = true;
     title.value = "添加用户";
-    form.password.value = initPassword.value;
+    form.value.password = initPassword.value;
   });
 };
 /** 修改按钮操作 */
@@ -601,14 +603,14 @@ function handleUpdate(row) {
   initTreeData();
   const userId = row.userId || ids.value;
   getUser(userId).then(response => {
-    form.value = response.data;
-    postOptions.value = response.posts;
-    roleOptions.value = response.roles;
-    form.value.postIds = response.postIds;
-    form.value.roleIds = response.roleIds;
+    form.value = response.data.user;
+    postOptions.value = response.data.posts;
+    roleOptions.value = response.data.roles;
+    form.value.postIds = response.data.postIds;
+    form.value.roleIds = response.data.roleIds;
     open.value = true;
     title.value = "修改用户";
-    form.password = "";
+    form.value.password = "";
   });
 };
 /** 提交按钮 */
@@ -634,9 +636,6 @@ function submitForm() {
 
 getTreeselect();
 getList();
-//TODO:加载终端用户自定义的默认密码
-// proxy.getConfigKey("sys.user.initPassword").then(response => {
-//   this.initPassword = response.msg;
-// });
+getInitPassword();
 
 </script>

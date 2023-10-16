@@ -167,6 +167,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
      * @return  true 删除成功，false 删除失败。
      */
     @Override
+    @Transactional
     public boolean deleteDictTypeByIds(Long[] dictIds)
     {
         for (Long dictId : dictIds)

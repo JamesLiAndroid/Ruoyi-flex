@@ -24,11 +24,11 @@ public class BaseEntity implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 租户编号
-     */
-    @Column(ignore = true)
-    private Long tenantId;
+//    /**
+//     * 租户编号
+//     */
+//    @Column(ignore = true)
+//    private Long tenantId;
 
     /**
      * 搜索值

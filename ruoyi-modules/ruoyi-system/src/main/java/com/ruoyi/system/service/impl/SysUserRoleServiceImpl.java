@@ -26,6 +26,11 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleMapper, S
     @Resource
     private SysUserRoleMapper userRoleMapper;
 
+    @Override
+    public QueryWrapper query() {
+        return super.query().from(SYS_USER_ROLE);
+    }
+
     /**
      * 通过角色ID查询角色使用数量
      *
@@ -87,5 +92,49 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleMapper, S
             list.add(ur);
         }
         return this.saveBatchWithPk(list,100);//批量插入
+    }
+
+    /**
+     * 新增用户角色
+     *
+     * @param userId 用户ID
+     * @param roleIds 需要新增的角色数据ID
+     * @return 结果：true 保存成功，false 保存失败
+     */
+    @Override
+    public boolean insertUserRoles(Long userId, Long[] roleIds) {
+        // 新增用户与角色管理
+        List<SysUserRole> list = new ArrayList<>();
+        for (Long roleId : roleIds) {
+            SysUserRole ur = new SysUserRole();
+            ur.setUserId(userId);
+            ur.setRoleId(roleId);
+            list.add(ur);
+        }
+        return this.saveBatchWithPk(list,100);//批量插入
+    }
+
+    /**
+     * 通过用户ID删除用户和角色关联
+     * delete from sys_user_role where user_id=#{userId}
+     * @param userId 用户ID
+     * @return 结果:true 删除成功，false 删除失败
+     */
+    @Override
+    public boolean deleteUserRoleByUserId(Long userId) {
+        QueryWrapper queryWrapper = query().where(SYS_USER_ROLE.USER_ID.eq(userId));
+        return this.remove(queryWrapper);
+    }
+
+    /**
+     * 批量删除用户和角色关联
+     * delete from sys_user_role where user_id in
+     * @param ids 需要删除的数据ID
+     * @return 结果:true 删除成功，false 删除失败
+     */
+    @Override
+    public boolean deleteUserRole(Long[] ids) {
+        QueryWrapper queryWrapper = query().where(SYS_USER_ROLE.USER_ID.in(Arrays.asList(ids)));
+        return this.remove(queryWrapper);
     }
 }

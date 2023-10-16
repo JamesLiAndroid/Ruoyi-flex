@@ -11,6 +11,7 @@ import com.ruoyi.common.log.enums.BusinessType;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.system.domain.bo.SysPostBo;
 import com.ruoyi.system.domain.vo.SysPostVo;
+import com.ruoyi.system.service.ISysUserPostService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,8 @@ public class SysPostController extends BaseController
 {
     @Resource
     private ISysPostService postService;
+    @Resource
+    private ISysUserPostService userPostService;
 
     /**
      * 获取岗位列表
@@ -109,7 +112,7 @@ public class SysPostController extends BaseController
             return R.fail("修改岗位'" + postBo.getPostName() + "'失败，岗位编码已存在");
         }
         else if (UserConstants.POST_DISABLE.equals(postBo.getStatus())
-            && postService.countUserPostById(postBo.getPostId()) > 0) {
+            && userPostService.countUserPostById(postBo.getPostId()) > 0) {
             return R.fail("该岗位下存在已分配用户，不能禁用!");
         }
         Boolean updated = postService.updatePost(postBo);

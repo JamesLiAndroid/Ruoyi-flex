@@ -18,7 +18,6 @@ public class TenantEntity extends BaseEntity {
     /**
      * 租户编号
      */
-    //@NotNull(message = "id不能为空", groups = { EditGroup.class })
     private Long tenantId;
 
 }

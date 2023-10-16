@@ -12,6 +12,8 @@ import com.ruoyi.common.core.constant.UserConstants;
 import com.ruoyi.common.core.xss.Xss;
 import com.ruoyi.system.domain.SysUser;
 
+import java.util.Date;
+
 /**
  * 用户信息业务对象 sys_user
  *
@@ -86,6 +88,12 @@ public class SysUserBo extends BaseEntity {
      * 备注
      */
     private String remark;
+
+    /** 最后登录IP */
+    private String loginIp;
+
+    /** 最后登录时间 */
+    private Date loginDate;
 
     /**
      * 角色组

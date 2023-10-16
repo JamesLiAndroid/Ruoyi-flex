@@ -26,4 +26,12 @@ public interface ISysRoleDeptService extends IBaseService<SysRoleDept> {
      */
     boolean deleteRoleDept(Long[] ids);
 
+    /**
+     * 查询部门使用数量
+     *
+     * @param deptId 部门ID
+     * @return 结果
+     */
+    int selectCountRoleDeptByDeptId(Long deptId);
+
 }

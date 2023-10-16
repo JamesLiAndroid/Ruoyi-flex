@@ -15,11 +15,11 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 public class SysUserPost
 {
     /** 用户ID */
-    @Id(keyType = KeyType.None)
+    @Id
     private Long userId;
 
     /** 岗位ID */
-    @Id(keyType = KeyType.None)
+    @Id
     private Long postId;
 
     public Long getUserId()

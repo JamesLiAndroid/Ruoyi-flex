@@ -18,4 +18,20 @@ public interface ISysRoleMenuService extends IBaseService<SysRoleMenu> {
      */
     boolean deleteRoleMenu(Long[] ids);
 
+    /**
+     * 通过角色ID删除用户和菜单关联
+     *
+     * @param roleId 角色ID
+     * @return 结果:true 删除成功，false 删除失败
+     */
+    boolean deleteRoleMenuByRoleId(Long roleId);
+
+    /**
+     * 查询菜单使用数量
+     *
+     * @param menuId 菜单ID
+     * @return 结果
+     */
+    int checkMenuExistRole(Long menuId);
+
 }
