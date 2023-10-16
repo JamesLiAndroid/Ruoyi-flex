@@ -293,12 +293,21 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="24">
+          <el-col :span="12">
+            <el-form-item label="设备类型">
+              <el-select v-model="form.userType"  placeholder="请选择">
+                <el-option label="PC端"  value="sys_user"></el-option>
+                <el-option label="APP端"  value="app_user"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="备注">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
+
       </el-form>
       <template #footer>
         <div class="dialog-footer">
@@ -574,6 +583,7 @@ function reset() {
     email: undefined,
     gender: undefined,
     status: "0",
+    userType: "sys_user",
     remark: undefined,
     postIds: [],
     roleIds: []
