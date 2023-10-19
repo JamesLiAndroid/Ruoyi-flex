@@ -562,4 +562,7 @@ ALTER TABLE `sys_user`
     CHANGE COLUMN `user_type` `user_type` VARCHAR(10) NULL DEFAULT 'sys_user' COMMENT '用户类型（sys_user系统用户、app_user App用户）' COLLATE 'utf8mb4_bin' AFTER `nick_name`;
 UPDATE `sys_user` SET `user_type`="sys_user";
 
+ALTER TABLE `sys_logininfor`
+    CHANGE COLUMN `info_id` `info_id` BIGINT(19) NOT NULL COMMENT '访问ID' FIRST;
+
 
