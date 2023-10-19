@@ -1,65 +1,197 @@
 package com.ruoyi.system.service.impl;
 
+import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Map;
+
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.http.useragent.UserAgent;
+import cn.hutool.http.useragent.UserAgentUtil;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.ruoyi.common.core.constant.Constants;
+import com.ruoyi.common.core.utils.MapstructUtils;
+import com.ruoyi.common.core.utils.ServletUtils;
+import com.ruoyi.common.core.utils.StringUtils;
+import com.ruoyi.common.core.utils.ip.AddressUtils;
+import com.ruoyi.common.log.event.LogininforEvent;
+import com.ruoyi.common.orm.core.page.PageQuery;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
+import com.ruoyi.system.domain.bo.SysLogininforBo;
+import com.ruoyi.system.domain.vo.SysLogininforVo;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.domain.SysLogininfor;
 import com.ruoyi.system.mapper.SysLogininforMapper;
 import com.ruoyi.system.service.ISysLogininforService;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.ruoyi.system.domain.table.SysLogininforTableDef.SYS_LOGININFOR;
+
 
 /**
  * 系统访问日志情况信息 服务层处理
- * 
+ *
  * @author ruoyi
  */
+@RequiredArgsConstructor
+@Slf4j
 @Service
-public class SysLogininforServiceImpl implements ISysLogininforService
+public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMapper, SysLogininfor> implements ISysLogininforService
 {
 
-    @Autowired
-    private SysLogininforMapper logininforMapper;
+    @Override
+    public QueryWrapper query() {
+        return super.query().from(SYS_LOGININFOR);
+    }
+
+    /**
+     * 记录登录信息
+     *
+     * @param logininforEvent 登录事件
+     */
+    @Async
+    @EventListener
+    public void recordLogininfor(LogininforEvent logininforEvent) {
+        HttpServletRequest request = logininforEvent.getRequest();
+        final UserAgent userAgent = UserAgentUtil.parse(request.getHeader("User-Agent"));
+        final String ip = ServletUtils.getClientIP(request);
+
+        String address = AddressUtils.getRealAddressByIP(ip);
+        StringBuilder s = new StringBuilder();
+        s.append(getBlock(ip));
+        s.append(address);
+        s.append(getBlock(logininforEvent.getUsername()));
+        s.append(getBlock(logininforEvent.getStatus()));
+        s.append(getBlock(logininforEvent.getMessage()));
+        // 打印信息到日志
+        log.info(s.toString(), logininforEvent.getArgs());
+        // 获取客户端操作系统
+        String os = userAgent.getOs().getName();
+        // 获取客户端浏览器
+        String browser = userAgent.getBrowser().getName();
+        // 封装对象
+        SysLogininforBo logininfor = new SysLogininforBo();
+        logininfor.setTenantId(logininforEvent.getTenantId());
+        logininfor.setUserName(logininforEvent.getUsername());
+        logininfor.setIpaddr(ip);
+        logininfor.setLoginLocation(address);
+        logininfor.setBrowser(browser);
+        logininfor.setOs(os);
+        logininfor.setMsg(logininforEvent.getMessage());
+        // 日志状态
+        if (StringUtils.equalsAny(logininforEvent.getStatus(), Constants.LOGIN_SUCCESS, Constants.LOGOUT, Constants.REGISTER)) {
+            logininfor.setStatus(Constants.SUCCESS);
+        } else if (Constants.LOGIN_FAIL.equals(logininforEvent.getStatus())) {
+            logininfor.setStatus(Constants.FAIL);
+        }
+        // 插入数据
+        insertLogininfor(logininfor);
+    }
+
+    private String getBlock(Object msg) {
+        if (msg == null) {
+            msg = "";
+        }
+        return "[" + msg.toString() + "]";
+    }
 
     /**
      * 新增系统登录日志
-     * 
-     * @param logininfor 访问日志对象
+     *
+     * @param logininforBo 访问日志对象
      */
     @Override
-    public void insertLogininfor(SysLogininfor logininfor)
+    public void insertLogininfor(SysLogininforBo logininforBo)
     {
-        logininforMapper.insertLogininfor(logininfor);
+        SysLogininfor logininfor = MapstructUtils.convert(logininforBo, SysLogininfor.class);
+        logininfor.setLoginTime(new Date());
+        this.save(logininfor);
+    }
+
+    /**
+     * 根据noticeBo构建QueryWrapper查询条件
+     *
+     * @param logininforBo
+     * @return 查询条件
+     */
+    private QueryWrapper buildQueryWrapper(SysLogininforBo logininforBo) {
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(SYS_LOGININFOR.INFO_ID,SYS_LOGININFOR.USER_NAME,SYS_LOGININFOR.IPADDR,SYS_LOGININFOR.LOGIN_LOCATION,SYS_LOGININFOR.BROWSER,SYS_LOGININFOR.OS,SYS_LOGININFOR.STATUS,SYS_LOGININFOR.MSG,SYS_LOGININFOR.LOGIN_TIME)
+            .from(SYS_LOGININFOR);
+
+        if (StringUtils.isNotEmpty(logininforBo.getIpaddr())) {
+            queryWrapper.and(SYS_LOGININFOR.IPADDR.like(logininforBo.getIpaddr()));
+        }
+        if (StringUtils.isNotEmpty(logininforBo.getStatus())) {
+            queryWrapper.and(SYS_LOGININFOR.STATUS.eq(logininforBo.getStatus()));
+        }
+        if (ObjectUtil.isNotNull(logininforBo.getUserName())) {
+            queryWrapper.and(SYS_LOGININFOR.USER_NAME.like(logininforBo.getUserName()));
+        }
+        Map<String, Object> params = logininforBo.getParams();
+        if (params.get("beginTime") != null && params.get("endTime") != null) {
+            queryWrapper.and(SYS_LOGININFOR.LOGIN_TIME.between(params.get("beginTime"), params.get("endTime")));
+        }
+        queryWrapper.orderBy(SYS_LOGININFOR.INFO_ID.desc());
+
+        return queryWrapper;
     }
 
     /**
      * 查询系统登录日志集合
-     * 
-     * @param logininfor 访问日志对象
+     *
+     * @param logininforBo 访问日志对象
      * @return 登录记录集合
      */
     @Override
-    public List<SysLogininfor> selectLogininforList(SysLogininfor logininfor)
+    public List<SysLogininforVo> selectLogininforList(SysLogininforBo logininforBo)
     {
-        return logininforMapper.selectLogininforList(logininfor);
+        QueryWrapper queryWrapper = buildQueryWrapper(logininforBo);
+        return this.listAs(queryWrapper, SysLogininforVo.class);
+    }
+
+    /**
+     * 分页查询登录日志列表
+     *
+     * @param logininforBo 登录日志
+     * @return 登录日志集合
+     */
+    @Override
+    public TableDataInfo<SysLogininforVo> selectPage(SysLogininforBo logininforBo) {
+        QueryWrapper queryWrapper = buildQueryWrapper(logininforBo);
+        Page<SysLogininforVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysLogininforVo.class);
+        return TableDataInfo.build(page);
     }
 
     /**
      * 批量删除系统登录日志
-     * 
+     * delete from sys_logininfor where info_id in
      * @param infoIds 需要删除的登录日志ID
-     * @return 结果
+     * @return 结果:true 删除成功，false 删除失败
      */
     @Override
-    public int deleteLogininforByIds(Long[] infoIds)
+    @Transactional
+    public boolean deleteLogininforByIds(Long[] infoIds)
     {
-        return logininforMapper.deleteLogininforByIds(infoIds);
+        return this.removeByIds(Arrays.asList(infoIds));
     }
 
     /**
      * 清空系统登录日志
+     *  delete from sys_logininfor where info_id>0
+     *  返回结果：true 删除成功，false 删除失败
      */
     @Override
-    public void cleanLogininfor()
+    public boolean cleanLogininfor()
     {
-        logininforMapper.cleanLogininfor();
+        QueryWrapper queryWrapper = query().from(SYS_LOGININFOR).where(SYS_LOGININFOR.INFO_ID.gt(0));
+        return this.remove(queryWrapper);
     }
 }

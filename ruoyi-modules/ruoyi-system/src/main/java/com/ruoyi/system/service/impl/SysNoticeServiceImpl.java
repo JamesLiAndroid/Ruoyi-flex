@@ -32,9 +32,6 @@ import static com.ruoyi.system.domain.table.SysNoticeTableDef.SYS_NOTICE;
  */
 @Service
 public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNotice> implements ISysNoticeService {
-    @Resource
-    private SysNoticeMapper noticeMapper;
-
     @Override
     public QueryWrapper query() {
         return super.query().from(SYS_NOTICE);
