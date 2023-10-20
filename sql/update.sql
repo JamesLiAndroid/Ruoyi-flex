@@ -565,4 +565,7 @@ UPDATE `sys_user` SET `user_type`="sys_user";
 ALTER TABLE `sys_logininfor`
     CHANGE COLUMN `info_id` `info_id` BIGINT(19) NOT NULL COMMENT '访问ID' FIRST;
 
+ALTER TABLE `sys_oper_log`
+    CHANGE COLUMN `oper_id` `oper_id` BIGINT(19) NOT NULL COMMENT '日志主键' FIRST;
+
 
