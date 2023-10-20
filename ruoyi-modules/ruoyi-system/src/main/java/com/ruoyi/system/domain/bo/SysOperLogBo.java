@@ -32,7 +32,7 @@ public class SysOperLogBo {
     /**
      * 租户编号
      */
-    private String tenantId;
+    private Long tenantId;
 
     /**
      * 模块标题

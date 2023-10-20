@@ -116,7 +116,7 @@ public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMappe
     }
 
     /**
-     * 根据noticeBo构建QueryWrapper查询条件
+     * 根据logininforBo构建QueryWrapper查询条件
      *
      * @param logininforBo
      * @return 查询条件

@@ -56,7 +56,6 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
      */
     private QueryWrapper buildQueryWrapper(SysNoticeBo noticeBo) {
         QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-        PageDomain pageDomain = TableSupport.buildPageRequest();
 
         if (StringUtils.isNotEmpty(noticeBo.getNoticeTitle())) {
             queryWrapper.and(SYS_NOTICE.NOTICE_TITLE.like(noticeBo.getNoticeTitle()));
@@ -68,10 +67,6 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
             queryWrapper.and(SYS_NOTICE.CREATE_BY.like(noticeBo.getCreateBy()));
         }
 
-        if (StringUtils.isNotEmpty(pageDomain.getOrderBy())) {
-            String orderBy = SqlUtil.escapeOrderBySql(pageDomain.getOrderBy());
-            queryWrapper.orderBy(orderBy);
-        }
         return queryWrapper;
     }
 

@@ -53,7 +53,6 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      */
     private QueryWrapper buildQueryWrapper(SysPostBo postBo) {
         QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-        PageDomain pageDomain = TableSupport.buildPageRequest();
 
         if (StringUtils.isNotEmpty(postBo.getPostCode())) {
             queryWrapper.and(SYS_POST.POST_CODE.like(postBo.getPostCode()));
@@ -65,10 +64,6 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
             queryWrapper.and(SYS_POST.POST_NAME.like(postBo.getPostName()));
         }
 
-        if (StringUtils.isNotEmpty(pageDomain.getOrderBy())) {
-            String orderBy = SqlUtil.escapeOrderBySql(pageDomain.getOrderBy());
-            queryWrapper.orderBy(orderBy);
-        }
         return queryWrapper;
     }
 

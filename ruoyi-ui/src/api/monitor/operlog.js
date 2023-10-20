@@ -9,6 +9,14 @@ export function list(query) {
   })
 }
 
+// 查询单个操作日志
+export function getOperlog(operId) {
+  return request({
+    url: '/monitor/operlog/' + operId,
+    method: 'get'
+  })
+}
+
 // 删除操作日志
 export function delOperlog(operId) {
   return request({

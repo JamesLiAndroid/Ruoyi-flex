@@ -69,7 +69,6 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      */
     private QueryWrapper buildQueryWrapper(SysDeptBo deptBo) {
         QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-        PageDomain pageDomain = TableSupport.buildPageRequest();
         queryWrapper.where(SYS_DEPT.DEL_FLAG.eq("0"));
 
         if (ObjectUtil.isNotNull(deptBo.getDeptId())) {

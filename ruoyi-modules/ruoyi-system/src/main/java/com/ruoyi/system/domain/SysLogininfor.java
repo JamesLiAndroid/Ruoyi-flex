@@ -1,6 +1,7 @@
 package com.ruoyi.system.domain;
 
 import java.io.Serial;
+import java.io.Serializable;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +18,7 @@ import lombok.Data;
  */
 @Data
 @Table(value = "sys_logininfor")
-public class SysLogininfor
+public class SysLogininfor implements Serializable
 {
     @Serial
     private static final long serialVersionUID = 1L;

@@ -53,12 +53,11 @@
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-          :default-time="['00:00:00', '23:59:59']"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
@@ -129,9 +128,10 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button
-            type="text"
+            link
+            type="primary"
             icon="View"
-            @click="handleView(scope.row,scope.index)"
+            @click="handleView(scope.row)"
             v-hasPermi="['monitor:operlog:query']"
           >详细</el-button>
         </template>
@@ -147,8 +147,8 @@
     />
 
     <!-- 操作日志详细 -->
-    <el-dialog title="操作日志详细" :visible.sync="open" width="700px" append-to-body>
-      <el-form ref="form" :model="form" label-width="100px" >
+    <el-dialog title="操作日志详细" v-model="open" width="700px" append-to-body>
+      <el-form :model="form" label-width="100px" >
         <el-row>
           <el-col :span="12">
             <el-form-item label="操作模块：">{{ form.title }} / {{ typeFormat(form) }}</el-form-item>
@@ -186,16 +186,17 @@
           </el-col>
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="open = false">关 闭</el-button>
-      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="open = false">关 闭</el-button>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { list, delOperlog, cleanOperlog } from "@/api/monitor/operlog";
-import {getCurrentInstance, reactive, ref, toRefs} from "vue";
+import { list, getOperlog, delOperlog, cleanOperlog } from "@/api/monitor/operlog";
 const { proxy } = getCurrentInstance();
 const { sys_oper_type, sys_common_status } = proxy.useDict("sys_oper_type","sys_common_status");
 
@@ -263,8 +264,11 @@ function handleSortChange(column, prop, order) {
 }
 /** 详细按钮操作 */
 function handleView(row) {
-  open.value = true;
-  form.value = row;
+  const operId = row.operId || ids.value;
+  getOperlog(operId).then(response => {
+    open.value = true;
+    form.value = response.data;
+  });
 }
 /** 删除按钮操作 */
 function handleDelete(row) {
