@@ -568,4 +568,11 @@ ALTER TABLE `sys_logininfor`
 ALTER TABLE `sys_oper_log`
     CHANGE COLUMN `oper_id` `oper_id` BIGINT(19) NOT NULL COMMENT '日志主键' FIRST;
 
+insert into sys_dict_type values(11, '授权类型', 'sys_grant_type',1, sysdate(), 1, sysdate(), '认证授权类型');
+insert into sys_dict_data values(30, 1,  '密码认证', 'password',   'sys_grant_type',   'el-check-tag',   'default', 'N', 1, sysdate(), 1, sysdate(), '密码认证');
+insert into sys_dict_data values(31, 2,  '短信认证', 'sms',        'sys_grant_type',   'el-check-tag',   'default', 'N', 1, sysdate(), 1, sysdate(), '短信认证');
+insert into sys_dict_data values(32, 3,  '邮件认证', 'email',      'sys_grant_type',   'el-check-tag',   'default', 'N', 1, sysdate(), 1, sysdate(), '邮件认证');
+insert into sys_dict_data values(33, 4,  '小程序认证', 'xcx',      'sys_grant_type',   'el-check-tag',   'default', 'N', 1, sysdate(), 1, sysdate(), '小程序认证');
+insert into sys_dict_data values(34, 5,  '三方登录认证', 'social', 'sys_grant_type',   'el-check-tag',   'default', 'N', 1, sysdate(), 1, sysdate(), '三方登录认证');
+
 
