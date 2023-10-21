@@ -175,6 +175,7 @@ public class SysUserController extends BaseController {
     @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysUserBo userBo) {
+        deptService.checkDeptDataScope(userBo.getDeptId());
         if (!userService.checkUserNameUnique(userBo)) {
             return R.fail("新增用户'" + userBo.getUserName() + "'失败，登录账号已存在");
         } else if (StringUtils.isNotEmpty(userBo.getPhonenumber()) && !userService.checkPhoneUnique(userBo)) {
@@ -199,6 +200,7 @@ public class SysUserController extends BaseController {
     public R<Void> edit(@Validated @RequestBody SysUserBo userBo) {
         userService.checkUserAllowed(userBo.getUserId());
         userService.checkUserDataScope(userBo.getUserId());
+        deptService.checkDeptDataScope(userBo.getDeptId());
         if (!userService.checkUserNameUnique(userBo)) {
             return R.fail("修改用户'" + userBo.getUserName() + "'失败，登录账号已存在");
         } else if (StringUtils.isNotEmpty(userBo.getPhonenumber()) && !userService.checkPhoneUnique(userBo)) {
