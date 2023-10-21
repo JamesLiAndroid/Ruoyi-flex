@@ -95,7 +95,7 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
         }
 
         if (StringUtils.isNotEmpty(operLogBo.getOperIp())) {
-            queryWrapper.and(SYS_OPER_LOG.OPER_IP.eq(operLogBo.getOperIp()));
+            queryWrapper.and(SYS_OPER_LOG.OPER_IP.like(operLogBo.getOperIp()));
         }
 
         Map<String, Object> params = operLogBo.getParams();
