@@ -86,12 +86,16 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
             queryWrapper.and(SYS_OPER_LOG.BUSINESS_TYPE.in(Arrays.asList(operLogBo.getBusinessTypes())));
         }
 
-        if (ObjectUtil.isNotNull(operLogBo.getStatus())) {
+        if (StringUtils.isNotNull(operLogBo.getStatus())) {
             queryWrapper.and(SYS_OPER_LOG.STATUS.eq(operLogBo.getStatus()));
         }
 
-        if (ObjectUtil.isNotNull(operLogBo.getOperName())) {
+        if (StringUtils.isNotNull(operLogBo.getOperName())) {
             queryWrapper.and(SYS_OPER_LOG.OPER_NAME.eq(operLogBo.getOperName()));
+        }
+
+        if (StringUtils.isNotEmpty(operLogBo.getOperIp())) {
+            queryWrapper.and(SYS_OPER_LOG.OPER_IP.eq(operLogBo.getOperIp()));
         }
 
         Map<String, Object> params = operLogBo.getParams();
