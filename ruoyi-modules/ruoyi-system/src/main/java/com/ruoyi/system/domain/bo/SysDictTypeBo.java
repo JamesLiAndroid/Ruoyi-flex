@@ -6,7 +6,6 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.system.domain.SysDictType;
 import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -26,7 +25,6 @@ public class SysDictTypeBo extends BaseEntity {
     /**
      * 字典主键
      */
-    @NotNull(message = "字典主键不能为空", groups = { EditGroup.class })
     private Long dictId;
 
     /**

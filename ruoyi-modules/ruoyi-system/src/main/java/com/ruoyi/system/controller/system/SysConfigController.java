@@ -111,6 +111,20 @@ public class SysConfigController extends BaseController {
     }
 
     /**
+     * 根据参数键名修改参数配置
+     */
+    @SaCheckPermission("system:config:edit")
+    @Log(title = "参数管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/updateByKey")
+    public R<Void> updateByKey(@RequestBody SysConfigBo config) {
+        boolean updated = configService.updateConfig(config);
+        if (!updated) {
+            R.fail("修改参数'" + config.getConfigName() + "'失败!");
+        }
+        return R.ok();
+    }
+
+    /**
      * 删除参数配置
      */
     @SaCheckPermission("system:config:remove")
