@@ -160,6 +160,28 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
     }
 
     /**
+     * 根据 部门名称 查询记录数量
+     * @param deptName 部门名称
+     * @return 记录数量
+     */
+    @Override
+    public long selectDeptCountByName(String deptName) {
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq("0")).and(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
+        return this.count(queryWrapper);
+    }
+
+    /**
+     * 根据 部门名称 查询部门信息
+     * @param deptName 部门名称
+     * @return 部门信息
+     */
+    @Override
+    public SysDeptVo selectDeptByName(String deptName) {
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq("0")).and(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
+        return this.getOneAs(queryWrapper,SysDeptVo.class);
+    }
+
+    /**
      * 根据ID查询所有子部门（正常状态）
      *
      * @param deptId 部门ID
@@ -342,42 +364,6 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         sysDept.setDelFlag("1");
         return this.updateById(sysDept);
     }
-
-//    /**
-//     * 递归列表
-//     */
-//    private void recursionFn(List<SysDept> list, SysDept t) {
-//        // 得到子节点列表
-//        List<SysDept> childList = getChildList(list, t);
-//        t.setChildren(childList);
-//        for (SysDept tChild : childList) {
-//            if (hasChild(list, tChild)) {
-//                recursionFn(list, tChild);
-//            }
-//        }
-//    }
-//
-//    /**
-//     * 得到子节点列表
-//     */
-//    private List<SysDept> getChildList(List<SysDept> list, SysDept t) {
-//        List<SysDept> tlist = new ArrayList<>();
-//        Iterator<SysDept> it = list.iterator();
-//        while (it.hasNext()) {
-//            SysDept n = (SysDept) it.next();
-//            if (StringUtils.isNotNull(n.getParentId()) && n.getParentId().longValue() == t.getDeptId().longValue()) {
-//                tlist.add(n);
-//            }
-//        }
-//        return tlist;
-//    }
-//
-//    /**
-//     * 判断是否有子节点
-//     */
-//    private boolean hasChild(List<SysDept> list, SysDept t) {
-//        return getChildList(list, t).size() > 0;
-//    }
 
     /**
      * 通过部门ID查询部门名称

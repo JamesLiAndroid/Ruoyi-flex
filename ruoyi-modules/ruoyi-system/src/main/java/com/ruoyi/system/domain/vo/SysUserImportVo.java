@@ -17,7 +17,6 @@ import java.io.Serializable;
 
 @Data
 @NoArgsConstructor
-// @Accessors(chain = true) // 导入不允许使用 会找不到set方法
 public class SysUserImportVo implements Serializable {
 
     @Serial
@@ -29,11 +28,13 @@ public class SysUserImportVo implements Serializable {
     @ExcelProperty(value = "用户序号")
     private Long userId;
 
-    /**
-     * 部门ID
-     */
-    @ExcelProperty(value = "部门编号")
-    private Long deptId;
+    /** 部门ID  */
+//    @ExcelProperty(value = "部门编号")
+//    private Long deptId;
+
+    /** 部门名称 */
+    @ExcelProperty(value = "部门名称")
+    private String deptName;
 
     /**
      * 用户账号

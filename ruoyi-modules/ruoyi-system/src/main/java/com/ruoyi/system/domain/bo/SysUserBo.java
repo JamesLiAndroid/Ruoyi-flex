@@ -36,6 +36,9 @@ public class SysUserBo extends BaseEntity {
      */
     private Long deptId;
 
+    /** 部门名称，导入时使用 */
+    private String deptName;
+
     /**
      * 用户账号
      */
