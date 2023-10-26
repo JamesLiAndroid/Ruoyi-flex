@@ -1,8 +1,6 @@
 package com.ruoyi.system.domain.bo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.ruoyi.common.core.validate.AddGroup;
-import com.ruoyi.common.core.validate.EditGroup;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.system.domain.SysMenu;
 import io.github.linpeilie.annotations.AutoMapper;
@@ -36,14 +34,14 @@ public class SysMenuBo extends BaseEntity {
     /**
      * 菜单名称
      */
-    @NotBlank(message = "菜单名称不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "菜单名称不能为空")
     @Size(min = 0, max = 50, message = "菜单名称长度不能超过{max}个字符")
     private String menuName;
 
     /**
      * 显示顺序
      */
-    @NotNull(message = "显示顺序不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "显示顺序不能为空")
     private Integer orderNum;
 
     /**
@@ -76,7 +74,7 @@ public class SysMenuBo extends BaseEntity {
     /**
      * 菜单类型（M目录 C菜单 F按钮）
      */
-    @NotBlank(message = "菜单类型不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "菜单类型不能为空")
     private String menuType;
 
     /**
