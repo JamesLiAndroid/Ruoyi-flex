@@ -85,7 +85,7 @@ function getUser() {
     state.roleGroup = response.data.roleGroup;
     state.postGroup = response.data.postGroup;
   });
-};
+}
 
 getUser();
 </script>
