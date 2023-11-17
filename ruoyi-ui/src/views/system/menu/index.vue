@@ -130,7 +130,7 @@
                 @show="showSelectIcon"
               >
                 <template #reference>
-                  <el-input v-model="form.icon" placeholder="点击选择图标" @click="showSelectIcon" readonly>
+                  <el-input v-model="form.icon" v-click-outside="hideSelectIcon" placeholder="点击选择图标" @blur="showSelectIcon" readonly>
                     <template #prefix>
                       <svg-icon
                         v-if="form.icon"
@@ -202,7 +202,7 @@
               <el-input v-model="form.perms" placeholder="请输入权限标识" maxlength="100" />
               <template #label>
                         <span>
-                           <el-tooltip content="控制器中定义的权限字符，如：@PreAuthorize(`@ss.hasPermi('system:user:list')`)" placement="top">
+                           <el-tooltip content="控制器中定义的权限字符，如：@SaCheckPermission('system:user:query')" placement="top">
                               <i class="el-icon-question"></i>
                            </el-tooltip>
                            权限字符
@@ -258,7 +258,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12" v-if="form.menuType != 'F'">
             <el-form-item>
               <template #label>
                         <span>
@@ -291,8 +291,10 @@
 
 <script setup name="Menu">
 import { addMenu, delMenu, getMenu, listMenu,  updateMenu } from "@/api/system/menu";
-import SvgIcon from "@/components/SvgIcon";
-import IconSelect from "@/components/IconSelect";
+import SvgIcon from "@/components/SvgIcon/index.vue";
+import IconSelect from "@/components/IconSelect/index.vue";
+import { ClickOutside as vClickOutside } from 'element-plus';
+import { ref, reactive, toRefs, nextTick } from 'vue';
 
 const { proxy } = getCurrentInstance();
 const { sys_show_hide, sys_normal_disable } = proxy.useDict("sys_show_hide", "sys_normal_disable");
@@ -365,6 +367,14 @@ function reset() {
 function showSelectIcon() {
   iconSelectRef.value.reset();
   showChooseIcon.value = true;
+}
+/** 图标外层点击隐藏下拉列表 */
+function hideSelectIcon(event) {
+  let elem = event.relatedTarget || event.srcElement || event.target || event.currentTarget;
+  let className = elem.className;
+  if (className !== 'el-input__inner') {
+    showChooseIcon.value = false;
+  }
 }
 /** 选择图标 */
 function selected(name) {
