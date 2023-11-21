@@ -74,6 +74,15 @@ public interface ISysUserService extends IBaseService<SysUser>
     SysUserVo selectUserById(Long userId);
 
     /**
+     * 个人中心模块通过用户ID查询用户
+     *
+     * @param userId 用户ID
+     * @return 用户对象信息
+     */
+    SysUserVo selectProfileUserById(Long userId);
+
+
+    /**
      * 根据用户ID查询用户所属角色组
      *
      * @param userName 用户名

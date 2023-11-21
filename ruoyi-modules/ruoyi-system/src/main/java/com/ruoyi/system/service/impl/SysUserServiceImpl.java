@@ -76,6 +76,9 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     @Resource
     protected Validator validator;
 
+    @Resource
+    private ISysDataScopeService dataScopeService;
+
     @Override
     public QueryWrapper query() {
         return super.query().from(SYS_USER);
@@ -110,8 +113,6 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         if (ObjectUtil.isNotNull(userBo.getDeptId())) {
             queryWrapper.and(SYS_USER.DEPT_ID.eq(userBo.getDeptId()).or(SYS_USER.DEPT_ID.in(select(SYS_DEPT.DEPT_ID).from(SYS_DEPT.as("t")).where(findInSet(number(userBo.getDeptId()),SYS_DEPT.ANCESTORS).gt(0)))));
         }
-        // addDataScope()
-        //TODO:数据范围过滤
 
         return queryWrapper;
     }
@@ -137,7 +138,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
                 SYS_DEPT.DEPT_ID,SYS_DEPT.PARENT_ID,SYS_DEPT.ANCESTORS,SYS_DEPT.DEPT_NAME,SYS_DEPT.ORDER_NUM,SYS_DEPT.LEADER,SYS_DEPT.STATUS.as("dept_status")
                 ))
             .from(SYS_USER.as("u"))
-            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
+            .where(SYS_USER.DEL_FLAG.eq("0"));
             //.leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.USER_ID.eq(SYS_USER.USER_ID))
             //.leftJoin(SYS_ROLE).as("r").on(SYS_ROLE.ROLE_ID.eq(SYS_USER_ROLE.ROLE_ID));
     }
@@ -150,10 +152,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      * @return 用户信息集合信息
      */
     @Override
-    //@DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUserVo> selectUserList(SysUserBo userBo) {
-        QueryWrapper queryWrapper = buildListQueryWrapper(userBo);
-        //TODO:数据范围过滤
+        QueryWrapper queryWrapper = dataScopeService.addCondition(buildListQueryWrapper(userBo));
         return this.listAs(queryWrapper, SysUserVo.class);
     }
 
@@ -165,8 +165,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      */
     @Override
     public TableDataInfo<SysUserVo> selectPage(SysUserBo userBo) {
-        QueryWrapper queryWrapper = buildListQueryWrapper(userBo);
-        //TODO:数据范围过滤
+        QueryWrapper queryWrapper = dataScopeService.addCondition(buildListQueryWrapper(userBo));
         Page<SysUserVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysUserVo.class);
         return TableDataInfo.build(page);
     }
@@ -178,7 +177,6 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      * @return 用户信息集合信息
      */
     @Override
-    //@DataScope(deptAlias = "d", userAlias = "u")
     public TableDataInfo<SysUserVo> selectAllocatedPage(SysUserBo userBo) {
        /* select distinct u.user_id, u.tenant_id, u.dept_id, u.user_name, u.nick_name, u.user_type, u.email, u.phonenumber, u.status, u.create_time
         from sys_user u
@@ -221,7 +219,6 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      * @return 用户信息集合信息
      */
     @Override
-    //@DataScope(deptAlias = "d", userAlias = "u")
     public TableDataInfo<SysUserVo> selectUnallocatedPage(SysUserBo userBo) {
         /*select distinct u.user_id,  u.tenant_id, u.dept_id, u.user_name, u.nick_name, u.user_type, u.email, u.phonenumber, u.status, u.create_time
         from sys_user u
@@ -245,6 +242,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.USER_ID.eq(SYS_USER.USER_ID))
             .leftJoin(SYS_ROLE).as("r").on(SYS_ROLE.ROLE_ID.eq(SYS_USER_ROLE.ROLE_ID))
             .where(SYS_USER.DEL_FLAG.eq("0"))
+            .and(SYS_USER.STATUS.eq("0"))
             .and(SYS_ROLE.ROLE_ID.ne(userBo.getRoleId()).or(SYS_ROLE.ROLE_ID.isNull()))
             .and(SYS_USER.USER_ID.notIn(select(SYS_USER.USER_ID).from(SYS_USER.as("u")).innerJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.USER_ID.eq(SYS_USER.USER_ID).and(SYS_USER_ROLE.ROLE_ID.eq(userBo.getRoleId())))));
         if (StringUtils.isNotEmpty(userBo.getUserName())) {
@@ -253,9 +251,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         if (StringUtils.isNotEmpty(userBo.getPhonenumber())) {
             queryWrapper.and(SYS_USER.PHONENUMBER.like(userBo.getPhonenumber()));
         }
-        //TODO:数据范围过滤
 
-        Page<SysUserVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysUserVo.class);
+        Page<SysUserVo> page = this.pageAs(PageQuery.build(), dataScopeService.addCondition(queryWrapper), SysUserVo.class);
         return TableDataInfo.build(page);
     }
 
@@ -303,6 +300,28 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         QueryWrapper queryWrapper = query();
         if (ObjectUtil.isNotNull(userId)) {
             queryWrapper.where(SYS_USER.USER_ID.eq(userId));
+        }
+        return this.getOneAs(queryWrapper,SysUserVo.class);
+    }
+
+    /**
+     * 个人中心模块通过用户ID查询用户
+     *
+     * @param userId 用户ID
+     * @return 用户对象信息
+     */
+    @Override
+    public SysUserVo selectProfileUserById(Long userId) {
+        //使用leftjoin取得部门名称
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(QueryMethods.distinct(SYS_USER.USER_ID,SYS_USER.TENANT_ID,SYS_USER.DEPT_ID,SYS_USER.NICK_NAME,SYS_USER.USER_NAME,SYS_USER.USER_TYPE,SYS_USER.EMAIL,SYS_USER.AVATAR,SYS_USER.PHONENUMBER,SYS_USER.PASSWORD,SYS_USER.GENDER,SYS_USER.STATUS,SYS_USER.DEL_FLAG,SYS_USER.LOGIN_IP,SYS_USER.LOGIN_DATE,SYS_USER.CREATE_BY,SYS_USER.CREATE_TIME,SYS_USER.REMARK,
+                SYS_DEPT.DEPT_ID,SYS_DEPT.PARENT_ID,SYS_DEPT.ANCESTORS,SYS_DEPT.DEPT_NAME,SYS_DEPT.ORDER_NUM,SYS_DEPT.LEADER,SYS_DEPT.STATUS.as("dept_status")
+            ))
+            .from(SYS_USER.as("u"))
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
+            .where(SYS_USER.DEL_FLAG.eq("0"));
+        if (ObjectUtil.isNotNull(userId)) {
+            queryWrapper.and(SYS_USER.USER_ID.eq(userId));
         }
         return this.getOneAs(queryWrapper,SysUserVo.class);
     }
