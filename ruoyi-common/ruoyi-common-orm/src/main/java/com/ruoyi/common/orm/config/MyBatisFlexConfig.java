@@ -36,7 +36,7 @@ public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCu
      * 数据源解密
      */
     @Bean
-    public DataSourceDecipher decipher(){
+    public DataSourceDecipher decipher() {
         DataSourceDecipher decipher = new Decipher();
         return decipher;
     }
@@ -49,6 +49,7 @@ public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCu
 
     /**
      * Mybatis-Flex自定义初始化配置
+     *
      * @param globalConfig 全局配置
      */
     @Override
@@ -63,6 +64,12 @@ public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCu
         // 注册全局数据填充监听器
         globalConfig.registerInsertListener(new EntityInsertListener(), BaseEntity.class);
         globalConfig.registerUpdateListener(new EntityUpdateListener(), BaseEntity.class);
+
+        //全局配置逻辑删除字段
+        globalConfig.setLogicDeleteColumn("del_flag");
+
+        //全局配置乐观锁字段
+        globalConfig.setVersionColumn("version");
 
         // 开启审计功能
         AuditManager.setAuditEnable(true);

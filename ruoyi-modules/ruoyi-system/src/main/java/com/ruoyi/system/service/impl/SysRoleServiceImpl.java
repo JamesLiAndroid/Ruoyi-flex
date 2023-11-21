@@ -22,9 +22,7 @@ import com.ruoyi.system.domain.*;
 import com.ruoyi.system.domain.bo.SysRoleBo;
 import com.ruoyi.system.domain.vo.SysRoleVo;
 import com.ruoyi.system.mapper.*;
-import com.ruoyi.system.service.ISysRoleDeptService;
-import com.ruoyi.system.service.ISysRoleMenuService;
-import com.ruoyi.system.service.ISysUserRoleService;
+import com.ruoyi.system.service.*;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +31,6 @@ import com.ruoyi.common.core.constant.UserConstants;
 import com.ruoyi.common.core.exception.ServiceException;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
-import com.ruoyi.system.service.ISysRoleService;
 
 import static com.ruoyi.system.domain.table.SysDeptTableDef.SYS_DEPT;
 import static com.ruoyi.system.domain.table.SysRoleMenuTableDef.SYS_ROLE_MENU;
@@ -56,6 +53,8 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
     private ISysRoleDeptService roleDeptService;
     @Resource
     private ISysUserRoleService userRoleService;
+    @Resource
+    private ISysDataScopeService dataScopeService;
 
 
     @Override
@@ -110,9 +109,8 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
      * @return 角色数据集合信息
      */
     @Override
-    //@DataScope(deptAlias = "d")
     public List<SysRoleVo> selectRoleList(SysRoleBo roleBo) {
-        QueryWrapper queryWrapper = buildQueryWrapper(roleBo);
+        QueryWrapper queryWrapper = dataScopeService.addCondition(buildQueryWrapper(roleBo));
         return this.listAs(queryWrapper, SysRoleVo.class);
     }
 
@@ -124,7 +122,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
      */
     @Override
     public TableDataInfo<SysRoleVo> selectPage(SysRoleBo roleBo) {
-        QueryWrapper queryWrapper = buildQueryWrapper(roleBo);
+        QueryWrapper queryWrapper = dataScopeService.addCondition(buildQueryWrapper(roleBo));
         Page<SysRoleVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysRoleVo.class);
         return TableDataInfo.build(page);
     }
@@ -179,7 +177,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
         left join sys_user_role ur on ur.role_id = r.role_id
         left join sys_user u on u.user_id = ur.user_id
         where r.del_flag = '0' and ur.user_id = #{userId}*/
-        QueryWrapper queryWrapper = QueryWrapper.create()
+/*        QueryWrapper queryWrapper = QueryWrapper.create()
             .select(QueryMethods.distinct(SYS_ROLE.ALL_COLUMNS))
             .from(SYS_ROLE.as("r"))
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
@@ -188,9 +186,11 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
         queryWrapper.where(SYS_ROLE.DEL_FLAG.eq("0"))
             .and(SYS_USER_ROLE.USER_ID.eq(userId));
 
-        List<SysRoleVo> userRoles = this.listAs(queryWrapper, SysRoleVo.class);
+        List<SysRoleVo> userRoles = this.listAs(queryWrapper, SysRoleVo.class);*/
 
-        return userRoles;
+        //为了避免在数据权限SysDataScopeServiceImpl引用产生循环引用问题，将该方法的实现由service转到mapper中（2023.11.21）
+
+        return roleMapper.selectUserRolesByUserId(userId);
     }
 
     /**
@@ -542,7 +542,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
     }
 
     /**
-     * 根据用户ID查询角色
+     * 根据用户名查询角色
      *
      * @param userName 用户名
      * @return 角色列表

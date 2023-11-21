@@ -1,6 +1,7 @@
 package com.ruoyi.common.orm.core.service;
 
 import com.mybatisflex.core.BaseMapper;
+import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.row.Db;
 import com.mybatisflex.core.service.IService;
 import com.mybatisflex.core.util.ClassUtil;

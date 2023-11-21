@@ -52,7 +52,7 @@ public class SysProfileController extends BaseController
     public R<ProfileVo> profile()
     {
         LoginUser loginUser = LoginHelper.getLoginUser();
-        SysUserVo user = userService.selectUserById(loginUser.getUserId());
+        SysUserVo user = userService.selectProfileUserById(loginUser.getUserId());
         ProfileVo profileVo = new ProfileVo();
         profileVo.setUser(user);
         profileVo.setRoleGroup(userService.selectUserRoleGroup(user.getUserName()));

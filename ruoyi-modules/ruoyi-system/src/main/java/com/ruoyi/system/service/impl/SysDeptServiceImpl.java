@@ -1,9 +1,7 @@
 package com.ruoyi.system.service.impl;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.tree.Tree;
@@ -12,18 +10,16 @@ import com.mybatisflex.core.query.QueryMethods;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.update.UpdateChain;
 import com.ruoyi.common.core.constant.CacheNames;
-import com.ruoyi.common.core.core.page.PageDomain;
-import com.ruoyi.common.core.core.page.TableSupport;
 import com.ruoyi.common.core.service.DeptService;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.TreeBuildUtils;
-import com.ruoyi.common.core.utils.sql.SqlUtil;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.system.domain.*;
 import com.ruoyi.system.domain.bo.SysDeptBo;
 import com.ruoyi.system.domain.vo.SysDeptVo;
 import com.ruoyi.system.domain.vo.SysRoleVo;
+import com.ruoyi.system.service.ISysDataScopeService;
 import com.ruoyi.system.service.ISysRoleService;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
@@ -37,11 +33,12 @@ import com.ruoyi.common.core.exception.ServiceException;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
 import com.ruoyi.system.mapper.SysDeptMapper;
-import com.ruoyi.system.mapper.SysRoleMapper;
 import com.ruoyi.system.service.ISysDeptService;
 import org.springframework.transaction.annotation.Transactional;
 
+import static com.mybatisflex.core.query.QueryMethods.select;
 import static com.ruoyi.system.domain.table.SysDeptTableDef.SYS_DEPT;
+import static com.ruoyi.system.domain.table.SysRoleDeptTableDef.SYS_ROLE_DEPT;
 
 /**
  * 部门管理 服务实现
@@ -62,7 +59,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
     }
 
     /**
-     * 根据ndeptBo构建QueryWrapper查询条件
+     * 根据deptBo构建QueryWrapper查询条件
      *
      * @param deptBo
      * @return 查询条件
@@ -95,7 +92,6 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      * @return 部门信息集合
      */
     @Override
-    @DataScope(deptAlias = "d")
     public List<SysDeptVo> selectDeptList(SysDeptBo deptBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(deptBo);
         return this.listAs(queryWrapper, SysDeptVo.class);
@@ -111,22 +107,22 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
     public List<Tree<Long>> selectDeptTreeList(SysDeptBo dept) {
         // 只查询未禁用部门
         dept.setStatus(UserConstants.DEPT_NORMAL);
-        List<SysDeptVo> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);
-        return buildDeptTreeSelect(depts);
+        List<SysDeptVo> deptLists = SpringUtils.getAopProxy(this).selectDeptList(dept);
+        return buildDeptTreeSelect(deptLists);
     }
 
     /**
      * 构建前端所需要下拉树结构
      *
-     * @param depts 部门列表
+     * @param deptLists 部门列表
      * @return 下拉树结构列表
      */
     @Override
-    public List<Tree<Long>> buildDeptTreeSelect(List<SysDeptVo> depts) {
-        if (CollUtil.isEmpty(depts)) {
+    public List<Tree<Long>> buildDeptTreeSelect(List<SysDeptVo> deptLists) {
+        if (CollUtil.isEmpty(deptLists)) {
             return CollUtil.newArrayList();
         }
-        return TreeBuildUtils.build(depts, (dept, tree) ->
+        return TreeBuildUtils.build(deptLists, (dept, tree) ->
             tree.setId(dept.getDeptId())
                 .setParentId(dept.getParentId())
                 .setName(dept.getDeptName())
@@ -141,8 +137,29 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      */
     @Override
     public List<Long> selectDeptListByRoleId(Long roleId) {
+        /*select d.dept_id
+        from sys_dept d
+        left join sys_role_dept rd on d.dept_id = rd.dept_id
+        where rd.role_id = #{roleId}
+            <if test="deptCheckStrictly">
+            and d.dept_id not in (select d.parent_id from sys_dept d inner join sys_role_dept rd on d.dept_id = rd.dept_id and rd.role_id = #{roleId})
+            </if>
+        order by d.parent_id, d.order_num*/
         SysRoleVo role = sysRoleService.selectRoleById(roleId);
-        return deptMapper.selectDeptListByRoleId(roleId, role.getDeptCheckStrictly());
+
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(SYS_DEPT.DEPT_ID)
+            .from(SYS_DEPT.as("d"))
+            .leftJoin(SYS_ROLE_DEPT).as("rd").on(SYS_ROLE_DEPT.DEPT_ID.eq(SYS_DEPT.DEPT_ID))
+            .where(SYS_ROLE_DEPT.ROLE_ID.eq(roleId));
+        //部门树选择项是否关联显示
+        if(ObjectUtil.isNotNull(role.getDeptCheckStrictly()) && role.getDeptCheckStrictly().equals(true)) {
+            queryWrapper.and(SYS_DEPT.DEPT_ID.notIn(select(SYS_DEPT.PARENT_ID).from(SYS_DEPT).innerJoin(SYS_ROLE_DEPT).on(SYS_ROLE_DEPT.DEPT_ID.eq(SYS_DEPT.DEPT_ID).and(SYS_ROLE_DEPT.ROLE_ID.eq(roleId)))));
+        }
+        queryWrapper.orderBy(SYS_DEPT.PARENT_ID.asc(),SYS_DEPT.ORDER_NUM.asc());
+
+
+        return this.listAs(queryWrapper, Long.class);
     }
 
     /**
@@ -255,8 +272,8 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
 
         SysDeptBo dept = new SysDeptBo();
         dept.setDeptId(deptId);
-        List<SysDeptVo> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);
-        if (ObjectUtil.isNull(depts)) {
+        List<SysDeptVo> deptLists = SpringUtils.getAopProxy(this).selectDeptList(dept);
+        if (ObjectUtil.isNull(deptLists)) {
             throw new ServiceException("没有权限访问部门数据！");
         }
     }
@@ -276,7 +293,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         }
         SysDept dept = MapstructUtils.convert(deptBo, SysDept.class);
         dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
-        dept.setDelFlag("0");//0代表存在
+        dept.setDelFlag("0");//0 代表存在
         return this.save(dept);
     }
 
@@ -347,7 +364,6 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
                 .where(SysDept::getDeptId).eq(child.getDeptId())
                 .update();
         }
-        return;
     }
 
     /**
