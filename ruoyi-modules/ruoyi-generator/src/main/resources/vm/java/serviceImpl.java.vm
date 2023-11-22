@@ -1,23 +1,36 @@
 package ${packageName}.service.impl;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import cn.hutool.core.util.ObjectUtil;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.ruoyi.common.core.utils.MapstructUtils;
+import com.ruoyi.common.core.utils.StringUtils;
+import com.ruoyi.common.orm.core.page.PageQuery;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 #foreach ($column in $columns)
 #if($column.javaField == 'createTime' || $column.javaField == 'updateTime')
-import com.ruoyi.common.core.core.utils.DateUtils;
+import com.ruoyi.common.core.utils.DateUtils;
 #break
 #end
 #end
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 #if($table.sub)
 import java.util.ArrayList;
-import com.ruoyi.common.core.core.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
 import ${packageName}.domain.${subClassName};
 #end
 import ${packageName}.mapper.${ClassName}Mapper;
 import ${packageName}.domain.${ClassName};
+import ${packageName}.domain.bo.${ClassName}Bo;
+import ${packageName}.domain.vo.${ClassName}Vo;
 import ${packageName}.service.I${ClassName}Service;
+
+import static ${packageName}.domain.table.${ClassName}TableDef.${CapitalTableName};
 
 /**
  * ${functionName}Service业务层处理
@@ -26,10 +39,48 @@ import ${packageName}.service.I${ClassName}Service;
  * ${datetime}
  */
 @Service
-public class ${ClassName}ServiceImpl implements I${ClassName}Service
+public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper, ${ClassName}> implements I${ClassName}Service
 {
     @Resource
     private ${ClassName}Mapper ${className}Mapper;
+
+    @Override
+    public QueryWrapper query() {
+        return super.query().from(${CapitalTableName});
+    }
+
+    private QueryWrapper buildQueryWrapper(${ClassName}Bo ${className}Bo) {
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
+
+#foreach($column in $columns)
+    #if($column.query)
+        #set($queryType=$column.queryType)
+        #set($javaField=$column.javaField)
+        #set($javaType=$column.javaType)
+        #set($columnName=$column.columnName)
+        #set($capitalColumnName=$column.columnName.toUpperCase())
+        #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+        #set($mpMethod=$column.queryType.toLowerCase())
+        #if($queryType != 'BETWEEN')
+            #if($javaType == 'String')
+                #set($condition='StringUtils.isNotBlank('+${className}+'Bo.get'+$AttrName+'())')
+            #else
+                #set($condition=${className}+'Bo.get'+$AttrName+'() != null')
+            #end
+            if ($condition) {
+                queryWrapper.and(${CapitalTableName}.${capitalColumnName}.$mpMethod(${className}Bo.get$AttrName()));
+            }
+        #else
+            Map<String, Object> params = ${className}Bo.getParams();
+            if (params.get("begin$AttrName") != null && params.get("end$AttrName") != null) {
+                queryWrapper.and(${CapitalTableName}.${capitalColumnName}.$mpMethod(params.get("begin$AttrName"), params.get("end$AttrName")));
+            }
+        #end
+    #end
+#end
+
+        return queryWrapper;
+    }
 
     /**
      * 查询${functionName}
@@ -38,116 +89,113 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
      * @return ${functionName}
      */
     @Override
-    public ${ClassName} select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField})
+    public ${ClassName}Vo selectById(${pkColumn.javaType} ${pkColumn.javaField})
     {
-        return ${className}Mapper.select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField});
+        #set($CapitalPkColumn=${pkColumn.columnName.toUpperCase()})
+        return this.getOneAs(query().where(${CapitalTableName}.${CapitalPkColumn}.eq(${pkColumn.javaField})), ${ClassName}Vo.class);
     }
 
     /**
      * 查询${functionName}列表
      *
-     * @param ${className} ${functionName}
-     * @return ${functionName}
+     * @param ${className}Bo ${functionName}Bo
+     * @return ${functionName}集合
      */
     @Override
-    public List<${ClassName}> select${ClassName}List(${ClassName} ${className})
+    public List<${ClassName}Vo> selectList(${ClassName}Bo ${className}Bo)
     {
-        return ${className}Mapper.select${ClassName}List(${className});
+        QueryWrapper queryWrapper = buildQueryWrapper(${className}Bo);
+        return this.listAs(queryWrapper, ${ClassName}Vo.class);
     }
+
+#if($table.crud || $table.sub)
+    /**
+     * 分页查询${functionName}列表
+     *
+     * @param ${className}Bo ${functionName}Bo
+     * @return 分页${functionName}集合
+     */
+    @Override
+    public TableDataInfo<${ClassName}Vo> selectPage(${ClassName}Bo ${className}Bo)
+    {
+        QueryWrapper queryWrapper = buildQueryWrapper(${className}Bo);
+        Page<${ClassName}Vo> page = this.pageAs(PageQuery.build(), queryWrapper, ${ClassName}Vo.class);
+        return TableDataInfo.build(page);
+    }
+#end
 
     /**
      * 新增${functionName}
      *
-     * @param ${className} ${functionName}
-     * @return 结果
+     * @param ${className}Bo ${functionName}Bo
+     * @return 结果:true 操作成功，false 操作失败
      */
 #if($table.sub)
     @Transactional
 #end
     @Override
-    public int insert${ClassName}(${ClassName} ${className})
+    public boolean insert(${ClassName}Bo ${className}Bo)
     {
-#foreach ($column in $columns)
-#if($column.javaField == 'createTime')
-        ${className}.setCreateTime(DateUtils.getNowDate());
-#end
-#end
+        ${ClassName} ${className} = MapstructUtils.convert(${className}Bo, ${ClassName}.class);
+
 #if($table.sub)
-        int rows = ${className}Mapper.insert${ClassName}(${className});
-        insert${subClassName}(${className});
-        return rows;
+        boolean inserted = this.save(${className});//使用全局配置的雪花算法主键生成器生成ID值
+        if (inserted) {
+            return insert${subClassName}(${className});
+        }
+        return false;
 #else
-        return ${className}Mapper.insert${ClassName}(${className});
+        return this.save(${className});//使用全局配置的雪花算法主键生成器生成ID值
 #end
     }
 
     /**
      * 修改${functionName}
      *
-     * @param ${className} ${functionName}
-     * @return 结果
+     * @param ${className}Bo ${functionName}Bo
+     * @return 结果:true 更新成功，false 更新失败
      */
 #if($table.sub)
     @Transactional
 #end
     @Override
-    public int update${ClassName}(${ClassName} ${className})
+    public boolean update(${ClassName}Bo ${className}Bo)
     {
-#foreach ($column in $columns)
-#if($column.javaField == 'updateTime')
-        ${className}.setUpdateTime(DateUtils.getNowDate());
-#end
-#end
-#if($table.sub)
-        ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
-        insert${subClassName}(${className});
-#end
-        return ${className}Mapper.update${ClassName}(${className});
+        ${ClassName} ${className} = MapstructUtils.convert(${className}Bo, ${ClassName}.class);
+        boolean updated = this.updateById(${className});
+
+    #if($table.sub)
+        if (updated) {
+            ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
+            return insert${subClassName}(${className});
+        }
+    #end
+        return updated;
     }
 
     /**
      * 批量删除${functionName}
      *
-     * @param ${pkColumn.javaField}s 需要删除的${functionName}主键
-     * @return 结果
+     * @param ${pkColumn.javaField}s 需要删除的${functionName}主键集合
+     * @return 结果:true 删除成功，false 删除失败
      */
-#if($table.sub)
     @Transactional
-#end
     @Override
-    public int delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s)
+    public boolean deleteByIds(${pkColumn.javaType}[] ${pkColumn.javaField}s)
     {
 #if($table.sub)
         ${className}Mapper.delete${subClassName}By${subTableFkClassName}s(${pkColumn.javaField}s);
 #end
-        return ${className}Mapper.delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaField}s);
+        return this.removeByIds(Arrays.asList(${pkColumn.javaField}s));
     }
 
-    /**
-     * 删除${functionName}信息
-     *
-     * @param ${pkColumn.javaField} ${functionName}主键
-     * @return 结果
-     */
 #if($table.sub)
-    @Transactional
-#end
-    @Override
-    public int delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField})
-    {
-#if($table.sub)
-        ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${pkColumn.javaField});
-#end
-        return ${className}Mapper.delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField});
-    }
-#if($table.sub)
-
     /**
      * 新增${subTable.functionName}信息
      *
      * @param ${className} ${functionName}对象
      */
-    public void insert${subClassName}(${ClassName} ${className})
+    public boolean insert${subClassName}(${ClassName} ${className})
     {
         List<${subClassName}> ${subclassName}List = ${className}.get${subClassName}List();
         ${pkColumn.javaType} ${pkColumn.javaField} = ${className}.get${pkColumn.capJavaField}();
@@ -164,6 +212,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
                 ${className}Mapper.batch${subClassName}(list);
             }
         }
+        return true;
     }
 #end
 }
