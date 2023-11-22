@@ -1,10 +1,12 @@
 package com.ruoyi.system.controller.system;
 
+
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.ruoyi.common.core.core.domain.R;
 import com.ruoyi.common.log.annotation.Log;
 import com.ruoyi.common.log.enums.BusinessType;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.web.annotation.RepeatSubmit;
 import com.ruoyi.system.domain.bo.SysNoticeBo;
 import com.ruoyi.system.domain.vo.SysNoticeVo;
 import jakarta.annotation.Resource;
@@ -60,6 +62,7 @@ public class SysNoticeController extends BaseController
      */
     @SaCheckPermission("system:notice:add")
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
+    @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysNoticeBo noticeBo)
     {

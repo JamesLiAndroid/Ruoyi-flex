@@ -95,8 +95,6 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
             queryWrapper.and(SYS_ROLE.CREATE_TIME.between(params.get("beginTime"), params.get("endTime")));
         }
 
-        //TODO:添加 数据权限 过滤条件
-
         queryWrapper.orderBy(SYS_ROLE.ROLE_SORT.asc());
 
         return queryWrapper;
