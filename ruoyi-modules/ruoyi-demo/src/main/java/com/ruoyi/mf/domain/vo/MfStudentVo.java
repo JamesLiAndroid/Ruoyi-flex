@@ -14,6 +14,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
+import lombok.EqualsAndHashCode;
 
 
 /**
@@ -24,6 +25,7 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
  */
 @Data
 @ExcelIgnoreUnannotated
+@EqualsAndHashCode(callSuper = true)
 @AutoMapper(target = MfStudent.class)
 public class MfStudentVo extends BaseEntity implements Serializable
 {
