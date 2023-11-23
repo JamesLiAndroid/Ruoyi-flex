@@ -10,6 +10,7 @@ import com.ruoyi.common.excel.annotation.ExcelDictFormat;
 import com.ruoyi.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -17,8 +18,8 @@ import java.util.Date;
 #if($table.crud || $table.sub)
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 #elseif($table.tree)
+import com.ruoyi.common.orm.core.domain.TreeEntity;
 #end
-
 
 /**
  * ${functionName}视图对象 ${tableName}
@@ -26,10 +27,16 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
  * @author ${author}
  * @date ${datetime}
  */
+#if($table.crud || $table.sub)
+    #set($Entity="BaseEntity")
+#elseif($table.tree)
+    #set($Entity="TreeEntity")
+#end
 @Data
 @ExcelIgnoreUnannotated
+@EqualsAndHashCode(callSuper = true)
 @AutoMapper(target = ${ClassName}.class)
-public class ${ClassName}Vo extends BaseEntity implements Serializable
+public class ${ClassName}Vo extends ${Entity} implements Serializable
 {
 
     @Serial

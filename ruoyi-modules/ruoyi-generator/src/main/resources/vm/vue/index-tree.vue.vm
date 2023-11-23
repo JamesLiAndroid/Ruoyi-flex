@@ -84,6 +84,15 @@
           @click="toggleExpandAll"
         >展开/折叠</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+            type="warning"
+            plain
+            icon="Download"
+            @click="handleExport"
+            v-hasPermi="['${moduleName}:${businessName}:export']"
+        >导出</el-button>
+      </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -470,6 +479,13 @@ function handleDelete(row) {
     getList();
     proxy.#[[$modal]]#.msgSuccess("删除成功");
   }).catch(() => {});
+}
+
+/** 导出按钮操作 */
+function handleExport() {
+    proxy.download('${moduleName}/${businessName}/export', {
+        ...queryParams.value
+    }, `${businessName}_#[[${new Date().getTime()}]]#.xlsx`)
 }
 
 getList();

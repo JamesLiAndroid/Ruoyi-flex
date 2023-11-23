@@ -2,6 +2,7 @@ package com.ruoyi.common.orm.core.domain;
 
 import com.mybatisflex.annotation.Column;
 
+import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +13,7 @@ import java.util.List;
  */
 public class TreeEntity extends BaseEntity
 {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 父菜单名称 */
@@ -22,7 +24,6 @@ public class TreeEntity extends BaseEntity
     private Long parentId;
 
     /** 显示顺序 */
-    @Column(ignore = true)
     private Integer orderNum;
 
     /** 祖级列表 */
@@ -31,7 +32,7 @@ public class TreeEntity extends BaseEntity
 
     /** 子部门 */
     @Column(ignore = true)
-    private List<?> children = new ArrayList<>();
+    private List<Object> children = new ArrayList<>();
 
     public String getParentName()
     {
@@ -73,12 +74,12 @@ public class TreeEntity extends BaseEntity
         this.ancestors = ancestors;
     }
 
-    public List<?> getChildren()
+    public List<Object> getChildren()
     {
         return children;
     }
 
-    public void setChildren(List<?> children)
+    public void setChildren(List<Object> children)
     {
         this.children = children;
     }

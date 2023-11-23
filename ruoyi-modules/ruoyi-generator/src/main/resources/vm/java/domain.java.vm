@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 #if($table.crud || $table.sub)
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 #elseif($table.tree)
+import com.ruoyi.common.orm.core.domain.TreeEntity;
 #end
 
 /**
