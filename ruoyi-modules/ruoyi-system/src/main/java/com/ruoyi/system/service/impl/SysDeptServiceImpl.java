@@ -26,7 +26,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-import com.ruoyi.common.core.annotation.DataScope;
 import com.ruoyi.common.core.constant.UserConstants;
 import com.ruoyi.common.core.core.text.Convert;
 import com.ruoyi.common.core.exception.ServiceException;
@@ -52,6 +51,8 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
     private SysDeptMapper deptMapper;
     @Resource
     private ISysRoleService sysRoleService;
+    @Resource
+    private ISysDataScopeService dataScopeService;
 
     @Override
     public QueryWrapper query() {
@@ -93,7 +94,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      */
     @Override
     public List<SysDeptVo> selectDeptList(SysDeptBo deptBo) {
-        QueryWrapper queryWrapper = buildQueryWrapper(deptBo);
+        QueryWrapper queryWrapper = dataScopeService.addCondition(buildQueryWrapper(deptBo));
         return this.listAs(queryWrapper, SysDeptVo.class);
     }
 
