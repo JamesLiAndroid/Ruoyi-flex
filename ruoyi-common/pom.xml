@@ -24,7 +24,6 @@
         <module>ruoyi-common-security</module>
         <module>ruoyi-common-springdoc</module>
         <module>ruoyi-common-tenant</module>
-        <module>ruoyi-common-translation</module>
         <module>ruoyi-common-web</module>
     </modules>
 
