@@ -39,7 +39,8 @@
 </template>
 
 <script setup>
-import { getToken } from "@/utils/auth";
+import { listByIds, delOss } from "@/api/system/oss";
+import { globalHeaders } from "@/utils/request";
 
 const props = defineProps({
   modelValue: [String, Object, Array],
@@ -56,7 +57,7 @@ const props = defineProps({
   // 文件类型, 例如['png', 'jpg', 'jpeg']
   fileType: {
     type: Array,
-    default: () => ["doc", "xls", "ppt", "txt", "pdf"],
+    default: () => ["doc","docx", "xls", "xlsx", "ppt", "txt", "pdf"],
   },
   // 是否显示提示
   isShowTip: {
@@ -66,27 +67,34 @@ const props = defineProps({
 });
 
 const { proxy } = getCurrentInstance();
-const emit = defineEmits();
+const emit = defineEmits(['update:modelValue']);
 const number = ref(0);
 const uploadList = ref([]);
 const baseUrl = import.meta.env.VITE_APP_BASE_API;
-const uploadFileUrl = ref(import.meta.env.VITE_APP_BASE_API + "/common/upload"); // 上传文件服务器地址
-const headers = ref({ Authorization: "Bearer " + getToken() });
+const uploadFileUrl = ref(baseUrl + "/resource/oss/upload"); // 上传文件服务器地址
+const headers = ref(globalHeaders());
 const fileList = ref([]);
 const showTip = computed(
   () => props.isShowTip && (props.fileType || props.fileSize)
 );
 
-watch(() => props.modelValue, val => {
+watch(() => props.modelValue, async val => {
   if (val) {
     let temp = 1;
     // 首先将值转为数组
-    const list = Array.isArray(val) ? val : props.modelValue.split(',');
+    let list = [];
+    if (Array.isArray(val)) {
+      list = val;
+    } else {
+      const res = await listByIds(val)
+      list = res.data.map((oss) => {
+        const data = { name: oss.originalName, url: oss.url, ossId: oss.ossId };
+        return data;
+      });
+    }
     // 然后将数组转为对象数组
     fileList.value = list.map(item => {
-      if (typeof item === "string") {
-        item = { name: item, url: item };
-      }
+      item = { name: item.name, url: item.url, ossId: item.ossId };
       item.uid = item.uid || new Date().getTime() + temp++;
       return item;
     });
@@ -134,7 +142,7 @@ function handleUploadError(err) {
 // 上传成功回调
 function handleUploadSuccess(res, file) {
   if (res.code === 200) {
-    uploadList.value.push({ name: res.fileName, url: res.fileName });
+    uploadList.value.push({ name: res.data.fileName, url: res.data.url, ossId: res.data.ossId });
     uploadedSuccessfully();
   } else {
     number.value--;
@@ -147,6 +155,8 @@ function handleUploadSuccess(res, file) {
 
 // 删除文件
 function handleDelete(index) {
+  let ossId = fileList.value[index].ossId;
+  delOss(ossId);
   fileList.value.splice(index, 1);
   emit("update:modelValue", listToString(fileList.value));
 }
@@ -167,7 +177,7 @@ function getFileName(name) {
   if (name.lastIndexOf("/") > -1) {
     return name.slice(name.lastIndexOf("/") + 1);
   } else {
-    return "";
+    return name;
   }
 }
 
@@ -175,12 +185,12 @@ function getFileName(name) {
 function listToString(list, separator) {
   let strs = "";
   separator = separator || ",";
-  for (let i in list) {
-    if (list[i].url) {
-      strs += list[i].url + separator;
+  list.forEach(item => {
+    if (item.ossId) {
+      strs += item.ossId + separator;
     }
-  }
-  return strs != '' ? strs.substr(0, strs.length - 1) : '';
+  })
+  return strs != "" ? strs.substring(0, strs.length - 1) : "";
 }
 </script>
 

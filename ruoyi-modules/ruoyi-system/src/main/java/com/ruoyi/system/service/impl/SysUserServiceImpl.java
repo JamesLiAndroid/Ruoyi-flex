@@ -301,7 +301,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         if (ObjectUtil.isNotNull(userId)) {
             queryWrapper.where(SYS_USER.USER_ID.eq(userId));
         }
-        return this.getOneAs(queryWrapper,SysUserVo.class);
+        return userMapper.selectOneWithRelationsByQueryAs(queryWrapper,SysUserVo.class);//使用Relation注解从sys_oss中查询头像地址URL
     }
 
     /**
@@ -565,15 +565,16 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
 
     /**
      * 修改用户头像
-     * update sys_user set avatar = #{avatar} where user_name = #{userName}
-     * @param userName 用户名
-     * @param avatar   头像地址
+     * update sys_user set avatar = #{avatar} where user_id = #{userId}
+     * @param userId 用户ID
+     * @param avatar 头像地址
      * @return 结果:true 更新成功，false 更新失败
      */
     @Override
-    public boolean updateUserAvatar(String userName, String avatar) {
-        QueryWrapper queryWrapper = query().where(SYS_USER.USER_NAME.eq(userName));
+    public boolean updateUserAvatar(Long userId, Long avatar) {
+        QueryWrapper queryWrapper = query().where(SYS_USER.USER_ID.eq(userId));
         SysUser sysUser = new SysUser();
+        sysUser.setUserId(userId);
         sysUser.setAvatar(avatar);
         return this.update(sysUser,queryWrapper);
     }

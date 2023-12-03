@@ -195,11 +195,11 @@ public interface ISysUserService extends IBaseService<SysUser>
     /**
      * 修改用户头像
      *
-     * @param userName 用户名
+     * @param userId 用户ID
      * @param avatar 头像地址
-     * @return 结果:true 更新成功，false 更新失败
+     * @return 结果
      */
-    boolean updateUserAvatar(String userName, String avatar);
+    boolean updateUserAvatar(Long userId, Long avatar);
 
     /**
      * 重置用户密码

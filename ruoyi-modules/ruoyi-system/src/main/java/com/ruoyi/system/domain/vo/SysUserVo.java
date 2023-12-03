@@ -3,6 +3,7 @@ package com.ruoyi.system.domain.vo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mybatisflex.annotation.ColumnMask;
+import com.mybatisflex.annotation.RelationOneToOne;
 import com.mybatisflex.core.mask.Masks;
 import com.ruoyi.common.translation.annotation.Translation;
 import com.ruoyi.common.translation.constant.TransConstant;
@@ -78,8 +79,18 @@ public class SysUserVo implements Serializable {
     /**
      * 头像地址
      */
-    @Translation(type = TransConstant.OSS_ID_TO_URL)
     private Long avatar;
+
+    /**
+     * 头像地址URL
+     */
+    @RelationOneToOne(
+        selfField = "avatar",
+        targetTable = "sys_oss",
+        targetField = "ossId",
+        valueField = "url"
+    )
+    private String url;
 
     /**
      * 密码

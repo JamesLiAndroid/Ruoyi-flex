@@ -46,7 +46,8 @@
 </template>
 
 <script setup>
-import { getToken } from "@/utils/auth";
+import { listByIds, delOss } from "@/api/system/oss";
+import {globalHeaders} from "@/utils/request";
 
 const props = defineProps({
   modelValue: [String, Object, Array],
@@ -73,33 +74,40 @@ const props = defineProps({
 });
 
 const { proxy } = getCurrentInstance();
-const emit = defineEmits();
+const emit = defineEmits(['update:modelValue']);
 const number = ref(0);
 const uploadList = ref([]);
 const dialogImageUrl = ref("");
 const dialogVisible = ref(false);
 const baseUrl = import.meta.env.VITE_APP_BASE_API;
-const uploadImgUrl = ref(import.meta.env.VITE_APP_BASE_API + "/common/upload"); // 上传的图片服务器地址
-const headers = ref({ Authorization: "Bearer " + getToken() });
+const uploadImgUrl = ref(baseUrl + "/resource/oss/upload"); // 上传的图片服务器地址
+const headers = ref(globalHeaders());
 const fileList = ref([]);
 const showTip = computed(
   () => props.isShowTip && (props.fileType || props.fileSize)
 );
 
-watch(() => props.modelValue, val => {
+watch(() => props.modelValue,async val => {
   if (val) {
     // 首先将值转为数组
-    const list = Array.isArray(val) ? val : props.modelValue.split(",");
+    let list = [];
+    if (Array.isArray(val)) {
+      list = val;
+    } else {
+      const res = await listByIds(val)
+      list = res.data
+    }
     // 然后将数组转为对象数组
     fileList.value = list.map(item => {
+      // 字符串回显处理 如果此处存的是url可直接回显 如果存的是id需要调用接口查出来
+      let itemData;
       if (typeof item === "string") {
-        if (item.indexOf(baseUrl) === -1) {
-          item = { name: baseUrl + item, url: baseUrl + item };
-        } else {
-          item = { name: item, url: item };
-        }
+        itemData = { name: item, url: item };
+      } else {
+        // 此处name使用ossId 防止删除出现重名
+        itemData = { name: item.ossId, url: item.url, ossId: item.ossId };
       }
-      return item;
+      return itemData;
     });
   } else {
     fileList.value = [];
@@ -148,7 +156,7 @@ function handleExceed() {
 // 上传成功回调
 function handleUploadSuccess(res, file) {
   if (res.code === 200) {
-    uploadList.value.push({ name: res.fileName, url: res.fileName });
+    uploadList.value.push({ name: res.data.fileName, url: res.data.url, ossId: res.data.ossId });
     uploadedSuccessfully();
   } else {
     number.value--;
@@ -163,6 +171,8 @@ function handleUploadSuccess(res, file) {
 function handleDelete(file) {
   const findex = fileList.value.map(f => f.name).indexOf(file.name);
   if (findex > -1 && uploadList.value.length === number.value) {
+    let ossId = fileList.value[findex].ossId;
+    delOss(ossId);
     fileList.value.splice(findex, 1);
     emit("update:modelValue", listToString(fileList.value));
     return false;
@@ -197,11 +207,11 @@ function listToString(list, separator) {
   let strs = "";
   separator = separator || ",";
   for (let i in list) {
-    if (undefined !== list[i].url && list[i].url.indexOf("blob:") !== 0) {
-      strs += list[i].url.replace(baseUrl, "") + separator;
+    if (undefined !== list[i].ossId && list[i].url.indexOf("blob:") !== 0) {
+      strs += list[i].ossId + separator;
     }
   }
-  return strs != "" ? strs.substr(0, strs.length - 1) : "";
+  return strs != "" ? strs.substring(0, strs.length - 1) : "";
 }
 </script>
 
