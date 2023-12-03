@@ -13,6 +13,7 @@ import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.system.domain.bo.SysNoticeBo;
 import com.ruoyi.system.domain.vo.SysNoticeVo;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.domain.SysNotice;
 import com.ruoyi.system.mapper.SysNoticeMapper;
@@ -28,6 +29,9 @@ import static com.ruoyi.system.domain.table.SysNoticeTableDef.SYS_NOTICE;
  */
 @Service
 public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNotice> implements ISysNoticeService {
+
+    @Resource
+    private SysNoticeMapper noticeMapper;
     @Override
     public QueryWrapper query() {
         return super.query().from(SYS_NOTICE);
@@ -75,7 +79,7 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
     @Override
     public List<SysNoticeVo> selectNoticeList(SysNoticeBo noticeBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(noticeBo);
-        return this.listAs(queryWrapper, SysNoticeVo.class);
+        return noticeMapper.selectListWithRelationsByQueryAs(queryWrapper, SysNoticeVo.class);
     }
 
     /**
@@ -87,7 +91,7 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
     @Override
     public TableDataInfo<SysNoticeVo> selectPage(SysNoticeBo noticeBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(noticeBo);
-        Page<SysNoticeVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysNoticeVo.class);
+        Page<SysNoticeVo> page = noticeMapper.paginateWithRelationsAs(PageQuery.build(), queryWrapper, SysNoticeVo.class);
         return TableDataInfo.build(page);
     }
 

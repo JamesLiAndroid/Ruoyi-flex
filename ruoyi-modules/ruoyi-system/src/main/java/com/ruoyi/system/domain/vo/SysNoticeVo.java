@@ -1,7 +1,6 @@
 package com.ruoyi.system.domain.vo;
 
-import com.ruoyi.common.translation.annotation.Translation;
-import com.ruoyi.common.translation.constant.TransConstant;
+import com.mybatisflex.annotation.RelationOneToOne;
 import lombok.Data;
 
 import java.io.Serial;
@@ -56,10 +55,16 @@ public class SysNoticeVo implements Serializable {
      */
     private Long createBy;
 
+
     /**
      * 创建人名称
      */
-    @Translation(type = TransConstant.USER_ID_TO_NAME, mapper = "createBy")
+    @RelationOneToOne(
+        selfField = "createBy",
+        targetTable = "sys_user",
+        targetField = "userId",
+        valueField = "userName"
+    )
     private String createByName;
 
     /**
