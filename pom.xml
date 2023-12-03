@@ -2,7 +2,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
+    <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.ruoyi</groupId>
     <artifactId>ruoyi-flex</artifactId>
@@ -28,7 +28,7 @@
         <pagehelper.version>5.3.3</pagehelper.version>
         <fastjson.version>2.0.41</fastjson.version>
         <oshi.version>6.4.6</oshi.version>
-<!--        <commons.io.version>2.13.0</commons.io.version>-->
+        <!--        <commons.io.version>2.13.0</commons.io.version>-->
         <commons.collections.version>3.2.2</commons.collections.version>
         <poi.version>5.2.3</poi.version>
         <easyexcel.version>3.3.2</easyexcel.version>
@@ -50,6 +50,8 @@
         <alibaba-ttl.version>2.14.3</alibaba-ttl.version>
         <spring-boot-admin.version>3.1.6</spring-boot-admin.version>
         <powerjob.version>4.3.6</powerjob.version>
+        <!-- OSS 配置 -->
+        <aws-java-sdk-s3.version>1.12.540</aws-java-sdk-s3.version>
 
         <!-- 插件版本 -->
         <maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>
@@ -197,13 +199,6 @@
                 <version>${oshi.version}</version>
             </dependency>
 
-            <!-- io常用工具类 -->
-<!--            <dependency>-->
-<!--                <groupId>commons-io</groupId>-->
-<!--                <artifactId>commons-io</artifactId>-->
-<!--                <version>${commons.io.version}</version>-->
-<!--            </dependency>-->
-
             <!-- excel工具 -->
             <dependency>
                 <groupId>org.apache.poi</groupId>
@@ -329,6 +324,13 @@
                 <version>${lock4j.version}</version>
             </dependency>
 
+            <!-- OSS 配置 -->
+            <dependency>
+                <groupId>com.amazonaws</groupId>
+                <artifactId>aws-java-sdk-s3</artifactId>
+                <version>${aws-java-sdk-s3.version}</version>
+            </dependency>
+
             <!--Annotation Processor-->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -366,14 +368,6 @@
                 <version>${powerjob.version}</version>
             </dependency>
 
-
-            <!-- 定时任务-->
-<!--            <dependency>-->
-<!--                <groupId>com.ruoyi</groupId>-->
-<!--                <artifactId>ruoyi-quartz</artifactId>-->
-<!--                <version>${revision}</version>-->
-<!--            </dependency>-->
-
             <!-- PowerJob定时任务处理器-->
             <dependency>
                 <groupId>com.ruoyi</groupId>
@@ -394,6 +388,7 @@
                 <artifactId>ruoyi-system</artifactId>
                 <version>${revision}</version>
             </dependency>
+
 
             <!-- demo模块 -->
             <dependency>

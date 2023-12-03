@@ -130,6 +130,20 @@ export const dynamicRoutes = [
     ]
   },
   {
+    path: '/system/oss-config',
+    component: Layout,
+    hidden: true,
+    permissions: ['system:oss:list'],
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/system/oss/config.vue'),
+        name: 'OssConfig',
+        meta: { title: '配置管理', activeMenu: '/system/oss', icon: '' }
+      }
+    ]
+  },
+  {
     path: '/tool/gen-edit',
     component: Layout,
     hidden: true,
@@ -140,6 +154,20 @@ export const dynamicRoutes = [
         component: () => import('@/views/tool/gen/editTable.vue'),
         name: 'GenEdit',
         meta: { title: '修改生成配置', activeMenu: '/tool/gen', icon: '' }
+      }
+    ]
+  },
+  {
+    path: '/check/one-person',
+    component: Layout,
+    hidden: true,
+    permissions: ['check:cadre:list'],
+    children: [
+      {
+        path: 'index/:cadreId(\\d+)',
+        component: () => import('@/views/check/oneperson/onePersonAnalysis.vue'),
+        name: 'onePersonAnalysis',
+        meta: { title: '个人画像', activeMenu: '/check/oneperson', icon: '' }
       }
     ]
   }

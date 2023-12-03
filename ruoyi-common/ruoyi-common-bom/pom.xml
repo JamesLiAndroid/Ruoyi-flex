@@ -61,6 +61,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- oss对象存储服务模块 -->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-common-oss</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- 限流公共服务 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>

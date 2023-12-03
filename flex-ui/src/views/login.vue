@@ -1,13 +1,14 @@
 <template>
   <div class="login">
     <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
-      <h3 class="title">RuoYi-Flex多租户管理系统</h3>
+      <h3 class="title">RuoYi-Flex管理系统</h3>
       <el-form-item prop="tenantId">
         <el-input
           v-model="loginForm.tenantId"
           type="text"
           auto-complete="off"
           placeholder="租户编号"
+          v-show="false"
         >
           <svg-icon slot="prefix" icon-class="company" class="el-input__icon input-icon"/>
         </el-input>

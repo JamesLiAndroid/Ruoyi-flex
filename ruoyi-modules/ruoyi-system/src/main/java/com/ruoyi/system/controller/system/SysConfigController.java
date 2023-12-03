@@ -117,7 +117,7 @@ public class SysConfigController extends BaseController {
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping("/updateByKey")
     public R<Void> updateByKey(@RequestBody SysConfigBo config) {
-        boolean updated = configService.updateConfig(config);
+        boolean updated = configService.updateConfigByKey(config);
         if (!updated) {
             R.fail("修改参数'" + config.getConfigName() + "'失败!");
         }

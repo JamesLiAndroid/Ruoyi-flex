@@ -167,6 +167,23 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
     }
 
     /**
+     * 根据Key修改参数配置
+     *
+     * @param configBo 参数配置信息
+     * @return true 更新成功，false 更新失败。
+     */
+    @CacheEvict(cacheNames = CacheNames.SYS_CONFIG, key = "#configBo.configKey")
+    @Override
+    public boolean updateConfigByKey(SysConfigBo configBo) {
+        SysConfig config = MapstructUtils.convert(configBo, SysConfig.class);
+        QueryWrapper queryWrapper=query().where(SYS_CONFIG.CONFIG_KEY.eq(config.getConfigKey()));
+        SysConfig sysConfig = this.getOne(queryWrapper);
+        sysConfig.setConfigValue(config.getConfigValue());
+        queryWrapper.and(SYS_CONFIG.CONFIG_VALUE.eq(config.getConfigValue()));
+        return this.update(sysConfig,queryWrapper);
+    }
+
+    /**
      * 批量删除参数信息
      *
      * @param configIds 需要删除的参数ID

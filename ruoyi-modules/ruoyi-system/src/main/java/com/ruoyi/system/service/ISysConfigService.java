@@ -72,6 +72,14 @@ public interface ISysConfigService extends IBaseService<SysConfig>
     boolean updateConfig(SysConfigBo configBo);
 
     /**
+     * 根据Key修改参数配置
+     *
+     * @param configBo 参数配置信息
+     * @return 结果
+     */
+    boolean updateConfigByKey(SysConfigBo configBo);
+
+    /**
      * 批量删除参数信息
      *
      * @param configIds 需要删除的参数ID
