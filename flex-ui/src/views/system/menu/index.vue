@@ -103,11 +103,13 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="上级菜单">
-              <tree-select
-                v-model:value="form.parentId"
-                :options="menuOptions"
-                :objMap="{ value: 'menuId', label: 'menuName', children: 'children' }"
+              <el-tree-select
+                v-model="form.parentId"
+                :data="menuOptions"
+                :props="{ value: 'menuId', label: 'menuName', children: 'children' }"
+                value-key="menuId"
                 placeholder="选择上级菜单"
+                check-strictly
               />
             </el-form-item>
           </el-col>
