@@ -30,7 +30,7 @@ import ${packageName}.domain.bo.${ClassName}Bo;
 import ${packageName}.domain.vo.${ClassName}Vo;
 import ${packageName}.service.I${ClassName}Service;
 
-import static ${packageName}.domain.table.${ClassName}TableDef.${CapitalTableName};
+import static ${packageName}.domain.table.${ClassName}TableDef.${CapitalUnderScoreClassName};
 
 /**
  * ${functionName}Service业务层处理
@@ -46,7 +46,7 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
 
     @Override
     public QueryWrapper query() {
-        return super.query().from(${CapitalTableName});
+        return super.query().from(${CapitalUnderScoreClassName});
     }
 
     private QueryWrapper buildQueryWrapper(${ClassName}Bo ${className}Bo) {
@@ -68,12 +68,12 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
                 #set($condition=${className}+'Bo.get'+$AttrName+'() != null')
             #end
             if ($condition) {
-                queryWrapper.and(${CapitalTableName}.${capitalColumnName}.$mpMethod(${className}Bo.get$AttrName()));
+                queryWrapper.and(${CapitalUnderScoreClassName}.${capitalColumnName}.$mpMethod(${className}Bo.get$AttrName()));
             }
         #else
             Map<String, Object> params = ${className}Bo.getParams();
             if (params.get("begin$AttrName") != null && params.get("end$AttrName") != null) {
-                queryWrapper.and(${CapitalTableName}.${capitalColumnName}.$mpMethod(params.get("begin$AttrName"), params.get("end$AttrName")));
+                queryWrapper.and(${CapitalUnderScoreClassName}.${capitalColumnName}.$mpMethod(params.get("begin$AttrName"), params.get("end$AttrName")));
             }
         #end
     #end
@@ -92,7 +92,7 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
     public ${ClassName}Vo selectById(${pkColumn.javaType} ${pkColumn.javaField})
     {
         #set($CapitalPkColumn=${pkColumn.columnName.toUpperCase()})
-        return this.getOneAs(query().where(${CapitalTableName}.${CapitalPkColumn}.eq(${pkColumn.javaField})), ${ClassName}Vo.class);
+        return this.getOneAs(query().where(${CapitalUnderScoreClassName}.${CapitalPkColumn}.eq(${pkColumn.javaField})), ${ClassName}Vo.class);
     }
 
     /**

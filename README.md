@@ -43,14 +43,14 @@ Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协�
 
 ## Ruoyi-Flex交流群
 
-如果您看了文档，还有不明事宜，请加群交流：
+如果您看了文档，还入不了门，请扫码支付199元加群寻求帮助：
 <table>
     <tr>
-        <td>1、普通QQ群： 100956531</td>
+        <td>1、QQ交流群： 100956531</td>
         <td>[Ruoyi-Flex交流一群]</td>
     </tr>
     <tr>
-        <td>2、付费微信VIP交流群（需扫码捐助99元后加好友入群）：</td>
+        <td>2、微信交流群：</td>
         <td><img src="https://gitee.com/dataprince/ruoyi-flex/raw/master/image/dataprince.jpg"/></td>
     </tr>	
 </table>
