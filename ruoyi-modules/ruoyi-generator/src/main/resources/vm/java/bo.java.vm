@@ -1,6 +1,9 @@
 package ${packageName}.domain.bo;
 
 import ${packageName}.domain.${ClassName};
+#if($table.sub)
+import ${packageName}.domain.${subClassName};
+#end
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -51,4 +54,8 @@ public class ${ClassName}Bo extends ${Entity}
 #end
 #end
 
+#if($table.sub)
+    /** $table.subTable.functionName信息 */
+    private List<${subClassName}> ${subclassName}List;
+#end
 }
