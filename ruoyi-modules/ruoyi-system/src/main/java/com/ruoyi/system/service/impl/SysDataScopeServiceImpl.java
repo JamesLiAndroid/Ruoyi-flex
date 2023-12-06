@@ -130,7 +130,6 @@ public class SysDataScopeServiceImpl implements ISysDataScopeService {
         }
 
         queryWrapper.and(bracket(queryCondition));//所有新增的插叙条件外边用圆括号包括起来
-        //System.out.println("*******************:SysDataScopeServiceImpl.filter:queryWrapper.tosql="+queryWrapper.toSQL());
 
         return queryWrapper;
     }

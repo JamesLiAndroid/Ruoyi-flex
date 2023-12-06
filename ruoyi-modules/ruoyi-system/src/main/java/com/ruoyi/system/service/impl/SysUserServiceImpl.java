@@ -206,7 +206,6 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         if (StringUtils.isNotEmpty(userBo.getPhonenumber())) {
             queryWrapper.and(SYS_USER.PHONENUMBER.like(userBo.getPhonenumber()));
         }
-        //TODO:数据范围过滤
 
         Page<SysUserVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysUserVo.class);
         return TableDataInfo.build(page);

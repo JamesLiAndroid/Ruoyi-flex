@@ -22,14 +22,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 #if($table.sub)
 import java.util.ArrayList;
+import java.util.Arrays;
 import ${packageName}.domain.${subClassName};
+import ${packageName}.mapper.${subClassName}Mapper;
+import static ${packageName}.domain.table.${subClassName}TableDef.${CapitalUnderScoreSubClassName};
 #end
 import ${packageName}.mapper.${ClassName}Mapper;
 import ${packageName}.domain.${ClassName};
 import ${packageName}.domain.bo.${ClassName}Bo;
 import ${packageName}.domain.vo.${ClassName}Vo;
 import ${packageName}.service.I${ClassName}Service;
-
 import static ${packageName}.domain.table.${ClassName}TableDef.${CapitalUnderScoreClassName};
 
 /**
@@ -43,6 +45,10 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
 {
     @Resource
     private ${ClassName}Mapper ${className}Mapper;
+    #if($table.sub)
+    @Resource
+    private ${subClassName}Mapper ${subclassName}Mapper;
+    #end
 
     @Override
     public QueryWrapper query() {
@@ -92,7 +98,12 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
     public ${ClassName}Vo selectById(${pkColumn.javaType} ${pkColumn.javaField})
     {
         #set($CapitalPkColumn=${pkColumn.columnName.toUpperCase()})
+        #if($table.sub)
+        return ${className}Mapper.selectOneWithRelationsByQueryAs(query().where(${CapitalUnderScoreClassName}.${CapitalPkColumn}.eq(${pkColumn.javaField})), ${ClassName}Vo.class);
+        #else
         return this.getOneAs(query().where(${CapitalUnderScoreClassName}.${CapitalPkColumn}.eq(${pkColumn.javaField})), ${ClassName}Vo.class);
+        #end
+
     }
 
     /**
@@ -105,7 +116,11 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
     public List<${ClassName}Vo> selectList(${ClassName}Bo ${className}Bo)
     {
         QueryWrapper queryWrapper = buildQueryWrapper(${className}Bo);
+        #if($table.sub)
+        return ${className}Mapper.selectListWithRelationsByQueryAs(queryWrapper, ${ClassName}Vo.class);
+        #else
         return this.listAs(queryWrapper, ${ClassName}Vo.class);
+        #end
     }
 
 #if($table.crud || $table.sub)
@@ -119,7 +134,11 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
     public TableDataInfo<${ClassName}Vo> selectPage(${ClassName}Bo ${className}Bo)
     {
         QueryWrapper queryWrapper = buildQueryWrapper(${className}Bo);
+        #if($table.sub)
+        Page<${ClassName}Vo> page = ${className}Mapper.paginateWithRelationsAs(PageQuery.build(), queryWrapper, ${ClassName}Vo.class);
+        #else
         Page<${ClassName}Vo> page = this.pageAs(PageQuery.build(), queryWrapper, ${ClassName}Vo.class);
+        #end
         return TableDataInfo.build(page);
     }
 #end
@@ -140,7 +159,7 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
 
 #if($table.sub)
         boolean inserted = this.save(${className});//使用全局配置的雪花算法主键生成器生成ID值
-        if (inserted) {
+        if (inserted && ObjectUtil.isNotNull(${className})) {
             return insert${subClassName}(${className});
         }
         return false;
@@ -162,15 +181,17 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
     public boolean update(${ClassName}Bo ${className}Bo)
     {
         ${ClassName} ${className} = MapstructUtils.convert(${className}Bo, ${ClassName}.class);
-        boolean updated = this.updateById(${className});
-
-    #if($table.sub)
-        if (updated) {
-            ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
-            return insert${subClassName}(${className});
+        if(ObjectUtil.isNotNull(${className}) && ObjectUtil.isNotNull(${className}.get${pkColumn.capJavaField}())) {
+            boolean updated = this.updateById(${className});
+            #if($table.sub)
+            if (updated) {
+                QueryWrapper queryWrapper = QueryWrapper.create().from(${CapitalUnderScoreSubClassName}).where(${CapitalUnderScoreSubClassName}.${CapitalUnderScoreSubTableFkClassName}.eq(${className}.get${pkColumn.capJavaField}()));
+                ${subclassName}Mapper.deleteByQuery(queryWrapper);
+                return insert${subClassName}(${className});
+            }
+            #end
         }
-    #end
-        return updated;
+        return false;
     }
 
     /**
@@ -183,9 +204,10 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
     @Override
     public boolean deleteByIds(${pkColumn.javaType}[] ${pkColumn.javaField}s)
     {
-#if($table.sub)
-        ${className}Mapper.delete${subClassName}By${subTableFkClassName}s(${pkColumn.javaField}s);
-#end
+    #if($table.sub)
+        QueryWrapper queryWrapper = QueryWrapper.create().from(${CapitalUnderScoreSubClassName}).where(${CapitalUnderScoreSubClassName}.${CapitalUnderScoreSubTableFkClassName}.in(Arrays.asList(${pkColumn.javaField}s)));
+        ${subclassName}Mapper.deleteByQuery(queryWrapper);
+    #end
         return this.removeByIds(Arrays.asList(${pkColumn.javaField}s));
     }
 
@@ -195,7 +217,7 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
      *
      * @param ${className} ${functionName}对象
      */
-    public boolean insert${subClassName}(${ClassName} ${className})
+    private boolean insert${subClassName}(${ClassName} ${className})
     {
         List<${subClassName}> ${subclassName}List = ${className}.get${subClassName}List();
         ${pkColumn.javaType} ${pkColumn.javaField} = ${className}.get${pkColumn.capJavaField}();
@@ -209,7 +231,7 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
             }
             if (list.size() > 0)
             {
-                ${className}Mapper.batch${subClassName}(list);
+                return ${subclassName}Mapper.insertBatch(list)>0;
             }
         }
         return true;

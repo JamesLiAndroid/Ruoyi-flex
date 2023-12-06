@@ -11,7 +11,10 @@ import com.ruoyi.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
+#if($table.sub)
+import com.mybatisflex.annotation.RelationOneToMany;
+import ${packageName}.domain.${subClassName};
+#end
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
@@ -70,4 +73,11 @@ public class ${ClassName}Vo extends ${Entity} implements Serializable
 #end
 #end
 #end
+
+#if($table.sub)
+    /** $table.subTable.functionName信息 */
+    @RelationOneToMany(selfField = "${pkColumn.javaField}", targetField = "${pkColumn.javaField}")
+    private List<${subClassName}> ${subclassName}List;
+#end
+
 }
