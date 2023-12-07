@@ -1,7 +1,7 @@
 {
-  "name": "RuoYi-Flex",
-  "version": "4.1.7",
-  "description": "RuoYi-Flex管理系统",
+  "name": "Ruoyi-Flex",
+  "version": "4.1.8",
+  "description": "Ruoyi-Flex管理系统",
   "author": "数据小王子",
   "license": "MIT",
   "scripts": {

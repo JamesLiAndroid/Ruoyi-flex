@@ -2,44 +2,16 @@
   <div class="app-container home">
     <el-row :gutter="20">
       <el-col :sm="24" :lg="24">
-        <blockquote class="text-warning" style="font-size: 14px">
-          领取阿里云通用云产品1888优惠券
-          <br />
-          <el-link
-            href="https://www.aliyun.com/minisite/goods?userCode=brki8iof"
-            type="primary"
-            target="_blank"
-            >https://www.aliyun.com/minisite/goods?userCode=brki8iof</el-link
-          >
-          <br />
-          领取腾讯云通用云产品2860优惠券
-          <br />
-          <el-link
-            href="https://cloud.tencent.com/redirect.php?redirect=1025&cps_key=198c8df2ed259157187173bc7f4f32fd&from=console"
-            type="primary"
-            target="_blank"
-            >https://cloud.tencent.com/redirect.php?redirect=1025&cps_key=198c8df2ed259157187173bc7f4f32fd&from=console</el-link
-          >
-          <br />
-          阿里云服务器折扣区
-          <el-link href="http://aly.ruoyi.vip" type="primary" target="_blank"
-            >>☛☛点我进入☚☚</el-link
-          >
-          &nbsp;&nbsp;&nbsp; 腾讯云服务器秒杀区
-          <el-link href="http://txy.ruoyi.vip" type="primary" target="_blank"
-            >>☛☛点我进入☚☚</el-link
-          ><br />
-          <h4 class="text-danger">
-            云产品通用红包，可叠加官网常规优惠使用。(仅限新用户)
-          </h4>
-        </blockquote>
-
-        <hr />
+        <p align="center">
+          <img alt="logo" src="@/assets/images/ruoyi-flex-logo.png">
+        </p>
+        <h1 align="center">Ruoyi-Flex V4.1.8</h1>
+        <h2 align="center">Ruoyi-Flex是基于Spring Boot V3平台 前后端分离的Java快速开发框架</h2>
       </el-col>
     </el-row>
     <el-row :gutter="20">
       <el-col :sm="24" :lg="12" style="padding-left: 20px">
-        <h2>Ruoyi-Flex后台管理框架</h2>
+        <h3>Ruoyi-Flex后台管理框架</h3>
         <p>
           Ruoyi-Flex是基于RuoYi-Vue v3.8.6、RuoYi-Vue-Plus进行的扩展，集成MyBatis-Flex、JDK17、SpringBootV3、Lombok、Sa-Token、Hutool、SpringBoot Admin、PowerJob、Vue3、element-plus、MinIO等优秀开源软件，准备作为未来5年软件开发的底座。本系统可以用于所有的Web应用程序，如网站管理后台、网站会员中心、CMS、CRM、OA、ERP等等，当然，您也可以对她进行深度定制，以做出更强系统。所有前端后台代码封装过后十分精简易上手，出错概率低。同时支持移动客户端访问。系统会陆续更新一些实用功能。
         </p>
@@ -47,7 +19,7 @@
           <b>当前版本:</b> <span>v{{ version }}</span>
         </p>
         <p>
-          <el-tag type="danger">&yen;免费开源</el-tag>
+          <el-tag type="danger">&yen;0.00 免费开源</el-tag>
         </p>
         <p>
           <el-button
@@ -64,7 +36,7 @@
       <el-col :sm="24" :lg="12" style="padding-left: 50px">
         <el-row>
           <el-col :span="12">
-            <h2>技术选型</h2>
+            <h3>技术选型</h3>
           </el-col>
         </el-row>
         <el-row>
@@ -106,25 +78,25 @@
           <div class="body">
             <p>
               <i class="el-icon-s-promotion"></i> 官网：<el-link
-                href="http://www.ruoyi.vip"
+                href="https://gitee.com/dataprince/ruoyi-flex"
                 target="_blank"
-                >http://www.ruoyi.vip</el-link
+                >https://gitee.com/dataprince/ruoyi-flex</el-link
               >
             </p>
             <p>
-              <i class="el-icon-user-solid"></i> QQ群：<a href="https://jq.qq.com/?_wv=1027&k=EI9an8lJ" target="_blank">100953531</a>
+              <i class="el-icon-user-solid"></i> QQ群：100956531
             </p>
             <p>
               <i class="el-icon-chat-dot-round"></i> 微信：<a
                 href="javascript:;"
-                >/ *若依</a
+                >数据小王子</a
               >
             </p>
             <p>
               <i class="el-icon-money"></i> 支付宝：<a
                 href="javascript:;"
                 class="支付宝信息"
-                >/ *若依</a
+                >数据小王子</a
               >
             </p>
           </div>
@@ -139,6 +111,41 @@
           </template>
           <el-collapse accordion>
 
+            <el-collapse-item title="V4.1.8 -- 2023-12-07">
+              <ol>
+                <li>注册全局数据填充监听器</li>
+                <li>使用mybatis-flex重构ruoyi-vue的各模块mybatis代码</li>
+                <li>新增保姆级开发文档：《Ruoyi-Flex-Guide.docx》</li>
+                <li>新增基础服务类IBaseService及实现</li>
+                <li>升级依赖版本：spring boot升级到V3.1.5，mybatis-flex升级到V1.7.5，sa-token升级到V1.37.0，powerjob升级到V4.3.6</li>
+                <li>数据库表结构取消自增主键，使用雪花算法 </li>
+                <li>升级用户导入：加入部门名称</li>
+                <li>数据权限重构，去掉ruoyi-vue的注解写法</li>
+                <li>升级前端，状态管理由vuex切换到pinia</li>
+                <li>添加“文件管理”模块：将文件存储到MinIO、七牛、阿里、腾讯等OSS服务器上。</li>
+                <li>重构“代码生成”模块，支持mybatis-flex，能够生成单表、树表、主子表的代码</li>
+                <li>演示模块添加mybatis、mybatis-flex两种格式代码的单表、树表、主子表三种类型的演示程序</li>
+                <li>同步ruoyi-vue-plus的2023-10-25至2023-11-14的更新
+                  1）update 优化 排除powerjob无用的依赖 减少打包30M体积
+                  2）fix 修复 代码生成 是否必填与数据库不匹配问题
+                  3）update 优化 补全操作日志部门数据
+                  4）update 优化 AddressUtils 兼容linux系统本地ip
+                  5）fix 修复 普通角色编辑使用内置管理员code越权问题
+                  6）update 优化 补全代码生成 columnList 接口参数注解缺失
+                  7）fix 修复 外链带端口出现的异常
+                  8）update 优化 更改默认日志等级为info 避免日志过多(按需开启debug)
+                </li>
+                <li>同步RuoYi-Vue的2023-10-24到2023-12-5的更新：
+                  1）update ruoyi-ui/src/permission.js
+                  2）优化数字金额大写转换精度丢失问题
+                  3）修复字典表详情页面搜索bug
+                  4）修复五级路由缓存无效问题
+                  5）优化缓存监控图表支持跟随屏幕大小自适应调整
+                  6）update fastjson2
+                  7）升级oshi到最新版本6.4.8
+                </li>
+              </ol>
+            </el-collapse-item>
             <el-collapse-item title="v4.1.7 - 2023-09-05">
               <ol>
                 <li>升级mybatis-flex到V1.6.0版本</li>
@@ -223,9 +230,9 @@
           </div>
           <div class="body">
             <img
-              src="@/assets/images/pay.png"
+              src="@/assets/images/dataprince.jpg"
               alt="donate"
-              width="100%"
+              width="330"
             />
             <span style="display: inline-block; height: 30px; line-height: 30px"
               >你可以请作者喝杯咖啡表示鼓励</span
@@ -238,7 +245,7 @@
 </template>
 
 <script setup>
-const version = ref('4.1.7')
+const version = ref('4.1.8')
 
 function goTarget(url) {
   window.open(url, '__blank')

@@ -1,7 +1,7 @@
 <p align="center">
-	<img alt="logo" src="https://oscimg.oschina.net/oscnet/up-d3d0a9303e11d522a06cd263f3079027715.png">
+	<img alt="logo" src="https://gitee.com/dataprince/ruoyi-flex/raw/master/image/ruoyi-flex-logo.png">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">Ruoyi-Flex V4.1.7</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">Ruoyi-Flex V4.1.8</h1>
 <h4 align="center">Ruoyi-Flex是基于Spring Boot V3平台 前后端分离的Java快速开发框架</h4>
 
 
@@ -10,11 +10,13 @@
 Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协议，毫无保留给个人及企业免费使用。基于RuoYi-Vue、RuoYi-Vue-Plus，集成MyBatis-Flex、JDK17、SpringBootV3、Lombok、Sa-Token、SpringDoc、Hutool、SpringBoot Admin、PowerJob、Vue3、Element-Plus、MinIO等优秀开源软件，
 
 * 前端采用Vue3、Element-Plus。
-* 后端采用Spring Boot V3、MyBatis-Flex、Sa-Token、Redis & Jwt、PowerJob。
+* 后端采用Spring Boot V3、MyBatis-Flex、Sa-Token、Redis & Jwt、PowerJob、MinIO。
 * 权限认证使用Jwt，支持多终端认证系统。
 * 支持加载动态权限菜单，多方式轻松权限控制。
 * 定制模板，使用代码生成器可以一键生成前后端代码。
-* 性能卓越，功能全面，开发高效，可免除手写SQL之苦，甚至写错字段名称IDEA都会立即报警！
+* **用WithRelation编程装配来取代数据库LeftJoin关联查询，数据库执行效率提高10倍！**
+* 性能卓越，功能全面，开发高效，可免除手写SQL之苦，甚至写错字段名称IDEA都会立即报警。
+* 写得更少、运行更快、编译除错、效率更高！
 
 
 ## 内置功能
@@ -29,12 +31,14 @@ Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协�
 8.  通知公告：系统通知公告信息发布维护。
 9.  操作日志：系统正常操作日志记录和查询；系统异常信息日志记录和查询。
 10. 登录日志：系统登录日志记录查询包含登录异常。
-11. 在线用户：当前系统中活跃用户状态监控。
-12. 调度中心：集成PowerJob全新一代分布式任务调度与计算框架。
-13. 代码生成：前后端代码的生成（java、html、xml、sql）支持CRUD下载 。
-14. 系统接口：集成springdoc，根据文档注释自动生成相关的api接口文档。
-15. 监控中心：集成Spring Boot Admin，监视集群系统CPU、内存、磁盘、堆栈、在线日志、Spring相关配置等。
-16. 缓存监控：对系统的缓存信息查询，命令统计等。
+11. 文件管理：将文件存储到MinIO、七牛、阿里、腾讯等OSS服务器上。
+12. 在线用户：当前系统中活跃用户状态监控。
+13. 调度中心：集成PowerJob全新一代分布式任务调度与计算框架。
+14. 代码生成：前后端代码的生成（java、html、xml、sql），支持单表、树表、主子表。
+15. 系统接口：集成springdoc，根据文档注释自动生成相关的api接口文档。
+16. 监控中心：集成Spring Boot Admin，监视集群系统CPU、内存、磁盘、堆栈、在线日志、Spring相关配置等。
+17. 缓存监控：对系统的缓存信息查询，命令统计等。
+18. 演示模块：mybatis、mybatis-flex两种格式代码的单表、树表、主子表三种类型的演示程序。
 
 ## 开发文档
 
