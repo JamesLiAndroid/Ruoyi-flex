@@ -5,7 +5,7 @@
         <p align="center">
           <img alt="logo" src="@/assets/images/ruoyi-flex-logo.png">
         </p>
-        <h1 align="center">Ruoyi-Flex V4.1.8</h1>
+        <h1 align="center">Ruoyi-Flex V4.2.0-SNAPSHOT</h1>
         <h2 align="center">Ruoyi-Flex是基于Spring Boot V3平台 前后端分离的Java快速开发框架</h2>
       </el-col>
     </el-row>
@@ -245,7 +245,7 @@
 </template>
 
 <script setup>
-const version = ref('4.1.8')
+const version = ref('4.2.0-SNAPSHOT')
 
 function goTarget(url) {
   window.open(url, '__blank')
