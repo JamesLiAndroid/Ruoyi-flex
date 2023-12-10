@@ -5,7 +5,7 @@
 <h4 align="center">Ruoyi-Flex是基于JDK21、Spring Boot V3.2.X+平台 前后端分离的Java快速开发框架</h4>
 
 
-## 平台简介
+#### 平台简介
 
 Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协议，毫无保留给个人及企业免费使用。基于RuoYi-Vue、RuoYi-Vue-Plus，集成MyBatis-Flex、JDK21、SpringBootV3.2.X+、Lombok、Sa-Token、SpringDoc、Hutool、SpringBoot Admin、PowerJob、Vue3、Element-Plus、MinIO等优秀开源软件，
 
@@ -18,8 +18,10 @@ Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协�
 * 性能卓越，功能全面，开发高效，可免除手写SQL之苦，甚至写错字段名称IDEA都会立即报警。
 * 写得更少、运行更快、编译除错、效率更高！
 
+#### 前端项目
+Ruoyi-Flex实行前后端分离仓库，本项目是java后端部分，前端项目是flex-elementplus-ui，前端项目地址: [flex-elementplus-ui](https://gitee.com/dataprince/flex-elementplus-ui)
 
-## 内置功能
+#### 内置功能
 
 1.  用户管理：用户是系统操作者，该功能主要完成系统用户配置。
 2.  部门管理：配置系统组织机构（公司、部门、小组），树结构展现支持数据权限。
@@ -40,12 +42,12 @@ Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协�
 17. 缓存监控：对系统的缓存信息查询，命令统计等。
 18. 演示模块：mybatis、mybatis-flex两种格式代码的单表、树表、主子表三种类型的演示程序。
 
-## 开发文档
+#### 开发文档
 
 本项目提供保姆级开发文档，零基础手把手入门教程，位于/doc文件夹下面，
 入门必读，请下载到本地查看:《[Ruoyi-Flex开发编译手册.docx](https://gitee.com/dataprince/ruoyi-flex/raw/master/doc/Ruoyi-Flex-Guide.docx)》。
 
-## Ruoyi-Flex交流群
+#### Ruoyi-Flex交流群
 
 本软件完全开源，作者很忙，如果您在使用过程中遇到问题，请付点小费（扫码支付199元）后申请加入QQ群或者微信群寻求帮助：
 <table>
@@ -59,7 +61,7 @@ Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协�
     </tr>	
 </table>
 
-## 开源协议
+#### 开源协议
 
 **为什么推荐使用本项目？**
 
@@ -69,7 +71,7 @@ Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协�
 
 如果这个项目让您有所收获，记得 Star 关注哦，这对我是非常不错的鼓励与支持。
 
-## 演示图
+#### 演示图
 
 <table>
     <tr>
@@ -94,7 +96,15 @@ Ruoyi-Flex是一套全部开源的快速开发平台，使用MIT开源许可协�
     </tr>	
 </table>
 
-## 特别鸣谢
+#### 参与贡献
+
+1.  Fork 本仓库
+2.  新建 Feat_xxx 分支
+3.  提交代码
+4.  新建 Pull Request
+
+
+#### 特别鸣谢
 - [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue)
 - [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus)
 - [MyBatis-Flex](https://gitee.com/mybatis-flex/mybatis-flex)
