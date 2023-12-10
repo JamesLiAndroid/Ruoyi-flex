@@ -6,14 +6,14 @@
           <img alt="logo" src="@/assets/images/ruoyi-flex-logo.png">
         </p>
         <h1 align="center">Ruoyi-Flex V4.2.0-SNAPSHOT</h1>
-        <h2 align="center">Ruoyi-Flex是基于JDK21、Spring Boot V3平台 前后端分离的Java快速开发框架</h2>
+        <h2 align="center">Ruoyi-Flex是基于JDK21、Spring Boot V3.2.X+平台 前后端分离的Java快速开发框架</h2>
       </el-col>
     </el-row>
     <el-row :gutter="20">
       <el-col :sm="24" :lg="12" style="padding-left: 20px">
         <h3>Ruoyi-Flex后台管理框架</h3>
         <p>
-          Ruoyi-Flex是基于RuoYi-Vue、RuoYi-Vue-Plus进行的扩展，集成MyBatis-Flex、JDK21、SpringBootV3、Lombok、Sa-Token、Hutool、SpringBoot Admin、PowerJob、Vue3、element-plus、MinIO等优秀开源软件，准备作为未来5年软件开发的底座。本系统可以用于所有的Web应用程序，如网站管理后台、网站会员中心、CMS、CRM、OA、ERP等等，当然，您也可以对她进行深度定制，以做出更强系统。所有前端后台代码封装过后十分精简易上手，出错概率低。同时支持移动客户端访问。系统会陆续更新一些实用功能。
+          Ruoyi-Flex是基于RuoYi-Vue、RuoYi-Vue-Plus进行的扩展，集成MyBatis-Flex、JDK21、SpringBootV3.2.X+、Lombok、Sa-Token、Hutool、SpringBoot Admin、PowerJob、Vue3、element-plus、MinIO等优秀开源软件，准备作为未来5年软件开发的底座。本系统可以用于所有的Web应用程序，如网站管理后台、网站会员中心、CMS、CRM、OA、ERP等等，当然，您也可以对她进行深度定制，以做出更强系统。所有前端后台代码封装过后十分精简易上手，出错概率低。同时支持移动客户端访问。系统会陆续更新一些实用功能。
         </p>
         <p>
           <b>当前版本:</b> <span>v{{ version }}</span>
