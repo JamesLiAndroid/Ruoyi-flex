@@ -1,5 +1,6 @@
 package com.ruoyi.system.domain.vo;
 
+import com.mybatisflex.annotation.RelationOneToOne;
 import com.ruoyi.system.domain.SysOss;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
@@ -58,6 +59,12 @@ public class SysOssVo implements Serializable {
     /**
      * 上传人名称
      */
+    @RelationOneToOne(
+        selfField = "createBy",
+        targetTable = "sys_user",
+        targetField = "userId",
+        valueField = "userName"
+    )
     private String createByName;
 
     /**

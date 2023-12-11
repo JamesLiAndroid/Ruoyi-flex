@@ -178,9 +178,11 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
         SysConfig config = MapstructUtils.convert(configBo, SysConfig.class);
         QueryWrapper queryWrapper=query().where(SYS_CONFIG.CONFIG_KEY.eq(config.getConfigKey()));
         SysConfig sysConfig = this.getOne(queryWrapper);
-        sysConfig.setConfigValue(config.getConfigValue());
-        queryWrapper.and(SYS_CONFIG.CONFIG_VALUE.eq(config.getConfigValue()));
-        return this.update(sysConfig,queryWrapper);
+
+        SysConfig configUpdate = new SysConfig();
+        configUpdate.setConfigId(sysConfig.getConfigId());
+        configUpdate.setConfigValue(config.getConfigValue());
+        return this.updateById(configUpdate);
     }
 
     /**

@@ -50,7 +50,7 @@ import static com.ruoyi.system.domain.table.SysOssTableDef.SYS_OSS;
 @Service
 public class SysOssServiceImpl extends BaseServiceImpl<SysOssMapper, SysOss> implements ISysOssService, OssService {
 
-    private final SysOssMapper baseMapper;
+    private final SysOssMapper ossMapper;
 
     @Override
     public QueryWrapper query() {
@@ -86,7 +86,7 @@ public class SysOssServiceImpl extends BaseServiceImpl<SysOssMapper, SysOss> imp
     @Override
     public TableDataInfo<SysOssVo> queryPageList(SysOssBo bo) {
         QueryWrapper queryWrapper = buildQueryWrapper(bo);
-        Page<SysOssVo> result = this.pageAs(PageQuery.build(), queryWrapper, SysOssVo.class);
+        Page<SysOssVo> result = ossMapper.paginateWithRelationsAs(PageQuery.build(), queryWrapper, SysOssVo.class);
         List<SysOssVo> filterResult = StreamUtils.toList(result.getRecords(), this::matchingUrl);
         result.setRecords(filterResult);
         return TableDataInfo.build(result);
@@ -132,7 +132,7 @@ public class SysOssServiceImpl extends BaseServiceImpl<SysOssMapper, SysOss> imp
     @Override
     public SysOssVo getById(Long ossId) {
         QueryWrapper queryWrapper=query().where(SYS_OSS.OSS_ID.eq(ossId));
-        return this.getOneAs(queryWrapper,SysOssVo.class);
+        return ossMapper.selectOneWithRelationsByQueryAs(queryWrapper,SysOssVo.class);
     }
 
     @Override
