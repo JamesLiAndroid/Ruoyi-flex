@@ -17,6 +17,7 @@ Ruoyi-Flex秉承“写的更少、性能更好、出错更低、交流通畅、�
 <p align="center">
 	<img alt="工作量" src="https://gitee.com/dataprince/ruoyi-flex/raw/master/image/workload.JPG">
 </p>
+除了那些复杂的遗留项目中的统计报表，在绝大部分情况下 Ruoyi-Flex 不需要手写 SQL 语句。
 
 ### （2）性能更好
 除了集成的JDK21、SpringBootV3.2、MyBatis-Flex的性能提升，系统“代码生成”模块生成的代码，凡是涉及到后台数据库的多表查询，没有采用数据库的LeftJoin、InnerJoin等SQL方式，而是使用WithRelation编程装配来取代数据库LeftJoin SQL关联查询，数据库不用维护表间外键关系，将多表关联SQL语句拆分为对各个单表的主键查询，关联无 SQL，性能提高10倍。
@@ -27,9 +28,8 @@ Ruoyi-Flex秉承“写的更少、性能更好、出错更低、交流通畅、�
 ### （4）交流通畅
 “非我族类，其心必异”。Ruoyi-Flex集成了一大波国产开源软件：MyBatis-Flex、Sa-Token、Hutool、PowerJob、Element-Plus等，同根同源，交流自然顺畅，开发中遇到问题可联系作者快速得到解决。例如，同一个领域的安全框架，一个中国人只需半天就可学会Sa-Token干活，如果是学Spring Security的话，七天也不一定能学会。
 
-### （5）快速入门
-Ruoyi-Flex已集成各种开源开发框架，扫平了技术障碍，可直接上手干活。使用者只需要设计好数据库表结构，系统能可视化生成前后端代码本地，单表、树表、主子表任你选，10分钟就能开发一个模块，快速入门，开发高效。
-
+### （5）入门快速
+Ruoyi-Flex已集成各种开源开发框架，扫平了技术障碍，可直接上手干活。使用者只需要设计好数据库表结构，系统能可视化生成前后端本地代码，单表、树表、主子表任你选，10分钟就能开发一个模块，快速入门，开发高效。
 
 ## 3、前端项目
 Ruoyi-Flex实行前后端分离仓库，本项目是java后端部分，前端项目是flex-elementplus-ui，前端项目地址: [flex-elementplus-ui](https://gitee.com/dataprince/flex-elementplus-ui)
@@ -87,14 +87,14 @@ Ruoyi-Flex实行前后端分离仓库，本项目是java后端部分，前端项
 
 ## 7、Ruoyi-Flex交流群
 
-本软件完全开源，作者很忙，如果您在使用过程中遇到问题，请付点小费（扫码支付199元）后申请加入QQ群或者微信群寻求帮助：
+本软件完全开源，作者很忙，如果您在使用过程中遇到问题，请付点小费（扫码微信支付199元）后申请加入微信群寻求帮助：
 <table>
     <tr>
-        <td>1、QQ交流群：</td>
+        <td>1、免费QQ交流群：</td>
         <td>762217712[交流1群]</td>
     </tr>
     <tr>
-        <td>2、微信交流群：</td>
+        <td>2、付费微信交流群：</td>
         <td><img src="https://gitee.com/dataprince/ruoyi-flex/raw/master/image/dataprince.jpg"/></td>
     </tr>	
 </table>
