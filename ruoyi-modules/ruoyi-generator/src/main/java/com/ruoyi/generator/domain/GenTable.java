@@ -91,6 +91,11 @@ public class GenTable extends BaseEntity
     /** 树名称字段 */
     private String treeName;
 
+    /*
+     * 菜单id列表
+     */
+    private List<Long> menuIds;
+
     /** 上级菜单ID字段 */
     private String parentMenuId;
 
@@ -308,6 +313,14 @@ public class GenTable extends BaseEntity
     public void setTreeName(String treeName)
     {
         this.treeName = treeName;
+    }
+
+    public List<Long> getMenuIds() {
+        return menuIds;
+    }
+
+    public void setMenuIds(List<Long> menuIds) {
+        this.menuIds = menuIds;
     }
 
     public String getParentMenuId()

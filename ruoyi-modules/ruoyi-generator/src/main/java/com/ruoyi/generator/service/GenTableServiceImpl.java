@@ -1,6 +1,7 @@
 package com.ruoyi.generator.service;
 
 import java.io.*;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import com.ruoyi.common.core.utils.DateUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -194,6 +196,8 @@ public class GenTableServiceImpl implements IGenTableService
         Map<String, String> dataMap = new LinkedHashMap<>();
         // 查询表信息
         GenTable table = genTableMapper.selectGenTableById(tableId);
+        //设置生成的sys_menu6条记录的主键值
+        setMenuIds(table);
         // 设置主子表信息
         setSubTable(table);
         // 设置主键列信息
@@ -243,6 +247,8 @@ public class GenTableServiceImpl implements IGenTableService
         GenTable table = genTableMapper.selectGenTableByName(tableName);
         // 设置主子表信息
         setSubTable(table);
+        //设置生成的sys_menu6条记录的主键值
+        setMenuIds(table);
         // 设置主键列信息
         setPkColumn(table);
 
@@ -514,5 +520,20 @@ public class GenTableServiceImpl implements IGenTableService
             return System.getProperty("user.dir") + File.separator + "src" + File.separator + VelocityUtils.getFileName(template, table);
         }
         return genPath + File.separator + VelocityUtils.getFileName(template, table);
+    }
+
+    /**
+     * 设置生成的sys_menu6条记录的主键值
+     * 日期时间格式YYYYMMDDHHMMSS转化为数值，然后+01
+     * @param table
+     */
+    private void setMenuIds(GenTable table)
+    {
+        String nowStr= DateUtils.dateTimeNow();
+        List<Long> menuIds = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            menuIds.add(Long.valueOf(nowStr+"0"+i));
+        }
+        table.setMenuIds(menuIds);
     }
 }
