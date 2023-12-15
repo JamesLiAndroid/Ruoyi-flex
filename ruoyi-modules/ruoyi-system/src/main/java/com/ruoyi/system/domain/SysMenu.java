@@ -27,7 +27,7 @@ public class SysMenu extends BaseEntity
 
 
     /** 菜单ID */
-    @Id(keyType = KeyType.Auto)
+    @Id
     private Long menuId;
 
     /** 菜单名称 */
@@ -50,7 +50,7 @@ public class SysMenu extends BaseEntity
     private String component;
 
     /** 路由参数 */
-    private String query;
+    private String queryParam;
 
     /** 是否为外链（0是 1否） */
     private String isFrame;

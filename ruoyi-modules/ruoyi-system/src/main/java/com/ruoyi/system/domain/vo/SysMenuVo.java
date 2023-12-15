@@ -56,7 +56,7 @@ public class SysMenuVo implements Serializable {
     /**
      * 路由参数
      */
-    private String query;
+    private String queryParam;
 
     /**
      * 是否为外链（0是 1否）
