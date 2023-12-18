@@ -1,24 +1,26 @@
 package com.ruoyi.generator.service;
 
 import java.io.*;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryMethods;
+import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.utils.DateUtils;
+import com.ruoyi.common.orm.core.page.PageQuery;
+import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.Velocity;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.alibaba.fastjson2.JSON;
@@ -36,22 +38,43 @@ import com.ruoyi.generator.util.GenUtils;
 import com.ruoyi.generator.util.VelocityInitializer;
 import com.ruoyi.generator.util.VelocityUtils;
 
+import static com.ruoyi.generator.domain.table.GenTableColumnTableDef.GEN_TABLE_COLUMN;
+import static com.ruoyi.generator.domain.table.GenTableTableDef.GEN_TABLE;
+
 /**
  * 业务 服务层实现
  *
  * @author ruoyi
  */
+@Slf4j
 @Service
-public class GenTableServiceImpl implements IGenTableService
+public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTable> implements IGenTableService
 {
-    @Serial
-    private static final Logger log = LoggerFactory.getLogger(GenTableServiceImpl.class);
-
     @Resource
     private GenTableMapper genTableMapper;
 
     @Resource
     private GenTableColumnMapper genTableColumnMapper;
+
+    @Override
+    public QueryWrapper query() {
+        return super.query().from(GEN_TABLE);
+    }
+
+    private QueryWrapper buildQueryWrapper(GenTable genTable) {
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
+        if (StringUtils.isNotBlank(genTable.getTableName())) {
+            queryWrapper.and(QueryMethods.lower(GEN_TABLE.TABLE_NAME).like(genTable.getTableName().toLowerCase()));
+        }
+        if (StringUtils.isNotBlank(genTable.getTableComment())) {
+            queryWrapper.and(QueryMethods.lower(GEN_TABLE.TABLE_COMMENT).like(genTable.getTableComment().toLowerCase()));
+        }
+        Map<String, Object> params = genTable.getParams();
+        if (params.get("beginTime") != null && params.get("endTime") != null) {
+            queryWrapper.and(GEN_TABLE.CREATE_TIME.between(params.get("beginTime"), params.get("endTime")));
+        }
+        return queryWrapper;
+    }
 
     /**
      * 查询业务信息
@@ -62,21 +85,34 @@ public class GenTableServiceImpl implements IGenTableService
     @Override
     public GenTable selectGenTableById(Long id)
     {
-        GenTable genTable = genTableMapper.selectGenTableById(id);
+        /*SELECT t.table_id, t.table_name, t.table_comment, t.sub_table_name, t.sub_table_fk_name, t.class_name, t.tpl_category, t.package_name, t.module_name, t.business_name, t.function_name, t.function_author, t.gen_type, t.gen_path, t.options, t.remark,
+        c.column_id, c.column_name, c.column_comment, c.column_type, c.java_type, c.java_field, c.is_pk, c.is_increment, c.is_required, c.is_insert, c.is_edit, c.is_list, c.is_query, c.query_type, c.html_type, c.dict_type, c.sort
+        FROM gen_table t
+        LEFT JOIN gen_table_column c ON t.table_id = c.table_id
+        where t.table_id = #{tableId} order by c.sort*/
+
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .from(GEN_TABLE)
+            .leftJoin(GEN_TABLE_COLUMN).on(GEN_TABLE_COLUMN.TABLE_ID.eq(GEN_TABLE.TABLE_ID))
+            .where(GEN_TABLE.TABLE_ID.eq(id))
+            .orderBy(GEN_TABLE_COLUMN.SORT.asc());
+        GenTable genTable = this.getOne(queryWrapper);
         setTableFromOptions(genTable);
         return genTable;
     }
 
     /**
-     * 查询业务列表
+     * 分页查询业务列表
      *
      * @param genTable 业务信息
-     * @return 业务集合
+     * @return 分页集合
      */
     @Override
-    public List<GenTable> selectGenTableList(GenTable genTable)
+    public TableDataInfo<GenTable> selectPage(GenTable genTable)
     {
-        return genTableMapper.selectGenTableList(genTable);
+        QueryWrapper queryWrapper = buildQueryWrapper(genTable);
+        Page<GenTable> page = this.pageAs(PageQuery.build(), queryWrapper, GenTable.class);
+        return TableDataInfo.build(page);
     }
 
     /**
@@ -111,7 +147,11 @@ public class GenTableServiceImpl implements IGenTableService
     @Override
     public List<GenTable> selectGenTableAll()
     {
-        return genTableMapper.selectGenTableAll();
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .from(GEN_TABLE)
+            .leftJoin(GEN_TABLE_COLUMN).on(GEN_TABLE_COLUMN.TABLE_ID.eq(GEN_TABLE.TABLE_ID))
+            .orderBy(GEN_TABLE_COLUMN.SORT.asc());
+        return this.list(queryWrapper);
     }
 
     /**
@@ -126,12 +166,12 @@ public class GenTableServiceImpl implements IGenTableService
     {
         String options = JSON.toJSONString(genTable.getParams());
         genTable.setOptions(options);
-        int row = genTableMapper.updateGenTable(genTable);
-        if (row > 0)
+        boolean updated = this.updateById(genTable);
+        if (updated)
         {
-            for (GenTableColumn cenTableColumn : genTable.getColumns())
+            for (GenTableColumn genTableColumn : genTable.getColumns())
             {
-                genTableColumnMapper.updateGenTableColumn(cenTableColumn);
+                genTableColumnMapper.update(genTableColumn);
             }
         }
     }
@@ -146,7 +186,7 @@ public class GenTableServiceImpl implements IGenTableService
     @Transactional
     public void deleteGenTableByIds(Long[] tableIds)
     {
-        genTableMapper.deleteGenTableByIds(tableIds);
+        genTableMapper.deleteBatchByIds(Arrays.asList(tableIds));
         genTableColumnMapper.deleteGenTableColumnByIds(tableIds);
     }
 
@@ -165,15 +205,16 @@ public class GenTableServiceImpl implements IGenTableService
             {
                 String tableName = table.getTableName();
                 GenUtils.initTable(table);
-                int row = genTableMapper.insertGenTable(table);
-                if (row > 0)
+                //int row = genTableMapper.insertGenTable(table);
+                boolean saved = this.save(table);
+                if (saved)
                 {
                     // 保存列信息
                     List<GenTableColumn> genTableColumns = genTableColumnMapper.selectDbTableColumnsByName(tableName);
                     for (GenTableColumn column : genTableColumns)
                     {
                         GenUtils.initColumnField(column, table);
-                        genTableColumnMapper.insertGenTableColumn(column);
+                        genTableColumnMapper.insertSelective(column);
                     }
                 }
             }
@@ -195,7 +236,7 @@ public class GenTableServiceImpl implements IGenTableService
     {
         Map<String, String> dataMap = new LinkedHashMap<>();
         // 查询表信息
-        GenTable table = genTableMapper.selectGenTableById(tableId);
+        GenTable table = selectGenTableById(tableId);
         //设置生成的sys_menu6条记录的主键值
         setMenuIds(table);
         // 设置主子表信息
@@ -319,11 +360,11 @@ public class GenTableServiceImpl implements IGenTableService
                     column.setIsRequired(prevColumn.getIsRequired());
                     column.setHtmlType(prevColumn.getHtmlType());
                 }
-                genTableColumnMapper.updateGenTableColumn(column);
+                genTableColumnMapper.update(column);
             }
             else
             {
-                genTableColumnMapper.insertGenTableColumn(column);
+                genTableColumnMapper.insertSelective(column);
             }
         });
 
@@ -362,6 +403,8 @@ public class GenTableServiceImpl implements IGenTableService
         GenTable table = genTableMapper.selectGenTableByName(tableName);
         // 设置主子表信息
         setSubTable(table);
+        //设置生成的sys_menu6条记录的主键值
+        setMenuIds(table);
         // 设置主键列信息
         setPkColumn(table);
 

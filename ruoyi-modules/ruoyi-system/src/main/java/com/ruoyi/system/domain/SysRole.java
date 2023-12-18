@@ -82,11 +82,6 @@ public class SysRole extends BaseEntity {
     @Column(ignore = true)
     private Long[] menuIds;
 
-    @RelationManyToMany(
-        selfField = "roleId", targetField = "menuId",
-        joinTable = "sys_role_menu",
-        joinSelfColumn = "role_id", joinTargetColumn = "menu_id"
-    )
     private List<SysMenu> menuList;
 
     /**
@@ -95,18 +90,8 @@ public class SysRole extends BaseEntity {
     @Column(ignore = true)
     private Long[] deptIds;
 
-    @RelationManyToMany(
-        selfField = "roleId", targetField = "deptId",
-        joinTable = "sys_role_dept",
-        joinSelfColumn = "role_id", joinTargetColumn = "dept_id"
-    )
     private List<SysDept> deptList;
 
-    @RelationManyToMany(
-        selfField = "roleId", targetField = "userId",
-        joinTable = "sys_user_role",
-        joinSelfColumn = "role_id", joinTargetColumn = "user_id"
-    )
     private List<SysUser> userList;
 
     /**

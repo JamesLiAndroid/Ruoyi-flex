@@ -34,7 +34,7 @@ mybatis-flex:
 
   datasource:
     # 数据源-1
-    PrimaryDS:
+    ds1:
       # 指定为HikariDataSource
       type: com.zaxxer.hikari.HikariDataSource
       driver-class-name: com.mysql.cj.jdbc.Driver
@@ -44,7 +44,7 @@ mybatis-flex:
 
       hikari:
         #连接池名
-        pool-name: HikariCP-PrimaryDS
+        pool-name: HikariCP-ds1
         #最小空闲连接数
         minimum-idle: 5
         # 空闲连接存活最大时间，默认10分钟
