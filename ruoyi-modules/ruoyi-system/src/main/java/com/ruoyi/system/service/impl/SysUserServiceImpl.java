@@ -93,7 +93,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
             .select(SYS_USER.USER_ID,SYS_USER.TENANT_ID,SYS_USER.DEPT_ID,SYS_USER.NICK_NAME,SYS_USER.USER_NAME,SYS_USER.USER_TYPE,SYS_USER.EMAIL,SYS_USER.AVATAR,SYS_USER.PHONENUMBER,SYS_USER.GENDER,SYS_USER.STATUS,SYS_USER.DEL_FLAG,SYS_USER.LOGIN_IP,SYS_USER.LOGIN_DATE,SYS_USER.CREATE_BY,SYS_USER.CREATE_TIME,SYS_USER.REMARK,SYS_DEPT.DEPT_NAME,SYS_DEPT.LEADER)
             .from(SYS_USER.as("u"))
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
-            .where(SYS_USER.DEL_FLAG.eq("0"));
+            .where(SYS_USER.DEL_FLAG.eq(0));
         if (ObjectUtil.isNotNull(userBo.getUserId())) {
             queryWrapper.and(SYS_USER.USER_ID.eq(userBo.getUserId()));
         }
@@ -139,7 +139,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
                 ))
             .from(SYS_USER.as("u"))
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
-            .where(SYS_USER.DEL_FLAG.eq("0"));
+            .where(SYS_USER.DEL_FLAG.eq(0));
             //.leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.USER_ID.eq(SYS_USER.USER_ID))
             //.leftJoin(SYS_ROLE).as("r").on(SYS_ROLE.ROLE_ID.eq(SYS_USER_ROLE.ROLE_ID));
     }
@@ -198,7 +198,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.USER_ID.eq(SYS_USER.USER_ID))
             .leftJoin(SYS_ROLE).as("r").on(SYS_ROLE.ROLE_ID.eq(SYS_USER_ROLE.ROLE_ID))
-            .where(SYS_USER.DEL_FLAG.eq("0"))
+            .where(SYS_USER.DEL_FLAG.eq(0))
             .and(SYS_ROLE.ROLE_ID.eq(userBo.getRoleId()));
         if (StringUtils.isNotEmpty(userBo.getUserName())) {
             queryWrapper.and(SYS_USER.USER_NAME.like(userBo.getUserName()));
@@ -240,7 +240,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.USER_ID.eq(SYS_USER.USER_ID))
             .leftJoin(SYS_ROLE).as("r").on(SYS_ROLE.ROLE_ID.eq(SYS_USER_ROLE.ROLE_ID))
-            .where(SYS_USER.DEL_FLAG.eq("0"))
+            .where(SYS_USER.DEL_FLAG.eq(0))
             .and(SYS_USER.STATUS.eq("0"))
             .and(SYS_ROLE.ROLE_ID.ne(userBo.getRoleId()).or(SYS_ROLE.ROLE_ID.isNull()))
             .and(SYS_USER.USER_ID.notIn(select(SYS_USER.USER_ID).from(SYS_USER.as("u")).innerJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.USER_ID.eq(SYS_USER.USER_ID).and(SYS_USER_ROLE.ROLE_ID.eq(userBo.getRoleId())))));
@@ -264,7 +264,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     @Override
     public SysUserVo selectUserByUserName(String userName) {
         QueryWrapper queryWrapper = buildOneQueryWrapper();
-        queryWrapper.where(SYS_USER.DEL_FLAG.eq("0"));
+        queryWrapper.where(SYS_USER.DEL_FLAG.eq(0));
         if (StringUtils.isNotEmpty(userName)) {
             queryWrapper.and(SYS_USER.USER_NAME.eq(userName));
         }
@@ -280,7 +280,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     @Override
     public SysUserVo selectUserByEmail(String email) {
         QueryWrapper queryWrapper = buildOneQueryWrapper();
-        queryWrapper.where(SYS_USER.DEL_FLAG.eq("0"));
+        queryWrapper.where(SYS_USER.DEL_FLAG.eq(0));
         if (StringUtils.isNotEmpty(email)) {
             queryWrapper.and(SYS_USER.EMAIL.eq(email));
         }
@@ -318,7 +318,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
             ))
             .from(SYS_USER.as("u"))
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
-            .where(SYS_USER.DEL_FLAG.eq("0"));
+            .where(SYS_USER.DEL_FLAG.eq(0));
         if (ObjectUtil.isNotNull(userId)) {
             queryWrapper.and(SYS_USER.USER_ID.eq(userId));
         }
@@ -365,7 +365,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     public boolean checkUserNameUnique(SysUserBo userBo) {
         Long userId = ObjectUtil.isNull(userBo.getUserId()) ? -1L : userBo.getUserId();
         QueryWrapper queryWrapper = query().where(SYS_USER.USER_NAME.eq(userBo.getUserName()))
-            .and(SYS_USER.DEL_FLAG.eq("0"));
+            .and(SYS_USER.DEL_FLAG.eq(0));
         SysUser info = this.getOne(queryWrapper);
         if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
             return UserConstants.NOT_UNIQUE;
@@ -383,7 +383,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     public boolean checkPhoneUnique(SysUserBo user) {
         Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
         QueryWrapper queryWrapper = query().where(SYS_USER.PHONENUMBER.eq(user.getPhonenumber()))
-            .and(SYS_USER.DEL_FLAG.eq("0"));
+            .and(SYS_USER.DEL_FLAG.eq(0));
         SysUser info = this.getOne(queryWrapper);
         if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
             return UserConstants.NOT_UNIQUE;
@@ -401,7 +401,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     public boolean checkEmailUnique(SysUserBo user) {
         Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
         QueryWrapper queryWrapper = query().where(SYS_USER.EMAIL.eq(user.getEmail()))
-            .and(SYS_USER.DEL_FLAG.eq("0"));
+            .and(SYS_USER.DEL_FLAG.eq(0));
         SysUser info = this.getOne(queryWrapper);
         if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
             return UserConstants.NOT_UNIQUE;
@@ -455,7 +455,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
             .select(QueryMethods.count(SYS_USER.USER_ID))
             .from(SYS_USER)
             .where(SYS_USER.DEPT_ID.eq(deptId))
-            .and(SYS_USER.DEL_FLAG.eq("0"));
+            .and(SYS_USER.DEL_FLAG.eq(0));
 
         int result = userMapper.selectObjectByQueryAs(queryWrapper,Integer.class);
         return result > 0;
@@ -659,7 +659,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         //逻辑删除用户：update sys_user set del_flag = '1' where user_id = #{userId}
         SysUser sysUser = new SysUser();
         sysUser.setUserId(userId);
-        sysUser.setDelFlag("1");
+        sysUser.setDelFlag(1);
         return this.updateById(sysUser);
     }
 
@@ -684,7 +684,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         //逻辑删除：update sys_user set del_flag = '1' where user_id in
         QueryWrapper queryWrapper = query().where(SYS_USER.USER_ID.in(Arrays.asList(userIds)));
         SysUser sysUser = new SysUser();
-        sysUser.setDelFlag("1");
+        sysUser.setDelFlag(1);
         return this.update(sysUser,queryWrapper);
         //return UpdateChain.of(SysUser.class)
 //            .set(SysUser::getDelFlag, "1")
@@ -765,7 +765,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      */
     @Override
     public List<SysUserVo> selectUserListByDept(Long deptId) {
-        QueryWrapper queryWrapper = query().where(SYS_USER.DEPT_ID.eq(deptId)).and(SYS_USER.DEL_FLAG.eq("0"));
+        QueryWrapper queryWrapper = query().where(SYS_USER.DEPT_ID.eq(deptId)).and(SYS_USER.DEL_FLAG.eq(0));
         return this.listAs(queryWrapper,SysUserVo.class);
     }
 }

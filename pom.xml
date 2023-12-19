@@ -21,7 +21,6 @@
         <mybatis-flex.version>1.7.5</mybatis-flex.version>
         <mybatis-spring.version>3.0.3</mybatis-spring.version>
         <satoken.version>1.37.0</satoken.version>
-        <mysql.version>8.0.33</mysql.version>
         <maven-jar-plugin.version>3.1.1</maven-jar-plugin.version>
         <HikariCP.version>5.0.1</HikariCP.version>
         <bitwalker.version>1.21</bitwalker.version>
@@ -177,13 +176,6 @@
                 <groupId>cn.dev33</groupId>
                 <artifactId>sa-token-core</artifactId>
                 <version>${satoken.version}</version>
-            </dependency>
-
-            <!-- Mysql驱动包 -->
-            <dependency>
-                <groupId>mysql</groupId>
-                <artifactId>mysql-connector-java</artifactId>
-                <version>${mysql.version}</version>
             </dependency>
 
             <!-- servlet包 -->

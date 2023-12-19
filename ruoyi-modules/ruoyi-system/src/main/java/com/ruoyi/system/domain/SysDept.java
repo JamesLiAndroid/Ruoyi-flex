@@ -38,7 +38,7 @@ public class SysDept extends BaseEntity
     private String orderNum;
 
     /** 负责人 */
-    private String leader;//TODO:修改为Long类型
+    private String leader;//TODO:修改为Long类型?
 
     /** 联系电话 */
     private String phone;
@@ -49,8 +49,8 @@ public class SysDept extends BaseEntity
     /** 部门状态:0正常,1停用 */
     private String status;
 
-    /** 删除标志（0代表存在 2代表删除） */
-    private String delFlag;
+    /** 删除标志（0代表存在 1代表删除） */
+    private Integer delFlag;
 
     /** 父部门名称 */
     @Column(ignore = true)

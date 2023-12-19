@@ -44,7 +44,7 @@ public interface SysRoleMapper extends BaseMapper<SysRole>
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
             .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
-        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq("0"))
+        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq(0))
             .and(SYS_USER_ROLE.USER_ID.eq(userId));
 
         List<SysRoleVo> userRoles = selectListByQueryAs(queryWrapper, SysRoleVo.class);

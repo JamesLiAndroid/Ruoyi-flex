@@ -77,7 +77,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
             .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
 
-        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq("0"));
+        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq(0));
         if (ObjectUtil.isNotNull(roleBo.getRoleId())) {
             queryWrapper.and(SYS_ROLE.ROLE_ID.eq(roleBo.getRoleId()));
         }
@@ -145,7 +145,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
             .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
-        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq("0"))
+        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq(0))
             .and(SYS_USER_ROLE.USER_ID.eq(userId));
 
         List<SysRoleVo> userRoles = this.listAs(queryWrapper, SysRoleVo.class);
@@ -205,7 +205,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
             .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
-        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq("0"))
+        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq(0))
             .and(SYS_USER_ROLE.USER_ID.eq(userId));
         List<SysRoleVo> perms = this.listAs(queryWrapper, SysRoleVo.class);
         //List<SysRole> perms = roleMapper.selectRolePermissionByUserId(userId);
@@ -272,7 +272,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
     public boolean checkRoleNameUnique(SysRoleBo roleBo) {
         Long roleId = ObjectUtil.isNull(roleBo.getRoleId()) ? -1L : roleBo.getRoleId();
         QueryWrapper queryWrapper = query().where(SYS_ROLE.ROLE_NAME.eq(roleBo.getRoleName()))
-            .and(SYS_ROLE.DEL_FLAG.eq("0"));
+            .and(SYS_ROLE.DEL_FLAG.eq(0));
         SysRole info = this.getOne(queryWrapper);
         if (ObjectUtil.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
             return UserConstants.NOT_UNIQUE;
@@ -290,7 +290,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
     public boolean checkRoleKeyUnique(SysRoleBo roleBo) {
         Long roleId = ObjectUtil.isNull(roleBo.getRoleId()) ? -1L : roleBo.getRoleId();
         QueryWrapper queryWrapper = query().where(SYS_ROLE.ROLE_KEY.eq(roleBo.getRoleKey()))
-            .and(SYS_ROLE.DEL_FLAG.eq("0"));
+            .and(SYS_ROLE.DEL_FLAG.eq(0));
         SysRole info = this.getOne(queryWrapper);
         if (ObjectUtil.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
             return UserConstants.NOT_UNIQUE;
@@ -359,7 +359,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
     @Transactional
     public boolean insertRole(SysRoleBo roleBo) {
         SysRole role = MapstructUtils.convert(roleBo, SysRole.class);
-        role.setDelFlag("0");
+        role.setDelFlag(0);
         role.setDataScope("1");//默认1：全部数据权限
         // 新增角色信息
         boolean inserted = this.save(role);//使用全局配置的雪花算法主键生成器生成ID值
@@ -563,7 +563,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
             .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
-            .where(SYS_ROLE.DEL_FLAG.eq("0"))
+            .where(SYS_ROLE.DEL_FLAG.eq(0))
             .and(SYS_USER.USER_NAME.eq(userName));
         return this.listAs(queryWrapper, SysRoleVo.class);
     }

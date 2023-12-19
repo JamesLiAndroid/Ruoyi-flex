@@ -68,7 +68,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      */
     private QueryWrapper buildQueryWrapper(SysDeptBo deptBo) {
         QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-        queryWrapper.where(SYS_DEPT.DEL_FLAG.eq("0"));
+        queryWrapper.where(SYS_DEPT.DEL_FLAG.eq(0));
 
         if (ObjectUtil.isNotNull(deptBo.getDeptId())) {
             queryWrapper.and(SYS_DEPT.DEPT_ID.eq(deptBo.getDeptId()));
@@ -173,7 +173,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
     @Cacheable(cacheNames = CacheNames.SYS_DEPT, key = "#deptId")
     @Override
     public SysDeptVo selectDeptById(Long deptId) {
-        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq("0"));
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq(0));
         queryWrapper.and(SYS_DEPT.DEPT_ID.eq(deptId));
         return this.getOneAs(queryWrapper, SysDeptVo.class);//TODO:缺少parent_name
     }
@@ -185,7 +185,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      */
     @Override
     public long selectDeptCountByName(String deptName) {
-        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq("0")).and(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq(0)).and(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
         return this.count(queryWrapper);
     }
 
@@ -196,7 +196,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      */
     @Override
     public SysDeptVo selectDeptByName(String deptName) {
-        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq("0")).and(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq(0)).and(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
         return this.getOneAs(queryWrapper,SysDeptVo.class);
     }
 
@@ -212,7 +212,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
             .select(QueryMethods.count(SYS_DEPT.DEPT_ID))
             .from(SYS_DEPT)
             .where(SYS_DEPT.STATUS.eq("0"))
-            .and(SYS_DEPT.DEL_FLAG.eq("0"))
+            .and(SYS_DEPT.DEL_FLAG.eq(0))
             .and(QueryMethods.findInSet(QueryMethods.number(deptId),SYS_DEPT.ANCESTORS).gt(0));
 
         return deptMapper.selectObjectByQueryAs(queryWrapper,Integer.class);
@@ -229,7 +229,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         QueryWrapper queryWrapper = QueryWrapper.create()
             .select(QueryMethods.count(SYS_DEPT.DEPT_ID))
             .from(SYS_DEPT)
-            .where(SYS_DEPT.DEL_FLAG.eq("0"))
+            .where(SYS_DEPT.DEL_FLAG.eq(0))
             .and(SYS_DEPT.PARENT_ID.eq(deptId));
 
         int result = deptMapper.selectObjectByQueryAs(queryWrapper,Integer.class);
@@ -247,7 +247,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
     public boolean checkDeptNameUnique(SysDeptBo dept) {
         Long deptId = ObjectUtil.isNull(dept.getDeptId()) ? -1L : dept.getDeptId();
 
-        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq("0"));
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq(0));
         queryWrapper.and(SYS_DEPT.DEPT_NAME.eq(dept.getDeptName()));
         queryWrapper.and(SYS_DEPT.PARENT_ID.eq(dept.getParentId()));
         SysDeptVo info = this.getOneAs(queryWrapper, SysDeptVo.class);
@@ -295,7 +295,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         }
         SysDept dept = MapstructUtils.convert(deptBo, SysDept.class);
         dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
-        dept.setDelFlag("0");//0 代表存在
+        dept.setDelFlag(0);//0 代表存在
         return this.save(dept);
     }
 
@@ -379,7 +379,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         //update sys_dept set del_flag = '1' where dept_id = #{deptId}
         SysDept sysDept = new SysDept();
         sysDept.setDeptId(deptId);
-        sysDept.setDelFlag("1");
+        sysDept.setDelFlag(1);
         return this.updateById(sysDept);
     }
 
