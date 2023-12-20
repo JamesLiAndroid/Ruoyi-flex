@@ -10,8 +10,7 @@ import com.mybatisflex.spring.service.impl.ServiceImpl;
 /**
  * 系统授权表 服务层实现。
  *
- * @author mybatis-flex-helper automatic generation
- * @since 1.0
+ *  @author dataprince数据小王子
  */
 @Service
 public class SysClientServiceImpl extends ServiceImpl<SysClientMapper, SysClient> implements ISysClientService {

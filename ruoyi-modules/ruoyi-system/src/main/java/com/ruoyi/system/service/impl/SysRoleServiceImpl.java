@@ -26,14 +26,12 @@ import com.ruoyi.system.service.*;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.ruoyi.common.core.annotation.DataScope;
 import com.ruoyi.common.core.constant.UserConstants;
 import com.ruoyi.common.core.exception.ServiceException;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
 
 import static com.ruoyi.system.domain.table.SysDeptTableDef.SYS_DEPT;
-import static com.ruoyi.system.domain.table.SysRoleMenuTableDef.SYS_ROLE_MENU;
 import static com.ruoyi.system.domain.table.SysRoleTableDef.SYS_ROLE;
 import static com.ruoyi.system.domain.table.SysUserRoleTableDef.SYS_USER_ROLE;
 import static com.ruoyi.system.domain.table.SysUserTableDef.SYS_USER;
@@ -42,6 +40,7 @@ import static com.ruoyi.system.domain.table.SysUserTableDef.SYS_USER;
  * 角色 业务层处理
  *
  * @author ruoyi
+ *  @author dataprince数据小王子
  */
 @Service
 public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> implements ISysRoleService {

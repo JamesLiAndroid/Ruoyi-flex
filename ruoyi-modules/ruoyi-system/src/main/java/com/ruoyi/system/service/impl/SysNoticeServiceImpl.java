@@ -25,7 +25,8 @@ import static com.ruoyi.system.domain.table.SysNoticeTableDef.SYS_NOTICE;
 /**
  * 公告 服务层实现
  *
- * @author 数据小王子
+ * @author ruoyi
+ * @author dataprince数据小王子
  */
 @Service
 public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNotice> implements ISysNoticeService {

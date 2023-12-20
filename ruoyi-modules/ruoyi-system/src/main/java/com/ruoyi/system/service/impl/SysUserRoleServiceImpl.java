@@ -18,6 +18,7 @@ import static com.ruoyi.system.domain.table.SysUserRoleTableDef.SYS_USER_ROLE;
 /**
  * SysUserRoleService实现类
  *
+ * @author ruoyi
  * @author dataprince数据小王子
  */
 @Service

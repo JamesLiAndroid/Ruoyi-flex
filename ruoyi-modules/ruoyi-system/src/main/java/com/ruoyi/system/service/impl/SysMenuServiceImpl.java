@@ -44,6 +44,7 @@ import static com.ruoyi.system.domain.table.SysUserTableDef.SYS_USER;
  * 菜单 业务层处理
  *
  * @author ruoyi
+ * @author dataprince数据小王子
  */
 @Service
 public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> implements ISysMenuService {

@@ -31,6 +31,7 @@ import static com.ruoyi.system.domain.table.SysOperLogTableDef.SYS_OPER_LOG;
  * 操作日志 服务层处理
  *
  * @author ruoyi
+ * @author dataprince数据小王子
  */
 @Service
 public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, SysOperLog> implements ISysOperLogService

@@ -16,6 +16,7 @@ import static com.ruoyi.system.domain.table.SysUserPostTableDef.SYS_USER_POST;
 /**
  * ruoyi-flex
  *
+ * @author ruoyi
  * @author dataprince数据小王子
  */
 @Service

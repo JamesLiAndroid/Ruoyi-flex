@@ -39,6 +39,7 @@ import static com.ruoyi.system.domain.table.SysLogininforTableDef.SYS_LOGININFOR
  * 系统访问日志情况信息 服务层处理
  *
  * @author ruoyi
+ * @author dataprince数据小王子
  */
 @RequiredArgsConstructor
 @Slf4j

@@ -1,3 +1,4 @@
+--V4.1.8升级到V4.2.0：
 -- sys_menu菜单表结构修改、去掉主键自增
 ALTER TABLE `sys_menu`
 	CHANGE COLUMN `menu_id` `menu_id` BIGINT(19) NOT NULL COMMENT '菜单ID' FIRST,
