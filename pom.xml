@@ -13,7 +13,7 @@
     <description>Ruoyi-Flex管理系统</description>
 
     <properties>
-        <revision>4.2.0</revision>
+        <revision>5.0.0-SNAPSHOT</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>21</java.version>
@@ -47,7 +47,7 @@
         <redisson.version>3.25.1</redisson.version>
         <lock4j.version>2.2.4</lock4j.version>
         <alibaba-ttl.version>2.14.3</alibaba-ttl.version>
-        <spring-boot-admin.version>3.1.6</spring-boot-admin.version>
+        <spring-boot-admin.version>3.1.7</spring-boot-admin.version>
         <powerjob.version>4.3.6</powerjob.version>
         <!-- 离线IP地址定位库 -->
         <ip2region.version>2.7.0</ip2region.version>
@@ -122,10 +122,10 @@
                 <scope>test</scope>
             </dependency>
 
-            <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-jdbc</artifactId>
-            </dependency>
+<!--            <dependency>-->
+<!--                <groupId>org.springframework.boot</groupId>-->
+<!--                <artifactId>spring-boot-starter-jdbc</artifactId>-->
+<!--            </dependency>-->
 
             <!-- 数据库连接池-->
             <dependency>
