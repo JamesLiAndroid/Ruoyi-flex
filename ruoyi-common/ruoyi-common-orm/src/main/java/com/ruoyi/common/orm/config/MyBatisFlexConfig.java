@@ -27,7 +27,7 @@ import org.springframework.context.annotation.Configuration;
  * @author dataprince数据小王子
  */
 @Configuration
-@MapperScan("${mybatis-flex.mapperPackage}")
+@MapperScan("${mybatis-flex.mapper-package}")
 public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCustomizer {
 
     private static final Logger logger = LoggerFactory.getLogger("mybatis-flex-sql");
@@ -54,30 +54,15 @@ public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCu
      */
     @Override
     public void customize(FlexGlobalConfig globalConfig) {
-        //统一设置数据库表主键为雪花算法
-        FlexGlobalConfig.KeyConfig keyConfig = new FlexGlobalConfig.KeyConfig();
-        keyConfig.setKeyType(KeyType.Generator);
-        keyConfig.setValue(KeyGenerators.snowFlakeId);
-        keyConfig.setBefore(true);
-        globalConfig.setKeyConfig(keyConfig);
-
         // 注册全局数据填充监听器
         globalConfig.registerInsertListener(new EntityInsertListener(), BaseEntity.class);
         globalConfig.registerUpdateListener(new EntityUpdateListener(), BaseEntity.class);
-
-        //全局配置逻辑删除字段
-        globalConfig.setLogicDeleteColumn("del_flag");
-
-        //全局配置乐观锁字段
-        globalConfig.setVersionColumn("version");
 
         // 开启审计功能
         AuditManager.setAuditEnable(true);
 //        AuditManager.setMessageFactory(new AuditMessageFactory());
         // 设置 SQL 审计收集器
         AuditManager.setMessageCollector(new ConsoleMessageCollector());
-
-
     }
 
     //TODO:动态表名
