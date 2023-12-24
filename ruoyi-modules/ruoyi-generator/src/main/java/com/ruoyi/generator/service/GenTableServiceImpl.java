@@ -54,9 +54,11 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
 {
     @Resource
     private GenTableMapper genTableMapper;
-
     @Resource
     private GenTableColumnMapper genTableColumnMapper;
+
+    @Resource
+    private IGenTableColumnService genTableColumnService;
 
     @Override
     public QueryWrapper query() {
@@ -238,6 +240,9 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
         Map<String, String> dataMap = new LinkedHashMap<>();
         // 查询表信息
         GenTable table = selectGenTableById(tableId);
+        List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(tableId);
+        table.setColumns(list);
+
         //设置生成的sys_menu6条记录的主键值
         setMenuIds(table);
         // 设置主子表信息
@@ -287,6 +292,8 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
     {
         // 查询表信息
         GenTable table = genTableMapper.selectGenTableByName(tableName);
+        List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(table.getTableId());
+        table.setColumns(list);
         // 设置主子表信息
         setSubTable(table);
         //设置生成的sys_menu6条记录的主键值
@@ -402,6 +409,8 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
     {
         // 查询表信息
         GenTable table = genTableMapper.selectGenTableByName(tableName);
+        List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(table.getTableId());
+        table.setColumns(list);
         // 设置主子表信息
         setSubTable(table);
         //设置生成的sys_menu6条记录的主键值

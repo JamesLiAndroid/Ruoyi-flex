@@ -67,23 +67,13 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      * @return 查询条件
      */
     private QueryWrapper buildQueryWrapper(SysDeptBo deptBo) {
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-        queryWrapper.where(SYS_DEPT.DEL_FLAG.eq(0));
-
-        if (ObjectUtil.isNotNull(deptBo.getDeptId())) {
-            queryWrapper.and(SYS_DEPT.DEPT_ID.eq(deptBo.getDeptId()));
-        }
-        if (ObjectUtil.isNotNull(deptBo.getParentId())) {
-            queryWrapper.and(SYS_DEPT.PARENT_ID.eq(deptBo.getParentId()));
-        }
-        if (StringUtils.isNotNull(deptBo.getDeptName())) {
-            queryWrapper.and(SYS_DEPT.DEPT_NAME.like(deptBo.getDeptName()));
-        }
-        if (StringUtils.isNotNull(deptBo.getStatus())) {
-            queryWrapper.and(SYS_DEPT.STATUS.eq(deptBo.getStatus()));
-        }
-        queryWrapper.orderBy(SYS_DEPT.PARENT_ID.asc(),SYS_DEPT.ORDER_NUM.asc());
-
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            //where(SYS_DEPT.DEL_FLAG.eq(0));//逻辑删除字段，mybatis-flex会自动添加该条件
+            .and(SYS_DEPT.DEPT_ID.eq(deptBo.getDeptId()))
+            .and(SYS_DEPT.PARENT_ID.eq(deptBo.getParentId()))
+            .and(SYS_DEPT.DEPT_NAME.like(deptBo.getDeptName()))
+            .and(SYS_DEPT.STATUS.eq(deptBo.getStatus()))
+            .orderBy(SYS_DEPT.PARENT_ID.asc(), SYS_DEPT.ORDER_NUM.asc());
         return queryWrapper;
     }
 
@@ -155,10 +145,10 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
             .leftJoin(SYS_ROLE_DEPT).as("rd").on(SYS_ROLE_DEPT.DEPT_ID.eq(SYS_DEPT.DEPT_ID))
             .where(SYS_ROLE_DEPT.ROLE_ID.eq(roleId));
         //部门树选择项是否关联显示
-        if(ObjectUtil.isNotNull(role.getDeptCheckStrictly()) && role.getDeptCheckStrictly().equals(true)) {
+        if (ObjectUtil.isNotNull(role.getDeptCheckStrictly()) && role.getDeptCheckStrictly().equals(true)) {
             queryWrapper.and(SYS_DEPT.DEPT_ID.notIn(select(SYS_DEPT.PARENT_ID).from(SYS_DEPT).innerJoin(SYS_ROLE_DEPT).on(SYS_ROLE_DEPT.DEPT_ID.eq(SYS_DEPT.DEPT_ID).and(SYS_ROLE_DEPT.ROLE_ID.eq(roleId)))));
         }
-        queryWrapper.orderBy(SYS_DEPT.PARENT_ID.asc(),SYS_DEPT.ORDER_NUM.asc());
+        queryWrapper.orderBy(SYS_DEPT.PARENT_ID.asc(), SYS_DEPT.ORDER_NUM.asc());
 
 
         return this.listAs(queryWrapper, Long.class);
@@ -173,31 +163,32 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
     @Cacheable(cacheNames = CacheNames.SYS_DEPT, key = "#deptId")
     @Override
     public SysDeptVo selectDeptById(Long deptId) {
-        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq(0));
-        queryWrapper.and(SYS_DEPT.DEPT_ID.eq(deptId));
-        return this.getOneAs(queryWrapper, SysDeptVo.class);//TODO:缺少parent_name
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEPT_ID.eq(deptId));
+        return this.getOneAs(queryWrapper, SysDeptVo.class);
     }
 
     /**
      * 根据 部门名称 查询记录数量
+     *
      * @param deptName 部门名称
      * @return 记录数量
      */
     @Override
     public long selectDeptCountByName(String deptName) {
-        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq(0)).and(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
         return this.count(queryWrapper);
     }
 
     /**
      * 根据 部门名称 查询部门信息
+     *
      * @param deptName 部门名称
      * @return 部门信息
      */
     @Override
     public SysDeptVo selectDeptByName(String deptName) {
-        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq(0)).and(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
-        return this.getOneAs(queryWrapper,SysDeptVo.class);
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEPT_NAME.eq(deptName)).and(SYS_DEPT.STATUS.eq("0"));
+        return this.getOneAs(queryWrapper, SysDeptVo.class);
     }
 
     /**
@@ -212,10 +203,9 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
             .select(QueryMethods.count(SYS_DEPT.DEPT_ID))
             .from(SYS_DEPT)
             .where(SYS_DEPT.STATUS.eq("0"))
-            .and(SYS_DEPT.DEL_FLAG.eq(0))
-            .and(QueryMethods.findInSet(QueryMethods.number(deptId),SYS_DEPT.ANCESTORS).gt(0));
+            .and(QueryMethods.findInSet(QueryMethods.number(deptId), SYS_DEPT.ANCESTORS).gt(0));
 
-        return deptMapper.selectObjectByQueryAs(queryWrapper,Integer.class);
+        return deptMapper.selectObjectByQueryAs(queryWrapper, Integer.class);
     }
 
     /**
@@ -229,10 +219,9 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         QueryWrapper queryWrapper = QueryWrapper.create()
             .select(QueryMethods.count(SYS_DEPT.DEPT_ID))
             .from(SYS_DEPT)
-            .where(SYS_DEPT.DEL_FLAG.eq(0))
             .and(SYS_DEPT.PARENT_ID.eq(deptId));
 
-        int result = deptMapper.selectObjectByQueryAs(queryWrapper,Integer.class);
+        int result = deptMapper.selectObjectByQueryAs(queryWrapper, Integer.class);
         return result > 0;
     }
 
@@ -247,8 +236,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
     public boolean checkDeptNameUnique(SysDeptBo dept) {
         Long deptId = ObjectUtil.isNull(dept.getDeptId()) ? -1L : dept.getDeptId();
 
-        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEL_FLAG.eq(0));
-        queryWrapper.and(SYS_DEPT.DEPT_NAME.eq(dept.getDeptName()));
+        QueryWrapper queryWrapper = query().where(SYS_DEPT.DEPT_NAME.eq(dept.getDeptName()));
         queryWrapper.and(SYS_DEPT.PARENT_ID.eq(dept.getParentId()));
         SysDeptVo info = this.getOneAs(queryWrapper, SysDeptVo.class);
 
@@ -354,7 +342,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         //select * from sys_dept where find_in_set(#{deptId}, ancestors)
         QueryWrapper queryWrapper = QueryWrapper.create()
             .from(SYS_DEPT)
-            .where(QueryMethods.findInSet(QueryMethods.number(deptId),SYS_DEPT.ANCESTORS).gt(0));
+            .where(QueryMethods.findInSet(QueryMethods.number(deptId), SYS_DEPT.ANCESTORS).gt(0));
 
         List<SysDeptVo> children = this.listAs(queryWrapper, SysDeptVo.class);
 

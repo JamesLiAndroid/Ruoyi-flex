@@ -5,12 +5,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.utils.MapstructUtils;
-import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.ip.AddressUtils;
 import com.ruoyi.common.log.event.OperLogEvent;
 import com.ruoyi.common.orm.core.page.PageQuery;
@@ -34,8 +31,7 @@ import static com.ruoyi.system.domain.table.SysOperLogTableDef.SYS_OPER_LOG;
  * @author dataprince数据小王子
  */
 @Service
-public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, SysOperLog> implements ISysOperLogService
-{
+public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, SysOperLog> implements ISysOperLogService {
     @Override
     public QueryWrapper query() {
         return super.query().from(SYS_OPER_LOG);
@@ -61,8 +57,7 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
      * @param operLogBo 操作日志对象
      */
     @Override
-    public void insertOperlog(SysOperLogBo operLogBo)
-    {
+    public void insertOperlog(SysOperLogBo operLogBo) {
         SysOperLog operLog = MapstructUtils.convert(operLogBo, SysOperLog.class);
         operLog.setOperTime(new Date());
         this.save(operLog);
@@ -75,36 +70,15 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
      * @return 查询条件
      */
     private QueryWrapper buildQueryWrapper(SysOperLogBo operLogBo) {
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-
-        if (StringUtils.isNotEmpty(operLogBo.getTitle())) {
-            queryWrapper.and(SYS_OPER_LOG.TITLE.like(operLogBo.getTitle()));
-        }
-        if (ObjectUtil.isNotEmpty(operLogBo.getBusinessType())) {
-            queryWrapper.and(SYS_OPER_LOG.BUSINESS_TYPE.eq(operLogBo.getBusinessType()));
-        }
-        if (ArrayUtil.isNotEmpty(operLogBo.getBusinessTypes())) {
-            queryWrapper.and(SYS_OPER_LOG.BUSINESS_TYPE.in(Arrays.asList(operLogBo.getBusinessTypes())));
-        }
-
-        if (StringUtils.isNotNull(operLogBo.getStatus())) {
-            queryWrapper.and(SYS_OPER_LOG.STATUS.eq(operLogBo.getStatus()));
-        }
-
-        if (StringUtils.isNotNull(operLogBo.getOperName())) {
-            queryWrapper.and(SYS_OPER_LOG.OPER_NAME.eq(operLogBo.getOperName()));
-        }
-
-        if (StringUtils.isNotEmpty(operLogBo.getOperIp())) {
-            queryWrapper.and(SYS_OPER_LOG.OPER_IP.like(operLogBo.getOperIp()));
-        }
-
-        Map<String, Object> params = operLogBo.getParams();
-        if (params.get("beginTime") != null && params.get("endTime") != null) {
-            queryWrapper.and(SYS_OPER_LOG.OPER_TIME.between(params.get("beginTime"), params.get("endTime")));
-        }
-        queryWrapper.orderBy(SYS_OPER_LOG.OPER_ID.desc());
-
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .and(SYS_OPER_LOG.TITLE.like(operLogBo.getTitle()))
+            .and(SYS_OPER_LOG.BUSINESS_TYPE.eq(operLogBo.getBusinessType()))
+            .and(SYS_OPER_LOG.BUSINESS_TYPE.in(Arrays.asList(operLogBo.getBusinessTypes())))
+            .and(SYS_OPER_LOG.STATUS.eq(operLogBo.getStatus()))
+            .and(SYS_OPER_LOG.OPER_NAME.eq(operLogBo.getOperName()))
+            .and(SYS_OPER_LOG.OPER_IP.like(operLogBo.getOperIp()))
+            .and(SYS_OPER_LOG.OPER_TIME.between(operLogBo.getParams().get("beginTime"), operLogBo.getParams().get("endTime")))
+            .orderBy(SYS_OPER_LOG.OPER_ID.desc());
         return queryWrapper;
     }
 
@@ -115,8 +89,7 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
      * @return 操作日志集合
      */
     @Override
-    public List<SysOperLogVo> selectOperLogList(SysOperLogBo operLogBo)
-    {
+    public List<SysOperLogVo> selectOperLogList(SysOperLogBo operLogBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(operLogBo);
         return this.listAs(queryWrapper, SysOperLogVo.class);
     }
@@ -137,12 +110,12 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
     /**
      * 批量删除系统操作日志
      * delete from sys_oper_log where oper_id in
+     *
      * @param operIds 需要删除的操作日志ID
      * @return 结果:true 删除成功，false 删除失败。
      */
     @Override
-    public boolean deleteOperLogByIds(Long[] operIds)
-    {
+    public boolean deleteOperLogByIds(Long[] operIds) {
         return this.removeByIds(Arrays.asList(operIds));
     }
 
@@ -153,8 +126,7 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
      * @return 操作日志对象
      */
     @Override
-    public SysOperLogVo selectOperLogById(Long operId)
-    {
+    public SysOperLogVo selectOperLogById(Long operId) {
         QueryWrapper queryWrapper = query();
         queryWrapper.where(SYS_OPER_LOG.OPER_ID.eq(operId));
         return this.getOneAs(queryWrapper, SysOperLogVo.class);
@@ -165,8 +137,7 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
      * delete from sys_oper_log where oper_id>0
      */
     @Override
-    public boolean cleanOperLog()
-    {
+    public boolean cleanOperLog() {
         QueryWrapper queryWrapper = query().from(SYS_OPER_LOG).where(SYS_OPER_LOG.OPER_ID.gt(0));
         return this.remove(queryWrapper);
     }

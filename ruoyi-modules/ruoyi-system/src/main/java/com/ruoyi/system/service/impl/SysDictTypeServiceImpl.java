@@ -45,8 +45,7 @@ import static com.ruoyi.system.domain.table.SysDictTypeTableDef.SYS_DICT_TYPE;
  * @author dataprince数据小王子
  */
 @Service
-public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, SysDictType> implements ISysDictTypeService, DictService
-{
+public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, SysDictType> implements ISysDictTypeService, DictService {
     @Resource
     private ISysDictDataService sysDictDataService;
 
@@ -57,25 +56,16 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
 
     /**
      * 构造查询条件
+     *
      * @param dictTypeBo
      * @return QueryWrapper
      */
 
-    private QueryWrapper buildQueryWrapper(SysDictTypeBo dictTypeBo){
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-        if (StringUtils.isNotEmpty(dictTypeBo.getDictName())) {
-            queryWrapper.and(SYS_DICT_TYPE.DICT_NAME.like(dictTypeBo.getDictName()));
-        }
-        if (StringUtils.isNotEmpty(dictTypeBo.getDictType())) {
-            queryWrapper.and(SYS_DICT_TYPE.DICT_TYPE.eq(dictTypeBo.getDictType()));
-        }
-        if (StringUtils.isNotEmpty((String) dictTypeBo.getParams().get("beginTime")) ) {
-            queryWrapper.and(SYS_DICT_TYPE.CREATE_TIME.ge(dictTypeBo.getParams().get("beginTime")));
-        }
-        if (StringUtils.isNotEmpty((String) dictTypeBo.getParams().get("endTime")) ) {
-            queryWrapper.and(SYS_DICT_TYPE.CREATE_TIME.le(dictTypeBo.getParams().get("endTime")));
-        }
-
+    private QueryWrapper buildQueryWrapper(SysDictTypeBo dictTypeBo) {
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .and(SYS_DICT_TYPE.DICT_NAME.like(dictTypeBo.getDictName()))
+            .and(SYS_DICT_TYPE.DICT_TYPE.eq(dictTypeBo.getDictType()))
+            .and(SYS_DICT_TYPE.CREATE_TIME.between(dictTypeBo.getParams().get("beginTime"), dictTypeBo.getParams().get("endTime")));
         return queryWrapper;
     }
 
@@ -86,8 +76,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
      * @return 字典类型集合信息
      */
     @Override
-    public List<SysDictTypeVo> selectDictTypeList(SysDictTypeBo dictTypeBo)
-    {
+    public List<SysDictTypeVo> selectDictTypeList(SysDictTypeBo dictTypeBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(dictTypeBo);
 
         return this.listAs(queryWrapper, SysDictTypeVo.class);
@@ -112,8 +101,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
      * @return 字典类型集合信息
      */
     @Override
-    public List<SysDictTypeVo> selectDictTypeAll()
-    {
+    public List<SysDictTypeVo> selectDictTypeAll() {
         return this.listAs(query(), SysDictTypeVo.class);
     }
 
@@ -125,11 +113,9 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
      */
     @Cacheable(cacheNames = CacheNames.SYS_DICT, key = "#dictType")
     @Override
-    public List<SysDictDataVo> selectDictDataByType(String dictType)
-    {
+    public List<SysDictDataVo> selectDictDataByType(String dictType) {
         List<SysDictDataVo> lists = sysDictDataService.selectDictDataByType(dictType);
-        if (StringUtils.isNotEmpty(lists))
-        {
+        if (StringUtils.isNotEmpty(lists)) {
             return lists;
         }
         return null;
@@ -142,9 +128,8 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
      * @return 字典类型
      */
     @Override
-    public SysDictTypeVo selectDictTypeById(Long dictId)
-    {
-        return this.getOneAs(query().where(SYS_DICT_TYPE.DICT_ID.eq(dictId)),SysDictTypeVo.class);
+    public SysDictTypeVo selectDictTypeById(Long dictId) {
+        return this.getOneAs(query().where(SYS_DICT_TYPE.DICT_ID.eq(dictId)), SysDictTypeVo.class);
     }
 
     /**
@@ -154,26 +139,22 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
      * @return 字典类型
      */
     @Override
-    public SysDictTypeVo selectDictTypeByType(String dictType)
-    {
-        return this.getOneAs(query().where(SYS_DICT_TYPE.DICT_TYPE.eq(dictType)),SysDictTypeVo.class);
+    public SysDictTypeVo selectDictTypeByType(String dictType) {
+        return this.getOneAs(query().where(SYS_DICT_TYPE.DICT_TYPE.eq(dictType)), SysDictTypeVo.class);
     }
 
     /**
      * 批量删除字典类型信息
      *
      * @param dictIds 需要删除的字典ID
-     * @return  true 删除成功，false 删除失败。
+     * @return true 删除成功，false 删除失败。
      */
     @Override
     @Transactional
-    public boolean deleteDictTypeByIds(Long[] dictIds)
-    {
-        for (Long dictId : dictIds)
-        {
+    public boolean deleteDictTypeByIds(Long[] dictIds) {
+        for (Long dictId : dictIds) {
             SysDictTypeVo dictType = selectDictTypeById(dictId);
-            if (sysDictDataService.countDictDataByType(dictType.getDictType()) > 0)
-            {
+            if (sysDictDataService.countDictDataByType(dictType.getDictType()) > 0) {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", dictType.getDictName()));
             }
             CacheUtils.evict(CacheNames.SYS_DICT, dictType.getDictType());
@@ -185,8 +166,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
      * 重置字典缓存数据
      */
     @Override
-    public void resetDictCache()
-    {
+    public void resetDictCache() {
         CacheUtils.clear(CacheNames.SYS_DICT);
     }
 
@@ -198,12 +178,10 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
      */
     @CachePut(cacheNames = CacheNames.SYS_DICT, key = "#sysDictTypeBo.dictType")
     @Override
-    public List<SysDictDataVo> insertDictType(SysDictTypeBo sysDictTypeBo)
-    {
+    public List<SysDictDataVo> insertDictType(SysDictTypeBo sysDictTypeBo) {
         SysDictType dict = MapstructUtils.convert(sysDictTypeBo, SysDictType.class);
         boolean saved = this.save(dict);
-        if (saved)
-        {
+        if (saved) {
             // 新增 type 下无 data 数据 返回空防止缓存穿透
             return new ArrayList<>();
         }
@@ -219,8 +197,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
     @CachePut(cacheNames = CacheNames.SYS_DICT, key = "#dictTypeBo.dictType")
     @Override
     @Transactional
-    public List<SysDictDataVo> updateDictType(SysDictTypeBo dictTypeBo)
-    {
+    public List<SysDictDataVo> updateDictType(SysDictTypeBo dictTypeBo) {
         SysDictType dict = MapstructUtils.convert(dictTypeBo, SysDictType.class);
         SysDictTypeVo oldDict = selectDictTypeById(dict.getDictId());
         if (!oldDict.getDictType().equals(dict.getDictType())) {
@@ -228,8 +205,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
         }
 
         boolean updated = this.updateById(dict);
-        if (updated)
-        {
+        if (updated) {
             CacheUtils.evict(CacheNames.SYS_DICT, oldDict.getDictType());
             return sysDictDataService.selectDictDataByType(dict.getDictType());
         }
@@ -243,12 +219,10 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeMapper, S
      * @return 结果
      */
     @Override
-    public boolean checkDictTypeUnique(SysDictTypeBo dictTypeBo)
-    {
+    public boolean checkDictTypeUnique(SysDictTypeBo dictTypeBo) {
         Long dictId = StringUtils.isNull(dictTypeBo.getDictId()) ? -1L : dictTypeBo.getDictId();
         SysDictType dictType = this.getOne(query().where(SYS_DICT_TYPE.DICT_TYPE.eq(dictTypeBo.getDictType())));
-        if (StringUtils.isNotNull(dictType) && dictType.getDictId().longValue() != dictId.longValue())
-        {
+        if (StringUtils.isNotNull(dictType) && dictType.getDictId().longValue() != dictId.longValue()) {
             return UserConstants.NOT_UNIQUE;
         }
         return UserConstants.UNIQUE;

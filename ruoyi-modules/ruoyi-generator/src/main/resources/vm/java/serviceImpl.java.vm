@@ -57,32 +57,21 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
 
     private QueryWrapper buildQueryWrapper(${ClassName}Bo ${className}Bo) {
         QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-
 #foreach($column in $columns)
-    #if($column.query)
-        #set($queryType=$column.queryType)
-        #set($javaField=$column.javaField)
-        #set($javaType=$column.javaType)
-        #set($columnName=$column.columnName)
-        #set($capitalColumnName=$column.columnName.toUpperCase())
-        #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
-        #set($mpMethod=$column.queryType.toLowerCase())
-        #if($queryType != 'BETWEEN')
-            #if($javaType == 'String')
-                #set($condition='StringUtils.isNotBlank('+${className}+'Bo.get'+$AttrName+'())')
-            #else
-                #set($condition=${className}+'Bo.get'+$AttrName+'() != null')
-            #end
-            if ($condition) {
-                queryWrapper.and(${CapitalUnderScoreClassName}.${capitalColumnName}.$mpMethod(${className}Bo.get$AttrName()));
-            }
-        #else
-            Map<String, Object> params = ${className}Bo.getParams();
-            if (params.get("begin$AttrName") != null && params.get("end$AttrName") != null) {
-                queryWrapper.and(${CapitalUnderScoreClassName}.${capitalColumnName}.$mpMethod(params.get("begin$AttrName"), params.get("end$AttrName")));
-            }
-        #end
+#if($column.query)
+    #set($queryType=$column.queryType)
+    #set($javaField=$column.javaField)
+    #set($javaType=$column.javaType)
+    #set($columnName=$column.columnName)
+    #set($capitalColumnName=$column.columnName.toUpperCase())
+    #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+    #set($mpMethod=$column.queryType.toLowerCase())
+    #if($queryType != 'BETWEEN')
+        queryWrapper.and(${CapitalUnderScoreClassName}.${capitalColumnName}.$mpMethod(${className}Bo.get$AttrName()));
+    #else
+        queryWrapper.and(${CapitalUnderScoreClassName}.${capitalColumnName}.$mpMethod(${className}Bo.getParams().get("begin$AttrName"), ${className}Bo.getParams().get("end$AttrName")));
     #end
+#end
 #end
 
         return queryWrapper;

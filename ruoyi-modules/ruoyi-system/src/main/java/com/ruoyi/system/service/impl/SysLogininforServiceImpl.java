@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
 import com.mybatisflex.core.paginate.Page;
@@ -44,8 +43,7 @@ import static com.ruoyi.system.domain.table.SysLogininforTableDef.SYS_LOGININFOR
 @RequiredArgsConstructor
 @Slf4j
 @Service
-public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMapper, SysLogininfor> implements ISysLogininforService
-{
+public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMapper, SysLogininfor> implements ISysLogininforService {
 
     @Override
     public QueryWrapper query() {
@@ -109,8 +107,7 @@ public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMappe
      * @param logininforBo 访问日志对象
      */
     @Override
-    public void insertLogininfor(SysLogininforBo logininforBo)
-    {
+    public void insertLogininfor(SysLogininforBo logininforBo) {
         SysLogininfor logininfor = MapstructUtils.convert(logininforBo, SysLogininfor.class);
         logininfor.setLoginTime(new Date());
         this.save(logininfor);
@@ -124,24 +121,13 @@ public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMappe
      */
     private QueryWrapper buildQueryWrapper(SysLogininforBo logininforBo) {
         QueryWrapper queryWrapper = QueryWrapper.create()
-            .select(SYS_LOGININFOR.INFO_ID,SYS_LOGININFOR.USER_NAME,SYS_LOGININFOR.IPADDR,SYS_LOGININFOR.LOGIN_LOCATION,SYS_LOGININFOR.BROWSER,SYS_LOGININFOR.OS,SYS_LOGININFOR.STATUS,SYS_LOGININFOR.MSG,SYS_LOGININFOR.LOGIN_TIME)
-            .from(SYS_LOGININFOR);
-
-        if (StringUtils.isNotEmpty(logininforBo.getIpaddr())) {
-            queryWrapper.and(SYS_LOGININFOR.IPADDR.like(logininforBo.getIpaddr()));
-        }
-        if (StringUtils.isNotEmpty(logininforBo.getStatus())) {
-            queryWrapper.and(SYS_LOGININFOR.STATUS.eq(logininforBo.getStatus()));
-        }
-        if (ObjectUtil.isNotNull(logininforBo.getUserName())) {
-            queryWrapper.and(SYS_LOGININFOR.USER_NAME.like(logininforBo.getUserName()));
-        }
-        Map<String, Object> params = logininforBo.getParams();
-        if (params.get("beginTime") != null && params.get("endTime") != null) {
-            queryWrapper.and(SYS_LOGININFOR.LOGIN_TIME.between(params.get("beginTime"), params.get("endTime")));
-        }
-        queryWrapper.orderBy(SYS_LOGININFOR.INFO_ID.desc());
-
+            .select(SYS_LOGININFOR.INFO_ID, SYS_LOGININFOR.USER_NAME, SYS_LOGININFOR.IPADDR, SYS_LOGININFOR.LOGIN_LOCATION, SYS_LOGININFOR.BROWSER, SYS_LOGININFOR.OS, SYS_LOGININFOR.STATUS, SYS_LOGININFOR.MSG, SYS_LOGININFOR.LOGIN_TIME)
+            .from(SYS_LOGININFOR)
+            .and(SYS_LOGININFOR.IPADDR.like(logininforBo.getIpaddr()))
+            .and(SYS_LOGININFOR.STATUS.eq(logininforBo.getStatus()))
+            .and(SYS_LOGININFOR.USER_NAME.like(logininforBo.getUserName()))
+            .and(SYS_LOGININFOR.LOGIN_TIME.between(logininforBo.getParams().get("beginTime"), logininforBo.getParams().get("endTime")))
+            .orderBy(SYS_LOGININFOR.INFO_ID.desc());
         return queryWrapper;
     }
 
@@ -152,8 +138,7 @@ public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMappe
      * @return 登录记录集合
      */
     @Override
-    public List<SysLogininforVo> selectLogininforList(SysLogininforBo logininforBo)
-    {
+    public List<SysLogininforVo> selectLogininforList(SysLogininforBo logininforBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(logininforBo);
         return this.listAs(queryWrapper, SysLogininforVo.class);
     }
@@ -174,24 +159,23 @@ public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMappe
     /**
      * 批量删除系统登录日志
      * delete from sys_logininfor where info_id in
+     *
      * @param infoIds 需要删除的登录日志ID
      * @return 结果:true 删除成功，false 删除失败
      */
     @Override
     @Transactional
-    public boolean deleteLogininforByIds(Long[] infoIds)
-    {
+    public boolean deleteLogininforByIds(Long[] infoIds) {
         return this.removeByIds(Arrays.asList(infoIds));
     }
 
     /**
      * 清空系统登录日志
-     *  delete from sys_logininfor where info_id>0
-     *  返回结果：true 删除成功，false 删除失败
+     * delete from sys_logininfor where info_id>0
+     * 返回结果：true 删除成功，false 删除失败
      */
     @Override
-    public boolean cleanLogininfor()
-    {
+    public boolean cleanLogininfor() {
         QueryWrapper queryWrapper = query().from(SYS_LOGININFOR).where(SYS_LOGININFOR.INFO_ID.gt(0));
         return this.remove(queryWrapper);
     }

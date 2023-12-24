@@ -33,8 +33,7 @@ import static com.ruoyi.system.domain.table.SysUserTableDef.SYS_USER;
  * @author dataprince数据小王子
  */
 @Service
-public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> implements ISysPostService
-{
+public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> implements ISysPostService {
     @Resource
     private ISysUserPostService userPostService;
 
@@ -45,22 +44,15 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
 
     /**
      * 根据postBo构建QueryWrapper查询条件
+     *
      * @param postBo
      * @return 查询条件
      */
     private QueryWrapper buildQueryWrapper(SysPostBo postBo) {
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-
-        if (StringUtils.isNotEmpty(postBo.getPostCode())) {
-            queryWrapper.and(SYS_POST.POST_CODE.like(postBo.getPostCode()));
-        }
-        if (StringUtils.isNotEmpty(postBo.getStatus())) {
-            queryWrapper.and(SYS_POST.STATUS.eq(postBo.getStatus()));
-        }
-        if (StringUtils.isNotEmpty(postBo.getPostName())) {
-            queryWrapper.and(SYS_POST.POST_NAME.like(postBo.getPostName()));
-        }
-
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .and(SYS_POST.POST_CODE.like(postBo.getPostCode()))
+            .and(SYS_POST.STATUS.eq(postBo.getStatus()))
+            .and(SYS_POST.POST_NAME.like(postBo.getPostName()));
         return queryWrapper;
     }
 
@@ -71,8 +63,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return 岗位信息集合
      */
     @Override
-    public List<SysPostVo> selectPostList(SysPostBo postBo)
-    {
+    public List<SysPostVo> selectPostList(SysPostBo postBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(postBo);
         return this.listAs(queryWrapper, SysPostVo.class);
     }
@@ -96,8 +87,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return 岗位列表
      */
     @Override
-    public List<SysPostVo> selectPostAll()
-    {
+    public List<SysPostVo> selectPostAll() {
         return this.listAs(query(), SysPostVo.class);
     }
 
@@ -108,8 +98,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return 角色对象信息
      */
     @Override
-    public SysPostVo selectPostById(Long postId)
-    {
+    public SysPostVo selectPostById(Long postId) {
         return this.getOneAs(query().where(SYS_POST.POST_ID.eq(postId)), SysPostVo.class);
     }
 
@@ -120,8 +109,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return 选中岗位ID列表
      */
     @Override
-    public List<Long> selectPostListByUserId(Long userId)
-    {
+    public List<Long> selectPostListByUserId(Long userId) {
         /*select p.post_id
         from sys_post p
         left join sys_user_post up on up.post_id = p.post_id
@@ -133,7 +121,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
             .leftJoin(SYS_USER_POST).as("up").on(SYS_USER_POST.POST_ID.eq(SYS_POST.POST_ID))
             .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_POST.USER_ID))
             .where(SYS_USER.USER_ID.eq(userId));
-        return this.listAs(queryWrapper,Long.class);
+        return this.listAs(queryWrapper, Long.class);
     }
 
     /**
@@ -149,12 +137,12 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
         left join sys_user_post up on up.post_id = p.post_id
         left join sys_user u on u.user_id = up.user_id
         where u.user_name = #{userName}*/
-        QueryWrapper queryWrapper = QueryWrapper.create().select(SYS_POST.POST_ID,SYS_POST.POST_NAME,SYS_POST.POST_CODE)
-                                        .from(SYS_POST).as("p")
-                                        .leftJoin(SYS_USER_POST).as("up").on(SYS_USER_POST.POST_ID.eq(SYS_POST.POST_ID))
-                                        .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_POST.USER_ID))
-                                        .where(SYS_USER.USER_NAME.eq(userName));
-        return this.listAs(queryWrapper,SysPostVo.class);
+        QueryWrapper queryWrapper = QueryWrapper.create().select(SYS_POST.POST_ID, SYS_POST.POST_NAME, SYS_POST.POST_CODE)
+            .from(SYS_POST).as("p")
+            .leftJoin(SYS_USER_POST).as("up").on(SYS_USER_POST.POST_ID.eq(SYS_POST.POST_ID))
+            .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_POST.USER_ID))
+            .where(SYS_USER.USER_NAME.eq(userName));
+        return this.listAs(queryWrapper, SysPostVo.class);
     }
 
     /**
@@ -164,12 +152,10 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return 结果
      */
     @Override
-    public boolean checkPostNameUnique(SysPostBo post)
-    {
+    public boolean checkPostNameUnique(SysPostBo post) {
         Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
         SysPost info = this.getOne(query().where(SYS_POST.POST_NAME.eq(post.getPostName())));
-        if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue())
-        {
+        if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue()) {
             return UserConstants.NOT_UNIQUE;
         }
         return UserConstants.UNIQUE;
@@ -182,12 +168,10 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return 结果
      */
     @Override
-    public boolean checkPostCodeUnique(SysPostBo post)
-    {
+    public boolean checkPostCodeUnique(SysPostBo post) {
         Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
         SysPost info = this.getOne(query().where(SYS_POST.POST_CODE.eq(post.getPostCode())));
-        if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue())
-        {
+        if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue()) {
             return UserConstants.NOT_UNIQUE;
         }
         return UserConstants.UNIQUE;
@@ -212,8 +196,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return 结果:true 删除成功，false 删除失败。
      */
     @Override
-    public boolean deletePostById(Long postId)
-    {
+    public boolean deletePostById(Long postId) {
         return this.removeById(postId);
     }
 
@@ -225,13 +208,10 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      */
     @Override
     @Transactional
-    public boolean deletePostByIds(Long[] postIds)
-    {
-        for (Long postId : postIds)
-        {
+    public boolean deletePostByIds(Long[] postIds) {
+        for (Long postId : postIds) {
             SysPostVo post = selectPostById(postId);
-            if (userPostService.countUserPostById(postId) > 0)
-            {
+            if (userPostService.countUserPostById(postId) > 0) {
                 throw new ServiceException(String.format("%1$s已分配，不能删除！", post.getPostName()));
             }
         }
@@ -245,8 +225,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return true 操作成功，false 操作失败
      */
     @Override
-    public boolean insertPost(SysPostBo postBo)
-    {
+    public boolean insertPost(SysPostBo postBo) {
         SysPost sysPost = MapstructUtils.convert(postBo, SysPost.class);
         return this.save(sysPost);
     }
@@ -258,8 +237,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
      * @return 结果:true 更新成功，false 更新失败
      */
     @Override
-    public boolean updatePost(SysPostBo postBo)
-    {
+    public boolean updatePost(SysPostBo postBo) {
         SysPost sysPost = MapstructUtils.convert(postBo, SysPost.class);
         return this.updateById(sysPost);
     }

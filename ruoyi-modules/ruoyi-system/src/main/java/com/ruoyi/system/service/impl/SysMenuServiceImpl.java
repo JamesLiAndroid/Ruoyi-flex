@@ -2,6 +2,7 @@ package com.ruoyi.system.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.tree.Tree;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -47,7 +48,7 @@ import static com.ruoyi.system.domain.table.SysUserTableDef.SYS_USER;
  * @author dataprince数据小王子
  */
 @Service
-public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> implements ISysMenuService {
+public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper, SysMenu> implements ISysMenuService {
     @Resource
     private SysMenuMapper menuMapper;
 
@@ -73,19 +74,12 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
         return selectMenuList(new SysMenuBo(), userId);
     }
 
-    private QueryWrapper buildQueryWrapper(SysMenuBo menuBo){
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-        if (StringUtils.isNotEmpty(menuBo.getMenuName())) {
-            queryWrapper.and(SYS_MENU.MENU_NAME.like(menuBo.getMenuName()));
-        }
-        if (StringUtils.isNotEmpty(menuBo.getVisible())) {
-            queryWrapper.and(SYS_MENU.VISIBLE.eq(menuBo.getVisible()));
-        }
-        if (StringUtils.isNotEmpty(menuBo.getStatus())) {
-            queryWrapper.and(SYS_MENU.STATUS.eq(menuBo.getStatus()));
-        }
-        queryWrapper.orderBy(SYS_MENU.PARENT_ID.asc(),SYS_MENU.ORDER_NUM.asc());
-
+    private QueryWrapper buildQueryWrapper(SysMenuBo menuBo) {
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .and(SYS_MENU.MENU_NAME.like(menuBo.getMenuName()))
+            .and(SYS_MENU.VISIBLE.eq(menuBo.getVisible()))
+            .and(SYS_MENU.STATUS.eq(menuBo.getStatus()))
+            .orderBy(SYS_MENU.PARENT_ID.asc(), SYS_MENU.ORDER_NUM.asc());
         return queryWrapper;
     }
 
@@ -119,7 +113,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
             </if>
                 order by m.parent_id, m.order_num*/
             queryWrapper = queryWrapper
-                .select(QueryMethods.distinct(SYS_MENU.MENU_ID,SYS_MENU.PARENT_ID,SYS_MENU.MENU_NAME,SYS_MENU.PATH,SYS_MENU.COMPONENT,SYS_MENU.QUERY_PARAM,SYS_MENU.VISIBLE,SYS_MENU.STATUS,SYS_MENU.PERMS,SYS_MENU.IS_FRAME,SYS_MENU.IS_CACHE,SYS_MENU.MENU_TYPE,SYS_MENU.ICON,SYS_MENU.ORDER_NUM,SYS_MENU.CREATE_TIME))
+                .select(QueryMethods.distinct(SYS_MENU.MENU_ID, SYS_MENU.PARENT_ID, SYS_MENU.MENU_NAME, SYS_MENU.PATH, SYS_MENU.COMPONENT, SYS_MENU.QUERY_PARAM, SYS_MENU.VISIBLE, SYS_MENU.STATUS, SYS_MENU.PERMS, SYS_MENU.IS_FRAME, SYS_MENU.IS_CACHE, SYS_MENU.MENU_TYPE, SYS_MENU.ICON, SYS_MENU.ORDER_NUM, SYS_MENU.CREATE_TIME))
                 .from(SYS_MENU)
                 .leftJoin(SYS_ROLE_MENU).on(SYS_MENU.MENU_ID.eq(SYS_ROLE_MENU.MENU_ID))
                 .leftJoin(SYS_USER_ROLE).on(SYS_ROLE_MENU.ROLE_ID.eq(SYS_USER_ROLE.ROLE_ID))
@@ -134,7 +128,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
             if (StringUtils.isNotEmpty(menuBo.getStatus())) {
                 queryWrapper.and(SYS_MENU.STATUS.eq(menuBo.getStatus()));
             }
-            queryWrapper.orderBy(SYS_MENU.PARENT_ID.asc(),SYS_MENU.ORDER_NUM.asc());
+            queryWrapper.orderBy(SYS_MENU.PARENT_ID.asc(), SYS_MENU.ORDER_NUM.asc());
         }
         List<SysMenuVo> menuList = this.listAs(queryWrapper, SysMenuVo.class);
         return menuList;
@@ -205,11 +199,11 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
         return permsSet;
     }
 
-    private QueryWrapper buildMenuTreeQueryWrapper(){
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-        queryWrapper.and(SYS_MENU.MENU_TYPE.in(UserConstants.TYPE_DIR, UserConstants.TYPE_MENU));
-        queryWrapper.and(SYS_MENU.STATUS.eq(UserConstants.MENU_NORMAL));
-        queryWrapper.orderBy(SYS_MENU.PARENT_ID.asc(),SYS_MENU.ORDER_NUM.asc());
+    private QueryWrapper buildMenuTreeQueryWrapper() {
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .and(SYS_MENU.MENU_TYPE.in(UserConstants.TYPE_DIR, UserConstants.TYPE_MENU))
+            .and(SYS_MENU.STATUS.eq(UserConstants.MENU_NORMAL))
+            .orderBy(SYS_MENU.PARENT_ID.asc(), SYS_MENU.ORDER_NUM.asc());
         return queryWrapper;
     }
 
@@ -234,7 +228,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
             where u.user_id = #{userId} and m.menu_type in ('M', 'C') and m.status = 0  AND ro.status = 0
             order by m.parent_id, m.order_num*/
             queryWrapper = queryWrapper
-                .select(QueryMethods.distinct(SYS_MENU.MENU_ID,SYS_MENU.PARENT_ID,SYS_MENU.MENU_NAME,SYS_MENU.PATH,SYS_MENU.COMPONENT,SYS_MENU.QUERY_PARAM,SYS_MENU.VISIBLE,SYS_MENU.STATUS,SYS_MENU.PERMS,SYS_MENU.IS_FRAME,SYS_MENU.IS_CACHE,SYS_MENU.MENU_TYPE,SYS_MENU.ICON,SYS_MENU.ORDER_NUM,SYS_MENU.CREATE_TIME))
+                .select(QueryMethods.distinct(SYS_MENU.MENU_ID, SYS_MENU.PARENT_ID, SYS_MENU.MENU_NAME, SYS_MENU.PATH, SYS_MENU.COMPONENT, SYS_MENU.QUERY_PARAM, SYS_MENU.VISIBLE, SYS_MENU.STATUS, SYS_MENU.PERMS, SYS_MENU.IS_FRAME, SYS_MENU.IS_CACHE, SYS_MENU.MENU_TYPE, SYS_MENU.ICON, SYS_MENU.ORDER_NUM, SYS_MENU.CREATE_TIME))
                 .from(SYS_MENU)
                 .leftJoin(SYS_ROLE_MENU).on(SYS_MENU.MENU_ID.eq(SYS_ROLE_MENU.MENU_ID))
                 .leftJoin(SYS_USER_ROLE).on(SYS_ROLE_MENU.ROLE_ID.eq(SYS_USER_ROLE.ROLE_ID))
@@ -244,9 +238,9 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
                 .and(SYS_MENU.MENU_TYPE.in("M", "C"))
                 .and(SYS_MENU.STATUS.eq("0"))
                 .and(SYS_ROLE.STATUS.eq("0"))
-                .orderBy(SYS_MENU.PARENT_ID.asc(),SYS_MENU.ORDER_NUM.asc());
+                .orderBy(SYS_MENU.PARENT_ID.asc(), SYS_MENU.ORDER_NUM.asc());
         }
-        List<SysMenu> menus= this.list(queryWrapper);
+        List<SysMenu> menus = this.list(queryWrapper);
         return getChildPerms(menus, 0);
     }
 
@@ -273,10 +267,10 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
             .from(SYS_MENU)
             .leftJoin(SYS_ROLE_MENU).on(SYS_ROLE_MENU.MENU_ID.eq(SYS_MENU.MENU_ID))
             .where(SYS_ROLE_MENU.ROLE_ID.eq(roleId));
-        if(role.getMenuCheckStrictly()){
+        if (role.getMenuCheckStrictly()) {
             queryWrapper.and(SYS_MENU.MENU_ID.notIn(select(SYS_MENU.PARENT_ID).from(SYS_MENU).innerJoin(SYS_ROLE_MENU).on(SYS_MENU.MENU_ID.eq(SYS_ROLE_MENU.MENU_ID)).and(SYS_ROLE_MENU.ROLE_ID.eq(roleId))));
         }
-        queryWrapper.orderBy(SYS_MENU.PARENT_ID.asc(),SYS_MENU.ORDER_NUM.asc());
+        queryWrapper.orderBy(SYS_MENU.PARENT_ID.asc(), SYS_MENU.ORDER_NUM.asc());
         return this.listAs(queryWrapper, Long.class);
     }
 
@@ -428,7 +422,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
     public boolean checkMenuNameUnique(SysMenuBo menu) {
         Long menuId = StringUtils.isNull(menu.getMenuId()) ? -1L : menu.getMenuId();
         QueryWrapper queryWrapper = query().where(SYS_MENU.MENU_NAME.eq(menu.getMenuName()))
-                                    .and(SYS_MENU.PARENT_ID.eq(menu.getParentId()));
+            .and(SYS_MENU.PARENT_ID.eq(menu.getParentId()));
         SysMenu info = this.getOne(queryWrapper);
         if (StringUtils.isNotNull(info) && info.getMenuId().longValue() != menuId.longValue()) {
             return UserConstants.NOT_UNIQUE;
@@ -564,7 +558,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper,SysMenu> i
      * @return 替换后的内链域名
      */
     public String innerLinkReplaceEach(String path) {
-        return StringUtils.replaceEach(path, new String[] { Constants.HTTP, Constants.HTTPS, Constants.WWW, ".", ":" },
-            new String[] { "", "", "", "/", "/" });
+        return StringUtils.replaceEach(path, new String[]{Constants.HTTP, Constants.HTTPS, Constants.WWW, ".", ":"},
+            new String[]{"", "", "", "/", "/"});
     }
 }

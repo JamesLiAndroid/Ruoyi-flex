@@ -41,7 +41,7 @@ import static com.ruoyi.system.domain.table.SysOssConfigTableDef.SYS_OSS_CONFIG;
 @Slf4j
 @RequiredArgsConstructor
 @Service
-public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigMapper,SysOssConfig> implements ISysOssConfigService {
+public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigMapper, SysOssConfig> implements ISysOssConfigService {
 
     private final SysOssConfigMapper baseMapper;
 
@@ -78,18 +78,11 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigMapper,
      * @return 查询条件
      */
     private QueryWrapper buildQueryWrapper(SysOssConfigBo bo) {
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-
-        if (StringUtils.isNotEmpty(bo.getConfigKey())) {
-            queryWrapper.and(SYS_OSS_CONFIG.CONFIG_KEY.eq(bo.getConfigKey()));
-        }
-        if (StringUtils.isNotEmpty(bo.getBucketName())) {
-            queryWrapper.and(SYS_OSS_CONFIG.BUCKET_NAME.like(bo.getBucketName()));
-        }
-        if (ObjectUtil.isNotNull(bo.getStatus())) {
-            queryWrapper.and(SYS_OSS_CONFIG.STATUS.eq(bo.getStatus()));
-        }
-        queryWrapper.orderBy(SYS_OSS_CONFIG.OSS_CONFIG_ID.asc());
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .and(SYS_OSS_CONFIG.CONFIG_KEY.eq(bo.getConfigKey()))
+            .and(SYS_OSS_CONFIG.BUCKET_NAME.like(bo.getBucketName()))
+            .and(SYS_OSS_CONFIG.STATUS.eq(bo.getStatus()))
+            .orderBy(SYS_OSS_CONFIG.OSS_CONFIG_ID.asc());
 
         return queryWrapper;
     }
@@ -182,7 +175,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigMapper,
     @Transactional(rollbackFor = Exception.class)
     public boolean updateOssConfigStatus(SysOssConfigBo bo) {
         SysOssConfig sysOssConfig = MapstructUtils.convert(bo, SysOssConfig.class);
-        boolean updated =  this.updateById(sysOssConfig);
+        boolean updated = this.updateById(sysOssConfig);
         if (updated) {
             RedisUtils.setCacheObject(OssConstant.DEFAULT_CONFIG_KEY, sysOssConfig.getConfigKey());
         }

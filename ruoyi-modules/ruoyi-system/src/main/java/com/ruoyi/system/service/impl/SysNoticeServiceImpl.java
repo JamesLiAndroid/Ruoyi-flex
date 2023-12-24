@@ -3,11 +3,9 @@ package com.ruoyi.system.service.impl;
 import java.util.Arrays;
 import java.util.List;
 
-import cn.hutool.core.util.ObjectUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.utils.MapstructUtils;
-import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
@@ -33,6 +31,7 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
 
     @Resource
     private SysNoticeMapper noticeMapper;
+
     @Override
     public QueryWrapper query() {
         return super.query().from(SYS_NOTICE);
@@ -56,18 +55,10 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
      * @return 查询条件
      */
     private QueryWrapper buildQueryWrapper(SysNoticeBo noticeBo) {
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-
-        if (StringUtils.isNotEmpty(noticeBo.getNoticeTitle())) {
-            queryWrapper.and(SYS_NOTICE.NOTICE_TITLE.like(noticeBo.getNoticeTitle()));
-        }
-        if (StringUtils.isNotEmpty(noticeBo.getNoticeType())) {
-            queryWrapper.and(SYS_NOTICE.NOTICE_TYPE.eq(noticeBo.getNoticeType()));
-        }
-        if (ObjectUtil.isNotNull(noticeBo.getCreateBy())) {
-            queryWrapper.and(SYS_NOTICE.CREATE_BY.like(noticeBo.getCreateBy()));
-        }
-
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .and(SYS_NOTICE.NOTICE_TITLE.like(noticeBo.getNoticeTitle()))
+            .and(SYS_NOTICE.NOTICE_TYPE.eq(noticeBo.getNoticeType()))
+            .and(SYS_NOTICE.CREATE_BY.like(noticeBo.getCreateBy()));
         return queryWrapper;
     }
 
@@ -113,7 +104,7 @@ public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeMapper, SysNo
      * 修改公告
      *
      * @param noticeBo 公告信息
-     * @return  true 更新成功，false 更新失败
+     * @return true 更新成功，false 更新失败
      */
     @Override
     public Boolean updateNotice(SysNoticeBo noticeBo) {

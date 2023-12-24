@@ -9,7 +9,6 @@ import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.update.UpdateChain;
 import com.ruoyi.common.core.constant.CacheNames;
 import com.ruoyi.common.core.utils.MapstructUtils;
-import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
@@ -36,8 +35,7 @@ import static com.ruoyi.system.domain.table.SysDictDataTableDef.SYS_DICT_DATA;
  */
 @RequiredArgsConstructor
 @Service
-public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, SysDictData> implements ISysDictDataService
-{
+public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, SysDictData> implements ISysDictDataService {
     @Resource
     private SysDictDataMapper dictDataMapper;
 
@@ -48,19 +46,15 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
 
     /**
      * 构造查询条件
+     *
      * @param dictDataBo
      * @return QueryWrapper
      */
     private QueryWrapper buildQueryWrapper(SysDictDataBo dictDataBo) {
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-        if (StringUtils.isNotEmpty(dictDataBo.getDictType())) {
-            queryWrapper.and(SYS_DICT_DATA.DICT_TYPE.eq(dictDataBo.getDictType()));
-        }
-        if (StringUtils.isNotEmpty(dictDataBo.getDictLabel())) {
-            queryWrapper.and(SYS_DICT_DATA.DICT_LABEL.eq(dictDataBo.getDictLabel()));
-        }
-        queryWrapper.orderBy(SYS_DICT_DATA.DICT_SORT.asc());
-
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .and(SYS_DICT_DATA.DICT_TYPE.eq(dictDataBo.getDictType()))
+            .and(SYS_DICT_DATA.DICT_LABEL.eq(dictDataBo.getDictLabel()))
+            .orderBy(SYS_DICT_DATA.DICT_SORT.asc());
         return queryWrapper;
     }
 
@@ -71,8 +65,7 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
      * @return 字典数据集合信息
      */
     @Override
-    public List<SysDictDataVo> selectDictDataList(SysDictDataBo dictDataBo)
-    {
+    public List<SysDictDataVo> selectDictDataList(SysDictDataBo dictDataBo) {
         QueryWrapper queryWrapper = buildQueryWrapper(dictDataBo);
         return this.listAs(queryWrapper, SysDictDataVo.class);
     }
@@ -93,20 +86,19 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
     /**
      * 根据字典类型和字典键值查询字典数据信息
      *
-     * @param dictType 字典类型
+     * @param dictType  字典类型
      * @param dictValue 字典键值
      * @return 字典标签
      */
     @Override
-    public String selectDictLabel(String dictType, String dictValue)
-    {
+    public String selectDictLabel(String dictType, String dictValue) {
         QueryWrapper queryWrapper = QueryWrapper.create()
             .select(SYS_DICT_DATA.DICT_LABEL)
             .from(SYS_DICT_DATA)
             .where(SYS_DICT_DATA.DICT_TYPE.eq(dictType))
             .and(SYS_DICT_DATA.DICT_VALUE.eq(dictValue));
 
-        return dictDataMapper.selectObjectByQueryAs(queryWrapper,String.class);
+        return dictDataMapper.selectObjectByQueryAs(queryWrapper, String.class);
     }
 
     /**
@@ -116,9 +108,8 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
      * @return 字典数据
      */
     @Override
-    public SysDictDataVo selectDictDataById(Long dictCode)
-    {
-        return this.getOneAs(query().where(SYS_DICT_DATA.DICT_CODE.eq(dictCode)),SysDictDataVo.class);
+    public SysDictDataVo selectDictDataById(Long dictCode) {
+        return this.getOneAs(query().where(SYS_DICT_DATA.DICT_CODE.eq(dictCode)), SysDictDataVo.class);
 
     }
 
@@ -135,7 +126,7 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
             .from(SYS_DICT_DATA)
             .where(SYS_DICT_DATA.DICT_TYPE.eq(dictType));
 
-        return dictDataMapper.selectObjectByQueryAs(queryWrapper,Integer.class);
+        return dictDataMapper.selectObjectByQueryAs(queryWrapper, Integer.class);
     }
 
     /**
@@ -146,8 +137,8 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
      */
     @Cacheable(cacheNames = CacheNames.SYS_DICT, key = "#dictType")
     @Override
-    public List<SysDictDataVo> selectDictDataByType(String dictType){
-        QueryWrapper queryWrapper=query().and(SYS_DICT_DATA.DICT_TYPE.eq(dictType)).orderBy(SYS_DICT_DATA.DICT_SORT.asc());
+    public List<SysDictDataVo> selectDictDataByType(String dictType) {
+        QueryWrapper queryWrapper = query().and(SYS_DICT_DATA.DICT_TYPE.eq(dictType)).orderBy(SYS_DICT_DATA.DICT_SORT.asc());
         return this.listAs(queryWrapper, SysDictDataVo.class);
     }
 
@@ -159,10 +150,8 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
      */
     @Override
     @Transactional
-    public boolean deleteDictDataByIds(Long[] dictCodes)
-    {
-        for (Long dictCode : dictCodes)
-        {
+    public boolean deleteDictDataByIds(Long[] dictCodes) {
+        for (Long dictCode : dictCodes) {
             SysDictDataVo data = selectDictDataById(dictCode);
             CacheUtils.evict(CacheNames.SYS_DICT, data.getDictType());
         }
@@ -177,8 +166,7 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
      */
     @CacheEvict(cacheNames = CacheNames.SYS_DICT, key = "#dataBo.dictType")
     @Override
-    public boolean insertDictData(SysDictDataBo dataBo)
-    {
+    public boolean insertDictData(SysDictDataBo dataBo) {
         SysDictData data = MapstructUtils.convert(dataBo, SysDictData.class);
         return this.save(data);
     }
@@ -191,15 +179,14 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataMapper, S
      */
     @CacheEvict(cacheNames = CacheNames.SYS_DICT, key = "#dataBo.dictType")
     @Override
-    public boolean updateDictData(SysDictDataBo dataBo)
-    {
+    public boolean updateDictData(SysDictDataBo dataBo) {
         SysDictData data = MapstructUtils.convert(dataBo, SysDictData.class);
         return this.updateById(data);
     }
 
     @Override
-    public boolean updateDictDataType(String oldDictType, String newDictType){
-       return UpdateChain.of(SysDictData.class)
+    public boolean updateDictDataType(String oldDictType, String newDictType) {
+        return UpdateChain.of(SysDictData.class)
             .set(SysDictData::getDictType, newDictType)
             .where(SysDictData::getDictType).eq(oldDictType)
             .update();

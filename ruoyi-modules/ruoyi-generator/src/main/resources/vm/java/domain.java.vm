@@ -10,6 +10,7 @@ import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import java.io.Serial;
 #if($table.crud || $table.sub)
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 #elseif($table.tree)
@@ -32,16 +33,19 @@ import com.ruoyi.common.orm.core.domain.TreeEntity;
 @Table(value = "${tableName}")
 public class ${ClassName} extends ${Entity}
 {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
 #foreach ($column in $columns)
     #if(!$table.isSuperColumn($column.javaField))
     /** $column.columnComment */
 #if($column.javaField=='delFlag')
-@Column(isLogicDelete = true)
+    @Column(isLogicDelete = true)
 #end
 #if($column.javaField=='version')
-@Column(version = true)
+    @Column(version = true)
 #end
-#if($column.isPk==1)
+#if($column.isPk=='1')
     @Id
 #end
     private $column.javaType $column.javaField;

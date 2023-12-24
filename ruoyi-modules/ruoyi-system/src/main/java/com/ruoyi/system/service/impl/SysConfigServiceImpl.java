@@ -14,7 +14,6 @@ import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.redis.utils.CacheUtils;
 import com.ruoyi.system.domain.bo.SysConfigBo;
 import com.ruoyi.system.domain.vo.SysConfigVo;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -52,7 +51,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
      */
     @Override
     public SysConfigVo selectConfigById(Long configId) {
-        return this.getOneAs(query().where(SYS_CONFIG.CONFIG_ID.eq(configId)),SysConfigVo.class);
+        return this.getOneAs(query().where(SYS_CONFIG.CONFIG_ID.eq(configId)), SysConfigVo.class);
     }
 
     /**
@@ -87,30 +86,17 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
 
     /**
      * 构造查询条件
+     *
      * @param config
      * @return 查询条件
      */
 
     private QueryWrapper buildQueryWrapper(SysConfigBo config) {
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-
-        if (StringUtils.isNotEmpty(config.getConfigName())) {
-            queryWrapper.and(SYS_CONFIG.CONFIG_NAME.like(config.getConfigName()));
-        }
-        if (StringUtils.isNotEmpty(config.getConfigType())) {
-            queryWrapper.and(SYS_CONFIG.CONFIG_TYPE.eq(config.getConfigType()));
-        }
-        if (StringUtils.isNotEmpty(config.getConfigKey())) {
-            queryWrapper.and(SYS_CONFIG.CONFIG_KEY.like(config.getConfigKey()));
-        }
-
-        if (StringUtils.isNotEmpty((String) config.getParams().get("beginTime"))) {
-            queryWrapper.and(SYS_CONFIG.CREATE_TIME.ge(config.getParams().get("beginTime")));
-        }
-        if (StringUtils.isNotEmpty((String) config.getParams().get("endTime"))) {
-            queryWrapper.and(SYS_CONFIG.CREATE_TIME.le(config.getParams().get("endTime")));
-        }
-
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .and(SYS_CONFIG.CONFIG_NAME.like(config.getConfigName()))
+            .and(SYS_CONFIG.CONFIG_TYPE.eq(config.getConfigType()))
+            .and(SYS_CONFIG.CONFIG_KEY.like(config.getConfigKey()))
+            .and(SYS_CONFIG.CREATE_TIME.between(config.getParams().get("beginTime"), config.getParams().get("endTime")));
         return queryWrapper;
     }
 
@@ -124,7 +110,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
     public List<SysConfigVo> selectConfigList(SysConfigBo config) {
         QueryWrapper queryWrapper = buildQueryWrapper(config);
 
-        return this.listAs(queryWrapper,SysConfigVo.class);
+        return this.listAs(queryWrapper, SysConfigVo.class);
     }
 
     /**
@@ -136,7 +122,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
     @Override
     public TableDataInfo<SysConfigVo> selectConfigPage(SysConfigBo config) {
         QueryWrapper queryWrapper = buildQueryWrapper(config);
-        Page<SysConfigVo> page = this.pageAs(PageQuery.build(), queryWrapper,SysConfigVo.class);
+        Page<SysConfigVo> page = this.pageAs(PageQuery.build(), queryWrapper, SysConfigVo.class);
         return TableDataInfo.build(page);
     }
 
@@ -176,7 +162,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
     @Override
     public boolean updateConfigByKey(SysConfigBo configBo) {
         SysConfig config = MapstructUtils.convert(configBo, SysConfig.class);
-        QueryWrapper queryWrapper=query().where(SYS_CONFIG.CONFIG_KEY.eq(config.getConfigKey()));
+        QueryWrapper queryWrapper = query().where(SYS_CONFIG.CONFIG_KEY.eq(config.getConfigKey()));
         SysConfig sysConfig = this.getOne(queryWrapper);
 
         SysConfig configUpdate = new SysConfig();

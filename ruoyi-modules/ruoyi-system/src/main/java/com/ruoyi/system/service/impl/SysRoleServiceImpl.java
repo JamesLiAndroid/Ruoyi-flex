@@ -40,7 +40,7 @@ import static com.ruoyi.system.domain.table.SysUserTableDef.SYS_USER;
  * 角色 业务层处理
  *
  * @author ruoyi
- *  @author dataprince数据小王子
+ * @author dataprince数据小王子
  */
 @Service
 public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> implements ISysRoleService {
@@ -74,28 +74,13 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
             .from(SYS_ROLE.as("r"))
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
             .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
-            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
-
-        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq(0));
-        if (ObjectUtil.isNotNull(roleBo.getRoleId())) {
-            queryWrapper.and(SYS_ROLE.ROLE_ID.eq(roleBo.getRoleId()));
-        }
-        if (StringUtils.isNotEmpty(roleBo.getRoleName())) {
-            queryWrapper.and(SYS_ROLE.ROLE_NAME.like(roleBo.getRoleName()));
-        }
-        if (StringUtils.isNotEmpty(roleBo.getStatus())) {
-            queryWrapper.and(SYS_ROLE.STATUS.eq(roleBo.getStatus()));
-        }
-        if (StringUtils.isNotEmpty(roleBo.getRoleKey())) {
-            queryWrapper.and(SYS_ROLE.ROLE_KEY.like(roleBo.getRoleKey()));
-        }
-        Map<String, Object> params = roleBo.getParams();
-        if (params.get("beginTime") != null && params.get("endTime") != null) {
-            queryWrapper.and(SYS_ROLE.CREATE_TIME.between(params.get("beginTime"), params.get("endTime")));
-        }
-
-        queryWrapper.orderBy(SYS_ROLE.ROLE_SORT.asc());
-
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
+            .and(SYS_ROLE.ROLE_ID.eq(roleBo.getRoleId()))
+            .and(SYS_ROLE.ROLE_NAME.like(roleBo.getRoleName()))
+            .and(SYS_ROLE.STATUS.eq(roleBo.getStatus()))
+            .and(SYS_ROLE.ROLE_KEY.like(roleBo.getRoleKey()))
+            .and(SYS_ROLE.CREATE_TIME.between(roleBo.getParams().get("beginTime"), roleBo.getParams().get("endTime")))
+            .orderBy(SYS_ROLE.ROLE_SORT.asc());
         return queryWrapper;
     }
 
@@ -143,9 +128,8 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
             .from(SYS_ROLE.as("r"))
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
             .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
-            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
-        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq(0))
-            .and(SYS_USER_ROLE.USER_ID.eq(userId));
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
+            .where(SYS_USER_ROLE.USER_ID.eq(userId));
 
         List<SysRoleVo> userRoles = this.listAs(queryWrapper, SysRoleVo.class);
         List<SysRoleVo> roles = selectRoleAll();
@@ -203,9 +187,8 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
             .from(SYS_ROLE.as("r"))
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
             .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
-            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
-        queryWrapper.where(SYS_ROLE.DEL_FLAG.eq(0))
-            .and(SYS_USER_ROLE.USER_ID.eq(userId));
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
+            .where(SYS_USER_ROLE.USER_ID.eq(userId));
         List<SysRoleVo> perms = this.listAs(queryWrapper, SysRoleVo.class);
         //List<SysRole> perms = roleMapper.selectRolePermissionByUserId(userId);
         Set<String> permsSet = new HashSet<>();
@@ -270,8 +253,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
     @Override
     public boolean checkRoleNameUnique(SysRoleBo roleBo) {
         Long roleId = ObjectUtil.isNull(roleBo.getRoleId()) ? -1L : roleBo.getRoleId();
-        QueryWrapper queryWrapper = query().where(SYS_ROLE.ROLE_NAME.eq(roleBo.getRoleName()))
-            .and(SYS_ROLE.DEL_FLAG.eq(0));
+        QueryWrapper queryWrapper = query().where(SYS_ROLE.ROLE_NAME.eq(roleBo.getRoleName()));
         SysRole info = this.getOne(queryWrapper);
         if (ObjectUtil.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
             return UserConstants.NOT_UNIQUE;
@@ -288,8 +270,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
     @Override
     public boolean checkRoleKeyUnique(SysRoleBo roleBo) {
         Long roleId = ObjectUtil.isNull(roleBo.getRoleId()) ? -1L : roleBo.getRoleId();
-        QueryWrapper queryWrapper = query().where(SYS_ROLE.ROLE_KEY.eq(roleBo.getRoleKey()))
-            .and(SYS_ROLE.DEL_FLAG.eq(0));
+        QueryWrapper queryWrapper = query().where(SYS_ROLE.ROLE_KEY.eq(roleBo.getRoleKey()));
         SysRole info = this.getOne(queryWrapper);
         if (ObjectUtil.isNotNull(info) && info.getRoleId().longValue() != roleId.longValue()) {
             return UserConstants.NOT_UNIQUE;

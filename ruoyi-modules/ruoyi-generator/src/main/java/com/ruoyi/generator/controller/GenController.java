@@ -64,6 +64,7 @@ public class GenController extends BaseController
         GenTable table = genTableService.selectGenTableById(tableId);
         List<GenTable> tables = genTableService.selectGenTableAll();
         List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(tableId);
+        //table.setColumns(list);
         Map<String, Object> map = new HashMap<>();
         map.put("info", table);
         map.put("rows", list);

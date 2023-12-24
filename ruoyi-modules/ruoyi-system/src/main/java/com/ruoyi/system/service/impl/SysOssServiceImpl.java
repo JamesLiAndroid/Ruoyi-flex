@@ -58,28 +58,14 @@ public class SysOssServiceImpl extends BaseServiceImpl<SysOssMapper, SysOss> imp
     }
 
     private QueryWrapper buildQueryWrapper(SysOssBo bo) {
-        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
-
-        if (StringUtils.isNotEmpty(bo.getFileName())) {
-            queryWrapper.where(SYS_OSS.FILE_NAME.like(bo.getFileName()));
-        }
-        if (StringUtils.isNotEmpty(bo.getOriginalName())) {
-            queryWrapper.and(SYS_OSS.ORIGINAL_NAME.like(bo.getOriginalName()));
-        }
-        if (StringUtils.isNotEmpty(bo.getFileSuffix())) {
-            queryWrapper.and(SYS_OSS.FILE_SUFFIX.eq(bo.getFileSuffix()));
-        }
-        if (StringUtils.isNotEmpty(bo.getUrl())) {
-            queryWrapper.and(SYS_OSS.URL.eq(bo.getUrl()));
-        }
-        Map<String, Object> params = bo.getParams();
-        if (params.get("beginCreateTime") != null && params.get("endCreateTime") != null) {
-            queryWrapper.and(SYS_OSS.CREATE_TIME.between(params.get("beginCreateTime"), params.get("endCreateTime")));
-        }
-        if (StringUtils.isNotEmpty(bo.getService())) {
-            queryWrapper.and(SYS_OSS.SERVICE.eq(bo.getService()));
-        }
-        queryWrapper.orderBy(SYS_OSS.OSS_ID.asc());
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
+            .where(SYS_OSS.FILE_NAME.like(bo.getFileName()))
+            .and(SYS_OSS.ORIGINAL_NAME.like(bo.getOriginalName()))
+            .and(SYS_OSS.FILE_SUFFIX.eq(bo.getFileSuffix()))
+            .and(SYS_OSS.URL.eq(bo.getUrl()))
+            .and(SYS_OSS.CREATE_TIME.between(bo.getParams().get("beginCreateTime"), bo.getParams().get("endCreateTime")))
+            .and(SYS_OSS.SERVICE.eq(bo.getService()))
+            .orderBy(SYS_OSS.OSS_ID.asc());
         return queryWrapper;
     }
 
@@ -127,12 +113,11 @@ public class SysOssServiceImpl extends BaseServiceImpl<SysOssMapper, SysOss> imp
     }
 
 
-
     @Cacheable(cacheNames = CacheNames.SYS_OSS, key = "#ossId")
     @Override
     public SysOssVo getById(Long ossId) {
-        QueryWrapper queryWrapper=query().where(SYS_OSS.OSS_ID.eq(ossId));
-        return ossMapper.selectOneWithRelationsByQueryAs(queryWrapper,SysOssVo.class);
+        QueryWrapper queryWrapper = query().where(SYS_OSS.OSS_ID.eq(ossId));
+        return ossMapper.selectOneWithRelationsByQueryAs(queryWrapper, SysOssVo.class);
     }
 
     @Override
@@ -144,7 +129,7 @@ public class SysOssServiceImpl extends BaseServiceImpl<SysOssMapper, SysOss> imp
         FileUtils.setAttachmentResponseHeader(response, sysOss.getOriginalName());
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE + "; charset=UTF-8");
         OssClient storage = OssFactory.instance(sysOss.getService());
-        try(InputStream inputStream = storage.getObjectContent(sysOss.getUrl())) {
+        try (InputStream inputStream = storage.getObjectContent(sysOss.getUrl())) {
             int available = inputStream.available();
             IoUtil.copy(inputStream, response.getOutputStream(), available);
             response.setContentLength(available);
