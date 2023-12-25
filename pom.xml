@@ -30,7 +30,7 @@
         <oshi.version>6.4.8</oshi.version>
         <commons.collections.version>3.2.2</commons.collections.version>
         <poi.version>5.2.3</poi.version>
-        <easyexcel.version>3.3.2</easyexcel.version>
+        <easyexcel.version>3.3.3</easyexcel.version>
         <velocity.version>2.3</velocity.version>
         <jwt.version>0.9.1</jwt.version>
         <servlet-api.version>6.0.0</servlet-api.version>
@@ -46,13 +46,13 @@
         <hutool.version>5.8.22</hutool.version>
         <redisson.version>3.25.1</redisson.version>
         <lock4j.version>2.2.4</lock4j.version>
-        <alibaba-ttl.version>2.14.3</alibaba-ttl.version>
-        <spring-boot-admin.version>3.1.7</spring-boot-admin.version>
+        <alibaba-ttl.version>2.14.4</alibaba-ttl.version>
+        <spring-boot-admin.version>3.1.8</spring-boot-admin.version>
         <powerjob.version>4.3.6</powerjob.version>
         <!-- 离线IP地址定位库 -->
         <ip2region.version>2.7.0</ip2region.version>
         <!-- OSS 配置 -->
-        <aws-java-sdk-s3.version>1.12.540</aws-java-sdk-s3.version>
+        <aws-java-sdk-s3.version>1.12.600</aws-java-sdk-s3.version>
 
         <!-- 插件版本 -->
         <maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>

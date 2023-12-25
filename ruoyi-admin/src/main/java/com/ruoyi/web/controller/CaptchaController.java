@@ -6,8 +6,10 @@ import java.time.Duration;
 import cn.hutool.captcha.AbstractCaptcha;
 import cn.hutool.captcha.generator.CodeGenerator;
 import cn.hutool.core.util.IdUtil;
+import com.ruoyi.common.core.annotation.RateLimiter;
 import com.ruoyi.common.core.constant.GlobalConstants;
 import com.ruoyi.common.core.core.domain.AjaxResult;
+import com.ruoyi.common.core.enums.LimitType;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.reflect.ReflectUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
@@ -43,6 +45,7 @@ public class CaptchaController
     /**
      * 生成验证码
      */
+    @RateLimiter(time = 60, count = 10, limitType = LimitType.IP)
     @GetMapping("/captchaImage")
     public AjaxResult getCode() {
         CaptchaVo captchaVo = new CaptchaVo();

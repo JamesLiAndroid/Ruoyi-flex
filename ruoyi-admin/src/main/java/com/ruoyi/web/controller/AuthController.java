@@ -62,7 +62,7 @@ public class AuthController {
      * @return 结果
      */
     @PostMapping("/login")
-    public R<LoginVo> login(@Validated @RequestBody LoginBody loginBody) {
+    public R<LoginVo> login(@RequestBody LoginBody loginBody) {
 
         AjaxResult ajax = AjaxResult.success();
         // 授权类型和客户端id

@@ -24,7 +24,7 @@ public class PlusTenantLineHandler {
     private final TenantProperties tenantProperties;
 
     public Expression getTenantId() {
-        String tenantId = LoginHelper.getTenantId();
+        String tenantId = LoginHelper.getTenantId().toString();
         if (StringUtils.isBlank(tenantId)) {
             return new NullValue();
         }
@@ -38,7 +38,7 @@ public class PlusTenantLineHandler {
     }
 
     public boolean ignoreTable(String tableName) {
-        String tenantId = LoginHelper.getTenantId();
+        String tenantId = LoginHelper.getTenantId().toString();
         // 判断是否有租户
         if (StringUtils.isNotBlank(tenantId)) {
             // 不需要过滤租户的表

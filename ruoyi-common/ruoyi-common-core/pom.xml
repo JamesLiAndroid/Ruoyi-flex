@@ -125,12 +125,6 @@
             <artifactId>hutool-extra</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>cn.hutool</groupId>
-            <artifactId>hutool-json</artifactId>
-            <scope>provided</scope>
-        </dependency>
-
         <!-- mapstruct-plus -->
         <dependency>
             <groupId>io.github.linpeilie</groupId>

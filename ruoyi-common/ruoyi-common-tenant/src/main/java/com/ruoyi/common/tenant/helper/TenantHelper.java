@@ -130,7 +130,7 @@ public class TenantHelper {
     public static String getTenantId() {
         String tenantId = TenantHelper.getDynamic();
         if (StringUtils.isBlank(tenantId)) {
-            tenantId = LoginHelper.getTenantId();
+            tenantId = LoginHelper.getTenantId().toString();
         }
         return tenantId;
     }
