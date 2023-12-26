@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import cn.hutool.core.util.ArrayUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.utils.MapstructUtils;
@@ -73,12 +74,14 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
         QueryWrapper queryWrapper = super.buildBaseQueryWrapper()
             .and(SYS_OPER_LOG.TITLE.like(operLogBo.getTitle()))
             .and(SYS_OPER_LOG.BUSINESS_TYPE.eq(operLogBo.getBusinessType()))
-            .and(SYS_OPER_LOG.BUSINESS_TYPE.in(Arrays.asList(operLogBo.getBusinessTypes())))
             .and(SYS_OPER_LOG.STATUS.eq(operLogBo.getStatus()))
             .and(SYS_OPER_LOG.OPER_NAME.eq(operLogBo.getOperName()))
             .and(SYS_OPER_LOG.OPER_IP.like(operLogBo.getOperIp()))
             .and(SYS_OPER_LOG.OPER_TIME.between(operLogBo.getParams().get("beginTime"), operLogBo.getParams().get("endTime")))
             .orderBy(SYS_OPER_LOG.OPER_ID.desc());
+        if (ArrayUtil.isNotEmpty(operLogBo.getBusinessTypes())) {
+            queryWrapper.and(SYS_OPER_LOG.BUSINESS_TYPE.in(Arrays.asList(operLogBo.getBusinessTypes())));
+        }
         return queryWrapper;
     }
 

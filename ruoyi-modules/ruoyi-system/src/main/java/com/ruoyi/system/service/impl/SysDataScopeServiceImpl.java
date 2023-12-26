@@ -128,7 +128,7 @@ public class SysDataScopeServiceImpl implements ISysDataScopeService {
 
         }
 
-        queryWrapper.and(bracket(queryCondition));//所有新增的插叙条件外边用圆括号包括起来
+        queryWrapper.and(bracket(queryCondition));//所有新增的查询条件外边用圆括号包括起来
 
         return queryWrapper;
     }
