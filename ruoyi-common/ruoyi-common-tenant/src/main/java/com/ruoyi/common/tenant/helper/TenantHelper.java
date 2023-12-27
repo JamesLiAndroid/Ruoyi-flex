@@ -3,7 +3,9 @@ package com.ruoyi.common.tenant.helper;
 import cn.dev33.satoken.context.SaHolder;
 import cn.dev33.satoken.spring.SpringMVCUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.ttl.TransmittableThreadLocal;
+import com.mybatisflex.core.tenant.TenantManager;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +21,7 @@ import java.util.function.Supplier;
  * 租户助手
  *
  * @author Lion Li
+ * @author 数据小王子
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -26,7 +29,7 @@ public class TenantHelper {
 
     private static final String DYNAMIC_TENANT_KEY = GlobalConstants.GLOBAL_REDIS_KEY + "dynamicTenant";
 
-    private static final ThreadLocal<String> TEMP_DYNAMIC_TENANT = new TransmittableThreadLocal<>();
+    private static final ThreadLocal<Long> TEMP_DYNAMIC_TENANT = new TransmittableThreadLocal<>();
 
     /**
      * 租户功能是否启用
@@ -39,14 +42,14 @@ public class TenantHelper {
      * 开启忽略租户(开启后需手动调用 {@link #disableIgnore()} 关闭)
      */
     public static void enableIgnore() {
-        //InterceptorIgnoreHelper.handle(IgnoreStrategy.builder().tenantLine(true).build());
+        TenantManager.ignoreTenantCondition();
     }
 
     /**
      * 关闭忽略租户
      */
     public static void disableIgnore() {
-        //InterceptorIgnoreHelper.clearIgnoreStrategy();
+        TenantManager.restoreTenantCondition();
     }
 
     /**
@@ -82,7 +85,7 @@ public class TenantHelper {
      * <p>
      * 如果为非web环境 那么只在当前线程内生效
      */
-    public static void setDynamic(String tenantId) {
+    public static void setDynamic(Long tenantId) {
         if (!SpringMVCUtil.isWeb()) {
             TEMP_DYNAMIC_TENANT.set(tenantId);
             return;
@@ -97,13 +100,13 @@ public class TenantHelper {
      * <p>
      * 如果为非web环境 那么只在当前线程内生效
      */
-    public static String getDynamic() {
+    public static Long getDynamic() {
         if (!SpringMVCUtil.isWeb()) {
             return TEMP_DYNAMIC_TENANT.get();
         }
         String cacheKey = DYNAMIC_TENANT_KEY + ":" + LoginHelper.getUserId();
-        String tenantId = (String) SaHolder.getStorage().get(cacheKey);
-        if (StringUtils.isNotBlank(tenantId)) {
+        Long tenantId = (Long) SaHolder.getStorage().get(cacheKey);
+        if (ObjectUtil.isNotNull(tenantId)) {
             return tenantId;
         }
         tenantId = RedisUtils.getCacheObject(cacheKey);
@@ -125,12 +128,43 @@ public class TenantHelper {
     }
 
     /**
+     * 在动态租户中执行
+     *
+     * @param handle 处理执行方法
+     */
+    public static void dynamic(Long tenantId, Runnable handle) {
+        setDynamic(tenantId);
+        try {
+            handle.run();
+        } finally {
+            clearDynamic();
+        }
+    }
+
+    /**
+     * 在动态租户中执行
+     *
+     * @param handle 处理执行方法
+     */
+    public static <T> T dynamic(Long tenantId, Supplier<T> handle) {
+        setDynamic(tenantId);
+        try {
+            return handle.get();
+        } finally {
+            clearDynamic();
+        }
+    }
+
+    /**
      * 获取当前租户id(动态租户优先)
      */
-    public static String getTenantId() {
-        String tenantId = TenantHelper.getDynamic();
-        if (StringUtils.isBlank(tenantId)) {
-            tenantId = LoginHelper.getTenantId().toString();
+    public static Long getTenantId() {
+        if (!isEnable()) {
+            return null;
+        }
+        Long tenantId = TenantHelper.getDynamic();
+        if (ObjectUtil.isNull(tenantId)) {
+            tenantId = LoginHelper.getTenantId();
         }
         return tenantId;
     }

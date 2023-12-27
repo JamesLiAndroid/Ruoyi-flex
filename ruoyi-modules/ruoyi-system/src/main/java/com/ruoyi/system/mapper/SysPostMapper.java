@@ -1,7 +1,5 @@
 package com.ruoyi.system.mapper;
 
-import java.util.List;
-
 import com.mybatisflex.core.BaseMapper;
 import com.ruoyi.system.domain.SysPost;
 import org.apache.ibatis.annotations.Mapper;
