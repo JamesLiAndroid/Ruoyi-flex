@@ -53,6 +53,8 @@
         <ip2region.version>2.7.0</ip2region.version>
         <!-- OSS 配置 -->
         <aws-java-sdk-s3.version>1.12.600</aws-java-sdk-s3.version>
+        <!-- 加解密依赖库 -->
+        <bcprov-jdk.version>1.77</bcprov-jdk.version>
 
         <!-- 插件版本 -->
         <maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>
@@ -339,6 +341,13 @@
                 <groupId>com.amazonaws</groupId>
                 <artifactId>aws-java-sdk-s3</artifactId>
                 <version>${aws-java-sdk-s3.version}</version>
+            </dependency>
+
+            <!-- 加解密依赖库 -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>${bcprov-jdk.version}</version>
             </dependency>
 
             <!--Annotation Processor-->
