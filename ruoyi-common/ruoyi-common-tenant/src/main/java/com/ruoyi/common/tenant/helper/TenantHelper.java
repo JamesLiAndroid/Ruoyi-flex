@@ -109,8 +109,13 @@ public class TenantHelper {
         if (ObjectUtil.isNotNull(tenantId)) {
             return tenantId;
         }
-        tenantId = RedisUtils.getCacheObject(cacheKey);
-        SaHolder.getStorage().set(cacheKey, tenantId);
+        System.out.println("####################：RedisUtils.getCacheObject("+cacheKey+")="+RedisUtils.getCacheObject(cacheKey));
+        if (ObjectUtil.isNotNull(RedisUtils.getCacheObject(cacheKey))) {
+            tenantId = Long.valueOf(RedisUtils.getCacheObject(cacheKey));
+        }
+        if (ObjectUtil.isNotNull(tenantId)) {
+            SaHolder.getStorage().set(cacheKey, tenantId);
+        }
         return tenantId;
     }
 

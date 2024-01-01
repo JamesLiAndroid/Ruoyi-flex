@@ -7,7 +7,7 @@ import com.ruoyi.common.tenant.helper.TenantHelper;
 import lombok.AllArgsConstructor;
 
 /**
- * 自定义租户处理器
+ * 自定义租户工厂
  *
  * @author 数据小王子
  */

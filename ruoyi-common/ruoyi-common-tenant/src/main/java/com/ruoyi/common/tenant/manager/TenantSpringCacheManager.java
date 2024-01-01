@@ -21,8 +21,8 @@ public class TenantSpringCacheManager extends FlexSpringCacheManager {
         if (StringUtils.contains(name, GlobalConstants.GLOBAL_REDIS_KEY)) {
             return super.getCache(name);
         }
-        String tenantId = TenantHelper.getTenantId();
-        if (StringUtils.startsWith(name, tenantId)) {
+        Long tenantId = TenantHelper.getTenantId();
+        if (StringUtils.startsWith(name, tenantId + "")) {
             // 如果存在则直接返回
             return super.getCache(name);
         }
