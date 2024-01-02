@@ -65,8 +65,4 @@ public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCu
         AuditManager.setMessageCollector(new ConsoleMessageCollector());
     }
 
-    //TODO:动态表名
-
-    //TODO:多租户配置
-
 }

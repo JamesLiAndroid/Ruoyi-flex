@@ -1,11 +1,8 @@
 package com.ruoyi.system.domain;
 
-import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
-import com.ruoyi.common.orm.listener.EntityInsertListener;
-import com.ruoyi.common.orm.listener.EntityUpdateListener;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -27,7 +24,7 @@ public class SysClient extends BaseEntity {
     /**
      * id
      */
-    @Id()
+    @Id
     private Long id;
 
     /**
@@ -71,9 +68,8 @@ public class SysClient extends BaseEntity {
     private String status;
 
     /**
-     * 删除标志（0代表存在 1代表删除）
+     * 删除标志（0就代表存在 1就代表删除）
      */
-    @Column(isLogicDelete = true)
     private Integer delFlag;
 
 
