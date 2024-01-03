@@ -4,6 +4,7 @@ package com.ruoyi.common.core.constant;
  * 租户常量信息
  *
  * @author Lion Li
+ * @author 数据小王子
  */
 public interface TenantConstants {
 
@@ -25,21 +26,21 @@ public interface TenantConstants {
     /**
      * 超级管理员角色 roleKey
      */
-    String SUPER_ADMIN_ROLE_KEY = "superadmin";
+    String SUPER_ADMIN_ROLE_KEY = "SuperAminRole";
 
     /**
      * 租户管理员角色 roleKey
      */
-    String TENANT_ADMIN_ROLE_KEY = "admin";
+    String TENANT_ADMIN_ROLE_KEY = "AdminRole";
 
     /**
      * 租户管理员角色名称
      */
-    String TENANT_ADMIN_ROLE_NAME = "管理员";
+    String TENANT_ADMIN_ROLE_NAME = "管理员角色";
 
     /**
      * 默认租户ID
      */
-    String DEFAULT_TENANT_ID = "000000";
+    Long DEFAULT_TENANT_ID = 0L;
 
 }

@@ -1,9 +1,11 @@
 package com.ruoyi.generator.service;
 
+import java.util.Date;
 import java.util.List;
 
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
+import com.ruoyi.common.security.utils.LoginHelper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.core.core.text.Convert;
@@ -54,7 +56,13 @@ public class GenTableColumnServiceImpl extends BaseServiceImpl<GenTableColumnMap
 	@Override
 	public int insertGenTableColumn(GenTableColumn genTableColumn)
 	{
-	    //return genTableColumnMapper.insertGenTableColumn(genTableColumn);
+        Long loginUserId = LoginHelper.getUserId();
+        Date createTime = new Date();
+        genTableColumn.setCreateBy(loginUserId);
+        genTableColumn.setCreateTime(createTime);
+        genTableColumn.setUpdateBy(loginUserId);
+        genTableColumn.setUpdateTime(createTime);
+
         return genTableColumnMapper.insertSelective(genTableColumn);
 	}
 
@@ -67,6 +75,11 @@ public class GenTableColumnServiceImpl extends BaseServiceImpl<GenTableColumnMap
 	@Override
 	public int updateGenTableColumn(GenTableColumn genTableColumn)
 	{
+        Long loginUserId = LoginHelper.getUserId();
+        Date createTime = new Date();
+        genTableColumn.setUpdateBy(loginUserId);
+        genTableColumn.setUpdateTime(createTime);
+
 	    return genTableColumnMapper.update(genTableColumn);
 	}
 

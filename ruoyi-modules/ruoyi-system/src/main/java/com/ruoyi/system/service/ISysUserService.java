@@ -58,6 +58,15 @@ public interface ISysUserService extends IBaseService<SysUser>
     SysUserVo selectUserByUserName(String userName);
 
     /**
+     * 登录时通过用户名、租户编号查询用户（不走Mybatis-Flex租户插件）
+     *
+     * @param userName 用户名
+     * @param tenantId 租户编号
+     * @return 用户对象信息
+     */
+    SysUserVo selectTenantUserByUserName(String userName,Long tenantId);
+
+    /**
      * 通过邮箱查询用户
      *
      * @param email 邮箱

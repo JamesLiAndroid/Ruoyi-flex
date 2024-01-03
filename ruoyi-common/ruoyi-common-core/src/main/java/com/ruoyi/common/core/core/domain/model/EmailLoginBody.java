@@ -11,13 +11,7 @@ import lombok.Data;
  */
 
 @Data
-public class EmailLoginBody {
-
-    /**
-     * 租户ID
-     */
-    @NotBlank(message = "{tenant.number.not.blank}")
-    private String tenantId;
+public class EmailLoginBody extends LoginBody {
 
     /**
      * 邮箱

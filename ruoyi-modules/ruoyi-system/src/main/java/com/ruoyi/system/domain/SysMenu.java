@@ -1,8 +1,12 @@
 package com.ruoyi.system.domain;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.KeyType;
@@ -20,11 +24,11 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
  * @author ruoyi
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @Table(value = "sys_menu")
-public class SysMenu extends BaseEntity
+public class SysMenu  implements Serializable
 {
-
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     /** 菜单ID */
     @Id
@@ -72,6 +76,28 @@ public class SysMenu extends BaseEntity
 
     /** 菜单图标 */
     private String icon;
+
+    /**
+     * 创建者
+     */
+    private Long createBy;
+
+    /**
+     * 创建时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
+
+    /**
+     * 更新者
+     */
+    private Long updateBy;
+
+    /**
+     * 更新时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
 
     /** 备注   */
     private String remark;

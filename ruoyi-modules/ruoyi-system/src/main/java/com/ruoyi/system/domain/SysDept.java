@@ -38,7 +38,7 @@ public class SysDept extends BaseEntity
     private String orderNum;
 
     /** 负责人 */
-    private String leader;//TODO:修改为Long类型?
+    private String leader;
 
     /** 联系电话 */
     private String phone;

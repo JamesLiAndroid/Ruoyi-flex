@@ -24,11 +24,10 @@ public class BaseEntity implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-//    /**
-//     * 租户编号
-//     */
-//    @Column(ignore = true)
-//    private Long tenantId;
+    /**
+     * 租户编号
+     */
+    private Long tenantId;
 
     /**
      * 搜索值
@@ -36,12 +35,6 @@ public class BaseEntity implements Serializable {
     @JsonIgnore
     @Column(ignore = true)
     private String searchValue;
-
-    /**
-     * 创建部门
-     */
-    @Column(ignore = true)
-    private Long createDept;
 
     /**
      * 创建者

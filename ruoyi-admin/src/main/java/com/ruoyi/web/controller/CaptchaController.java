@@ -8,7 +8,6 @@ import cn.hutool.captcha.generator.CodeGenerator;
 import cn.hutool.core.util.IdUtil;
 import com.ruoyi.common.core.annotation.RateLimiter;
 import com.ruoyi.common.core.constant.GlobalConstants;
-import com.ruoyi.common.core.core.domain.AjaxResult;
 import com.ruoyi.common.core.enums.LimitType;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.reflect.ReflectUtils;
@@ -32,6 +31,7 @@ import com.ruoyi.common.web.config.properties.CaptchaProperties;
  * 验证码操作处理
  *
  * @author ruoyi
+ * @author 数据小王子
  */
 @SaIgnore
 @Slf4j
@@ -46,13 +46,13 @@ public class CaptchaController
      * 生成验证码
      */
     @RateLimiter(time = 60, count = 10, limitType = LimitType.IP)
-    @GetMapping("/captchaImage")
-    public AjaxResult getCode() {
+    @GetMapping("/auth/code")
+    public R<CaptchaVo> getCode() {
         CaptchaVo captchaVo = new CaptchaVo();
         boolean captchaEnabled = captchaProperties.getEnable();
         if (!captchaEnabled) {
             captchaVo.setCaptchaEnabled(false);
-            return AjaxResult.success(captchaVo);
+            return R.ok(captchaVo);
         }
         // 保存验证码信息
         String uuid = IdUtil.simpleUUID();
@@ -75,8 +75,6 @@ public class CaptchaController
 
         captchaVo.setUuid(uuid);
         captchaVo.setImg(captcha.getImageBase64());
-        return AjaxResult.success(captchaVo);
-
-
+        return R.ok(captchaVo);
     }
 }

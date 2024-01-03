@@ -1,18 +1,22 @@
 package com.ruoyi.generator.domain;
 
 import java.io.Serial;
+import java.io.Serializable;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import org.apache.commons.lang3.ArrayUtils;
 import com.ruoyi.common.core.constant.GenConstants;
-import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.common.core.utils.StringUtils;
 
 /**
@@ -22,9 +26,8 @@ import com.ruoyi.common.core.utils.StringUtils;
  * @author 数据小王子
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @Table(value = "gen_table")
-public class GenTable extends BaseEntity
+public class GenTable implements Serializable
 {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -119,8 +122,37 @@ public class GenTable extends BaseEntity
     @Column(ignore = true)
     private String parentMenuName;
 
+    /**
+     * 创建者
+     */
+    private Long createBy;
+
+    /**
+     * 创建时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
+
+    /**
+     * 更新者
+     */
+    private Long updateBy;
+
+    /**
+     * 更新时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
+
     /** 备注   */
     private String remark;
+
+    /**
+     * 请求参数
+     */
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    @Column(ignore = true)
+    private Map<String, Object> params = new HashMap<>();
 
     public boolean isSub()
     {

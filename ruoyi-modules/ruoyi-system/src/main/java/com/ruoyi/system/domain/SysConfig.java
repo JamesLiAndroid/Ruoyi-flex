@@ -1,6 +1,5 @@
 package com.ruoyi.system.domain;
 
-import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import lombok.Data;
@@ -22,12 +21,6 @@ public class SysConfig extends BaseEntity
     /** 参数主键 */
     @Id
     private Long configId;
-
-    /**
-     * 租户编号
-     */
-    @Column(tenantId = true)
-    private Long tenantId;
 
     /** 参数名称 */
     private String configName;

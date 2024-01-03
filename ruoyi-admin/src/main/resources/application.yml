@@ -146,7 +146,7 @@ mybatis-flex:
     # 默认的逻辑删除字段
     logic-delete-column: del_flag
     # 默认的多租户字段
-    #tenant-column: tenant_id
+    tenant-column: tenant_id
     # 默认的乐观锁字段
     version-column: version
 
@@ -294,11 +294,6 @@ security:
     - /captchaImage
     - /captcha/get
     - /captcha/check
-
-# 多租户配置
-tenant:
-  # 是否开启
-  enable: false
 
 --- # Actuator 监控端点的配置项
 management:

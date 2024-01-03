@@ -2,9 +2,11 @@ package com.ruoyi.system.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.ColumnMask;
 import com.mybatisflex.annotation.RelationOneToOne;
 import com.mybatisflex.core.mask.Masks;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.system.domain.SysUser;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
@@ -22,7 +24,7 @@ import java.util.List;
  */
 @Data
 @AutoMapper(target = SysUser.class)
-public class SysUserVo implements Serializable {
+public class SysUserVo extends BaseEntity {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -31,11 +33,6 @@ public class SysUserVo implements Serializable {
      * 用户ID
      */
     private Long userId;
-
-    /**
-     * 租户ID
-     */
-    private Long tenantId;
 
     /**
      * 部门ID

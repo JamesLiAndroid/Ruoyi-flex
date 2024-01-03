@@ -210,28 +210,27 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
         return SpringUtils.getAopProxy(this).selectRoleList(new SysRoleBo());
     }
 
-    /**
-     * 根据用户ID获取角色选择框列表
-     *
-     * @param userId 用户ID
-     * @return 选中角色ID列表
-     */
-    @Override
-    public List<Long> selectRoleListByUserId(Long userId) {
-        //return roleMapper.selectRoleListByUserId(userId);
-        /*select r.role_id
-        from sys_role r
-        left join sys_user_role ur on ur.role_id = r.role_id
-        left join sys_user u on u.user_id = ur.user_id
-        where u.user_id = #{userId}*/
-        QueryWrapper queryWrapper = QueryWrapper.create()
-            .select(SYS_ROLE.ROLE_ID)
-            .from(SYS_ROLE.as("r"))
-            .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
-            .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
-            .where(SYS_USER.USER_ID.eq(userId));
-        return roleMapper.selectObjectListByQueryAs(queryWrapper, Long.class);
-    }
+//    /**
+//     * 根据用户ID获取角色选择框列表
+//     *
+//     * @param userId 用户ID
+//     * @return 选中角色ID列表
+//     */
+//    public List<Long> selectRoleListByUserId(Long userId) {
+//        //return roleMapper.selectRoleListByUserId(userId);
+//        /*select r.role_id
+//        from sys_role r
+//        left join sys_user_role ur on ur.role_id = r.role_id
+//        left join sys_user u on u.user_id = ur.user_id
+//        where u.user_id = #{userId}*/
+//        QueryWrapper queryWrapper = QueryWrapper.create()
+//            .select(SYS_ROLE.ROLE_ID)
+//            .from(SYS_ROLE.as("r"))
+//            .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.ROLE_ID.eq(SYS_ROLE.ROLE_ID))
+//            .leftJoin(SYS_USER).as("u").on(SYS_USER.USER_ID.eq(SYS_USER_ROLE.USER_ID))
+//            .where(SYS_USER.USER_ID.eq(userId));
+//        return roleMapper.selectObjectListByQueryAs(queryWrapper, Long.class);
+//    }
 
     /**
      * 通过角色ID查询角色
@@ -417,6 +416,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
      * @param role 角色对象
      * @return true 保存成功，false 保存失败
      */
+    @Override
     @Transactional
     public boolean insertRoleMenu(SysRole role) {
         boolean inserted = true;

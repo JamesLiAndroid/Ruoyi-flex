@@ -1,14 +1,15 @@
 package com.ruoyi.generator.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import jakarta.validation.constraints.NotBlank;
-import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.common.core.utils.StringUtils;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.io.Serializable;
+import java.util.Date;
 
 /**
  * 代码生成业务字段表 gen_table_column
@@ -17,9 +18,8 @@ import java.io.Serial;
  * @author 数据小王子
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @Table(value = "gen_table_column")
-public class GenTableColumn extends BaseEntity
+public class GenTableColumn implements Serializable
 {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -79,6 +79,28 @@ public class GenTableColumn extends BaseEntity
 
     /** 排序 */
     private Integer sort;
+
+    /**
+     * 创建者
+     */
+    private Long createBy;
+
+    /**
+     * 创建时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
+
+    /**
+     * 更新者
+     */
+    private Long updateBy;
+
+    /**
+     * 更新时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
 
     public String getCapJavaField()
     {

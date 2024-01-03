@@ -1,5 +1,6 @@
 package com.ruoyi.system.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
@@ -7,6 +8,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.io.Serializable;
+import java.util.Date;
 
 /**
  * 授权管理对象 sys_client
@@ -14,9 +17,8 @@ import java.io.Serial;
  * @author dataprince数据小王子
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @Table(value = "sys_client")
-public class SysClient extends BaseEntity {
+public class SysClient implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -72,5 +74,25 @@ public class SysClient extends BaseEntity {
      */
     private Integer delFlag;
 
+    /**
+     * 创建者
+     */
+    private Long createBy;
 
+    /**
+     * 创建时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
+
+    /**
+     * 更新者
+     */
+    private Long updateBy;
+
+    /**
+     * 更新时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
 }

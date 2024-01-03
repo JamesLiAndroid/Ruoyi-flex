@@ -11,13 +11,10 @@ import com.ruoyi.common.tenant.core.TenantSaTokenDao;
 import com.ruoyi.common.tenant.handle.MyTenantFactory;
 import com.ruoyi.common.tenant.handle.TenantKeyPrefixHandler;
 import com.ruoyi.common.tenant.manager.TenantSpringCacheManager;
-import com.ruoyi.common.tenant.properties.TenantProperties;
 import org.redisson.config.ClusterServersConfig;
 import org.redisson.config.SingleServerConfig;
 import org.redisson.spring.starter.RedissonAutoConfigurationCustomizer;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -28,11 +25,8 @@ import org.springframework.context.annotation.Primary;
  * @author Lion Li
  * @author 数据小王子
  */
-@EnableConfigurationProperties(TenantProperties.class)
 @AutoConfiguration(after = {RedisConfig.class, MyBatisFlexConfig.class})
-@ConditionalOnProperty(value = "tenant.enable", havingValue = "true")
 public class TenantConfig {
-
 
     /**
      * 多租户工厂，用于获取当前租户ID

@@ -11,11 +11,13 @@ import com.ruoyi.system.domain.bo.SysNoticeBo;
 import com.ruoyi.system.domain.bo.SysRoleBo;
 import com.ruoyi.system.domain.vo.SysNoticeVo;
 import com.ruoyi.system.domain.vo.SysRoleVo;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 角色业务层
  *
  * @author ruoyi
+ * @author 数据小王子
  */
 public interface ISysRoleService extends IBaseService<SysRole>
 {
@@ -67,14 +69,6 @@ public interface ISysRoleService extends IBaseService<SysRole>
     List<SysRoleVo> selectRoleAll();
 
     /**
-     * 根据用户ID获取角色选择框列表
-     *
-     * @param userId 用户ID
-     * @return 选中角色ID列表
-     */
-    List<Long> selectRoleListByUserId(Long userId);
-
-    /**
      * 通过角色ID查询角色
      *
      * @param roleId 角色ID
@@ -112,14 +106,6 @@ public interface ISysRoleService extends IBaseService<SysRole>
      */
     void checkRoleDataScope(Long roleId);
 
-//    /**
-//     * 通过角色ID查询角色使用数量
-//     *
-//     * @param roleId 角色ID
-//     * @return 结果
-//     */
-//    int countUserRoleByRoleId(Long roleId);
-
     /**
      * 新增保存角色信息
      *
@@ -127,6 +113,14 @@ public interface ISysRoleService extends IBaseService<SysRole>
      * @return 结果: true 保存成功，false 保存失败
      */
     boolean insertRole(SysRoleBo roleBo);
+
+    /**
+     * 新增角色菜单信息
+     *
+     * @param role 角色对象
+     * @return true 保存成功，false 保存失败
+     */
+    boolean insertRoleMenu(SysRole role);
 
     /**
      * 修改保存角色信息
@@ -151,14 +145,6 @@ public interface ISysRoleService extends IBaseService<SysRole>
      * @return 结果:true 成功，false 失败
      */
     boolean authDataScope(SysRoleBo roleBo);
-
-//    /**
-//     * 通过角色ID删除角色
-//     *
-//     * @param roleId 角色ID
-//     * @return 结果
-//     */
-//    int deleteRoleById(Long roleId);
 
     /**
      * 批量删除角色信息

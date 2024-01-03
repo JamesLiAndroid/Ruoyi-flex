@@ -1,14 +1,10 @@
 package com.ruoyi.system.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.tree.Tree;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import com.mybatisflex.core.query.QueryMethods;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -21,6 +17,7 @@ import com.ruoyi.system.domain.*;
 import com.ruoyi.system.domain.bo.SysMenuBo;
 import com.ruoyi.system.domain.vo.SysMenuVo;
 import com.ruoyi.system.domain.vo.SysRoleVo;
+import com.ruoyi.system.mapper.SysTenantPackageMapper;
 import com.ruoyi.system.service.ISysRoleMenuService;
 import com.ruoyi.system.service.ISysRoleService;
 import jakarta.annotation.Resource;
@@ -57,6 +54,8 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper, SysMenu> 
 
     @Resource
     private ISysRoleMenuService roleMenuService;
+    @Resource
+    private SysTenantPackageMapper tenantPackageMapper;
 
     @Override
     public QueryWrapper query() {
@@ -275,6 +274,26 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper, SysMenu> 
     }
 
     /**
+     * 根据租户套餐ID查询菜单树信息
+     *
+     * @param packageId 租户套餐ID
+     * @return 选中菜单列表
+     */
+    @Override
+    public List<Long> selectMenuListByPackageId(Long packageId) {
+        SysTenantPackage tenantPackage = tenantPackageMapper.selectOneById(packageId);
+        List<Long> menuIds = StringUtils.splitTo(tenantPackage.getMenuIds(), Convert::toLong);
+        if (CollUtil.isEmpty(menuIds)) {
+            return List.of();
+        }
+        List<Long> parentIds = null;
+        if (tenantPackage.getMenuCheckStrictly()) {
+            parentIds = menuMapper.selectObjectListByQueryAs(QueryWrapper.create().select(SYS_MENU.PARENT_ID).from(SYS_MENU).where(SYS_MENU.MENU_ID.in(menuIds)), Long.class);
+        }
+        return menuMapper.selectObjectListByQueryAs(QueryWrapper.create().select(SYS_MENU.MENU_ID).from(SYS_MENU).where(SYS_MENU.MENU_ID.in(menuIds)).and(SYS_MENU.MENU_ID.notIn(parentIds)), Long.class);
+    }
+
+    /**
      * 构建前端路由所需要的菜单
      *
      * @param menus 菜单列表
@@ -386,6 +405,14 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper, SysMenu> 
     @Override
     public int insertMenu(SysMenuBo menuBo) {
         SysMenu menu = MapstructUtils.convert(menuBo, SysMenu.class);
+
+        Long loginUserId = LoginHelper.getUserId();
+        Date createTime = new Date();
+        menu.setCreateBy(loginUserId);
+        menu.setCreateTime(createTime);
+        menu.setUpdateBy(loginUserId);
+        menu.setUpdateTime(createTime);
+
         return menuMapper.insert(menu, false);
     }
 
@@ -398,6 +425,12 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper, SysMenu> 
     @Override
     public boolean updateMenu(SysMenuBo menuBo) {
         SysMenu menu = MapstructUtils.convert(menuBo, SysMenu.class);
+
+        Long loginUserId = LoginHelper.getUserId();
+        Date createTime = new Date();
+        menu.setUpdateBy(loginUserId);
+        menu.setUpdateTime(createTime);
+
         return this.updateById(menu);
     }
 

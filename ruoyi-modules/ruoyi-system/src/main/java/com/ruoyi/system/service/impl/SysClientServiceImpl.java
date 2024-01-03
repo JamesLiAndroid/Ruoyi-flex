@@ -8,6 +8,7 @@ import com.mybatisflex.core.util.UpdateEntity;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
+import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.system.domain.bo.SysClientBo;
 import com.ruoyi.system.domain.vo.SysClientVo;
 import jakarta.annotation.Resource;
@@ -18,6 +19,7 @@ import com.ruoyi.system.mapper.SysClientMapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 
 import static com.ruoyi.system.domain.table.SysClientTableDef.SYS_CLIENT;
@@ -85,6 +87,14 @@ public class SysClientServiceImpl extends ServiceImpl<SysClientMapper, SysClient
         String clientKey = sysClientBo.getClientKey();
         String clientSecret = sysClientBo.getClientSecret();
         sysClient.setClientId(SecureUtil.md5(clientKey + clientSecret));
+
+        Long loginUserId = LoginHelper.getUserId();
+        Date createTime = new Date();
+        sysClient.setCreateBy(loginUserId);
+        sysClient.setCreateTime(createTime);
+        sysClient.setUpdateBy(loginUserId);
+        sysClient.setUpdateTime(createTime);
+
         return this.save(sysClient);
     }
 
@@ -95,6 +105,12 @@ public class SysClientServiceImpl extends ServiceImpl<SysClientMapper, SysClient
     public Boolean update(SysClientBo sysClientBo) {
         SysClient sysClient = MapstructUtils.convert(sysClientBo, SysClient.class);
         sysClient.setGrantType(String.join(",", sysClientBo.getGrantTypeList()));
+
+        Long loginUserId = LoginHelper.getUserId();
+        Date createTime = new Date();
+        sysClient.setUpdateBy(loginUserId);
+        sysClient.setUpdateTime(createTime);
+
         return this.updateById(sysClient);
     }
 
@@ -104,7 +120,14 @@ public class SysClientServiceImpl extends ServiceImpl<SysClientMapper, SysClient
     @Override
     public boolean updateStatus(Long id, String status) {
         SysClient sysClient = UpdateEntity.of(SysClient.class, id);
+
+        Long loginUserId = LoginHelper.getUserId();
+        Date createTime = new Date();
+        sysClient.setUpdateBy(loginUserId);
+        sysClient.setUpdateTime(createTime);
+
         sysClient.setStatus(status);
+
         return clientMapper.update(sysClient) > 0;
     }
 

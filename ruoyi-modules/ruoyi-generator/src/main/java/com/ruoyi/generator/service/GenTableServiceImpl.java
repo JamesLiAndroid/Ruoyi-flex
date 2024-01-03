@@ -16,6 +16,7 @@ import com.ruoyi.common.core.utils.DateUtils;
 import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
+import com.ruoyi.common.security.utils.LoginHelper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -170,11 +171,19 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
     {
         String options = JSON.toJSONString(genTable.getParams());
         genTable.setOptions(options);
+
+        Long loginUserId = LoginHelper.getUserId();
+        Date createTime = new Date();
+        genTable.setUpdateBy(loginUserId);
+        genTable.setUpdateTime(createTime);
+
         boolean updated = this.updateById(genTable);
         if (updated)
         {
             for (GenTableColumn genTableColumn : genTable.getColumns())
             {
+                genTableColumn.setUpdateBy(loginUserId);
+                genTableColumn.setUpdateTime(createTime);
                 genTableColumnMapper.update(genTableColumn);
             }
         }
@@ -209,6 +218,15 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
             {
                 String tableName = table.getTableName();
                 GenUtils.initTable(table);
+
+                Long loginUserId = LoginHelper.getUserId();
+                Date createTime = new Date();
+                table.setCreateBy(loginUserId);
+                table.setCreateTime(createTime);
+                table.setUpdateBy(loginUserId);
+                table.setUpdateTime(createTime);
+
+
                 boolean saved = this.save(table);
                 if (saved)
                 {
@@ -217,6 +235,10 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
                     for (GenTableColumn column : genTableColumns)
                     {
                         GenUtils.initColumnField(column, table);
+                        column.setCreateBy(loginUserId);
+                        column.setCreateTime(createTime);
+                        column.setUpdateBy(loginUserId);
+                        column.setUpdateTime(createTime);
                         genTableColumnMapper.insertSelective(column);
                     }
                 }
@@ -337,6 +359,9 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
     @Transactional
     public void synchDb(String tableName)
     {
+        Long loginUserId = LoginHelper.getUserId();
+        Date createTime = new Date();
+
         GenTable table = genTableMapper.selectGenTableByName(tableName);
         List<GenTableColumn> tableColumns = table.getColumns();
         Map<String, GenTableColumn> tableColumnMap = tableColumns.stream().collect(Collectors.toMap(GenTableColumn::getColumnName, Function.identity()));
@@ -368,10 +393,17 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
                     column.setIsRequired(prevColumn.getIsRequired());
                     column.setHtmlType(prevColumn.getHtmlType());
                 }
+                column.setUpdateBy(loginUserId);
+                column.setUpdateTime(createTime);
                 genTableColumnMapper.update(column);
             }
             else
             {
+                column.setCreateBy(loginUserId);
+                column.setCreateTime(createTime);
+                column.setUpdateBy(loginUserId);
+                column.setUpdateTime(createTime);
+
                 genTableColumnMapper.insertSelective(column);
             }
         });

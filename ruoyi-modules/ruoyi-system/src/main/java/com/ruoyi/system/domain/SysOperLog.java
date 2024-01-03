@@ -30,6 +30,11 @@ public class SysOperLog implements Serializable
     @Id
     private Long operId;
 
+    /**
+     * 租户编号
+     */
+    private Long tenantId;
+
     /** 操作模块 */
     private String title;
 

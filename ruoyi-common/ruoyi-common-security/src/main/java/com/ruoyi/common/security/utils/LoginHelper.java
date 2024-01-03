@@ -58,7 +58,6 @@ public class LoginHelper {
             model.setExtra(TENANT_KEY, loginUser.getTenantId())
                 .setExtra(USER_KEY, loginUser.getUserId())
                 .setExtra(DEPT_KEY, loginUser.getDeptId()));
-        //StpUtil.getSession().set(LOGIN_USER_KEY, loginUser);
         StpUtil.getTokenSession().set(LOGIN_USER_KEY, loginUser);
     }
 

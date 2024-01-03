@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import lombok.Data;
@@ -27,9 +28,23 @@ public class SysLogininfor implements Serializable
     @Id
     private Long infoId;
 
+    /**
+     * 租户编号
+     */
+    private Long tenantId;
+
     /** 用户账号 */
-    //@Excel(name = "用户账号")
     private String userName;
+
+    /**
+     * 客户端
+     */
+    private String clientKey;
+
+    /**
+     * 设备类型
+     */
+    private String deviceType;
 
     /** 登录状态 0成功 1失败 */
     private String status;

@@ -25,11 +25,6 @@ public class SysUser extends BaseEntity
     @Id
     private Long userId;
 
-    /**
-     * 租户编号
-     */
-    private Long tenantId;
-
     /** 部门ID */
     private Long deptId;
 

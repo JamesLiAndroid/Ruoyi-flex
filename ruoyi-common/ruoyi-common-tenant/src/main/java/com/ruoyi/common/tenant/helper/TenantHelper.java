@@ -2,7 +2,6 @@ package com.ruoyi.common.tenant.helper;
 
 import cn.dev33.satoken.context.SaHolder;
 import cn.dev33.satoken.spring.SpringMVCUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.ttl.TransmittableThreadLocal;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -10,8 +9,6 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import com.ruoyi.common.core.constant.GlobalConstants;
-import com.ruoyi.common.core.utils.SpringUtils;
-import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.redis.utils.RedisUtils;
 import com.ruoyi.common.security.utils.LoginHelper;
 
@@ -30,13 +27,6 @@ public class TenantHelper {
     private static final String DYNAMIC_TENANT_KEY = GlobalConstants.GLOBAL_REDIS_KEY + "dynamicTenant";
 
     private static final ThreadLocal<Long> TEMP_DYNAMIC_TENANT = new TransmittableThreadLocal<>();
-
-    /**
-     * 租户功能是否启用
-     */
-    public static boolean isEnable() {
-        return Convert.toBool(SpringUtils.getProperty("tenant.enable"), false);
-    }
 
     /**
      * 开启忽略租户(开启后需手动调用 {@link #disableIgnore()} 关闭)
@@ -109,7 +99,6 @@ public class TenantHelper {
         if (ObjectUtil.isNotNull(tenantId)) {
             return tenantId;
         }
-        System.out.println("####################：RedisUtils.getCacheObject("+cacheKey+")="+RedisUtils.getCacheObject(cacheKey));
         if (ObjectUtil.isNotNull(RedisUtils.getCacheObject(cacheKey))) {
             tenantId = Long.valueOf(RedisUtils.getCacheObject(cacheKey));
         }
@@ -164,9 +153,6 @@ public class TenantHelper {
      * 获取当前租户id(动态租户优先)
      */
     public static Long getTenantId() {
-        if (!isEnable()) {
-            return null;
-        }
         Long tenantId = TenantHelper.getDynamic();
         if (ObjectUtil.isNull(tenantId)) {
             tenantId = LoginHelper.getTenantId();
