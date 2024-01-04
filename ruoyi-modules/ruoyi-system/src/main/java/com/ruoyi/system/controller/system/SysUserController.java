@@ -58,15 +58,14 @@ import java.util.ArrayList;
 public class SysUserController extends BaseController {
     @Resource
     private ISysUserService userService;
-
     @Resource
     private ISysRoleService roleService;
-
     @Resource
     private ISysDeptService deptService;
-
     @Resource
     private ISysPostService postService;
+    @Resource
+    private ISysTenantService tenantService;
 
     /**
      * 获取用户列表
@@ -182,6 +181,9 @@ public class SysUserController extends BaseController {
             return R.fail("新增用户'" + userBo.getUserName() + "'失败，手机号码已存在");
         } else if (StringUtils.isNotEmpty(userBo.getEmail()) && !userService.checkEmailUnique(userBo)) {
             return R.fail("新增用户'" + userBo.getUserName() + "'失败，邮箱账号已存在");
+        }
+        if (!tenantService.checkAccountBalance(TenantHelper.getTenantId())) {
+            return R.fail("当前租户下用户名额不足，请您联系管理员增加租户用户数量！");
         }
         userBo.setPassword(BCrypt.hashpw(userBo.getPassword()));
         boolean inserted = userService.insertUser(userBo);
