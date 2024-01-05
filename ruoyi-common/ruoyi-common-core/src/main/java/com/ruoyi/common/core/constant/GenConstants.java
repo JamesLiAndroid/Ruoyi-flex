@@ -64,6 +64,11 @@ public class GenConstants {
         "smalldatetime", "datetime2", "datetimeoffset"};
 
     /**
+     * 数据库integer类型
+     */
+    public static final String[] COLUMNTYPE_INTEGER = {"tinyint", "smallint", "mediumint", "int", "number", "integer", "bit"};
+
+    /**
      * 数据库数字类型
      */
     public static final String[] COLUMNTYPE_NUMBER = {"tinyint", "smallint", "mediumint", "int", "number", "integer",
@@ -78,7 +83,7 @@ public class GenConstants {
     /**
      * BO对象 不需要编辑字段
      */
-    public static final String[] COLUMNNAME_NOT_EDIT = {"tenant_id", "version", "del_flag", "create_by", "create_time", "update_by", "update_time"};
+    public static final String[] COLUMNNAME_NOT_EDIT = {"tenant_id","del_flag", "create_by", "create_time", "update_by", "update_time"};
 
     /**
      * VO对象 不需要显示的列表字段
@@ -88,12 +93,12 @@ public class GenConstants {
     /**
      * BO对象 不需要查询字段
      */
-    public static final String[] COLUMNNAME_NOT_QUERY = {"tenant_id", "version", "del_flag", "create_by", "create_time", "update_by", "update_time",  "remark", "id"};
+    public static final String[] COLUMNNAME_NOT_QUERY = {"tenant_id", "version", "del_flag", "create_by", "create_time", "update_by", "update_time", "remark", "id"};
 
     /**
      * Entity基类字段
      */
-    public static final String[] BASE_ENTITY = {"tenant_id", "createBy", "createTime", "updateBy", "updateTime"};
+    public static final String[] BASE_ENTITY = {"tenantId", "createBy", "createTime", "updateBy", "updateTime"};
 
     /**
      * Tree基类字段
