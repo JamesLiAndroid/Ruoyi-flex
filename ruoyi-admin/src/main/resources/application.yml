@@ -68,6 +68,10 @@ user:
 spring:
   application:
     name: ${ruoyi.name}
+  threads:
+    # 启用JAVA21虚拟线程
+    virtual:
+      enabled: true
   # 资源信息
   messages:
     # 国际化资源文件路径
