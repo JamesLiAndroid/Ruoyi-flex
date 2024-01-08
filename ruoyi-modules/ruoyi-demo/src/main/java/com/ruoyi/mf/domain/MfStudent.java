@@ -2,23 +2,29 @@ package com.ruoyi.mf.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+
+import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import java.io.Serial;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 
 /**
  * 学生信息表对象 mf_student
  *
  * @author 数据小王子
- * 2023-11-22
+ * 2024-01-06
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Table(value = "mf_student")
 public class MfStudent extends BaseEntity
 {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     /** 编号 */
     @Id
     private Long studentId;
@@ -27,7 +33,7 @@ public class MfStudent extends BaseEntity
     private String studentName;
 
     /** 年龄 */
-    private Long studentAge;
+    private Integer studentAge;
 
     /** 爱好（0代码 1音乐 2电影） */
     private String studentHobby;
@@ -40,5 +46,10 @@ public class MfStudent extends BaseEntity
 
     /** 生日 */
     private Date studentBirthday;
+
+    /** 逻辑删除标志（0代表存在 1代表删除） */
+    @Column(isLogicDelete = true)
+    private Integer delFlag;
+
 
 }

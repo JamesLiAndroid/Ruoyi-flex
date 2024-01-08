@@ -8,7 +8,7 @@ import com.ruoyi.mf.domain.MfProduct;
  * 产品树Mapper接口
  *
  * @author 数据小王子
- * 2023-11-23
+ * 2024-01-06
  */
 @Mapper
 public interface MfProductMapper extends BaseMapper<MfProduct>

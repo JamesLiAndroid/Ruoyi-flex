@@ -9,19 +9,17 @@ import com.ruoyi.common.excel.annotation.ExcelDictFormat;
 import com.ruoyi.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
-
+import lombok.EqualsAndHashCode;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
-import lombok.EqualsAndHashCode;
-
 
 /**
  * 学生信息表视图对象 mf_student
  *
  * @author 数据小王子
- * @date 2023-11-22
+ * @date 2024-01-05
  */
 @Data
 @ExcelIgnoreUnannotated
@@ -43,7 +41,7 @@ public class MfStudentVo extends BaseEntity implements Serializable
 
      /** 年龄 */
     @ExcelProperty(value = "年龄")
-    private Long studentAge;
+    private Integer studentAge;
 
      /** 爱好（0代码 1音乐 2电影） */
     @ExcelProperty(value = "爱好", converter = ExcelDictConvert.class)
@@ -63,5 +61,9 @@ public class MfStudentVo extends BaseEntity implements Serializable
      /** 生日 */
     @ExcelProperty(value = "生日")
     private Date studentBirthday;
+
+     /** 逻辑删除标志（0代表存在 1代表删除） */
+    @ExcelProperty(value = "逻辑删除标志（0代表存在 1代表删除）")
+    private Integer delFlag;
 
 }

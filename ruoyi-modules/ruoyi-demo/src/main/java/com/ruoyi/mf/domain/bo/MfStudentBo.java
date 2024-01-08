@@ -1,24 +1,25 @@
 package com.ruoyi.mf.domain.bo;
 
 import com.ruoyi.mf.domain.MfStudent;
-import com.ruoyi.common.orm.core.domain.BaseEntity;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.common.orm.core.domain.BaseEntity;
 
 /**
  * 学生信息表业务对象 mf_student
  *
  * @author 数据小王子
- * @date 2023-11-22
+ * @date 2024-01-05
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @AutoMapper(target = MfStudent.class, reverseConvertGenerate = false)
-public class MfStudentBo extends BaseEntity {
+public class MfStudentBo extends BaseEntity
+{
 
     /**
      * 编号
@@ -35,7 +36,7 @@ public class MfStudentBo extends BaseEntity {
      * 年龄
      */
     @NotNull(message = "年龄不能为空")
-    private Long studentAge;
+    private Integer studentAge;
 
     /**
      * 爱好（0代码 1音乐 2电影）
@@ -61,6 +62,5 @@ public class MfStudentBo extends BaseEntity {
     @NotNull(message = "生日不能为空")
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date studentBirthday;
-
 
 }

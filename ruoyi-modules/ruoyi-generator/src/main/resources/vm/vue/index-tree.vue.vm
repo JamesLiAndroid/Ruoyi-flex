@@ -279,7 +279,7 @@
   </div>
 </template>
 
-<script setup name="${BusinessName}">
+<script setup>
 import { list${BusinessName}, get${BusinessName}, del${BusinessName}, add${BusinessName}, update${BusinessName} } from "@/api/${moduleName}/${businessName}";
 
 const { proxy } = getCurrentInstance();

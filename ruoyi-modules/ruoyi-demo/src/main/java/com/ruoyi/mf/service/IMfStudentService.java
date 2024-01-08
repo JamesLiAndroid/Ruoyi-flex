@@ -11,7 +11,7 @@ import com.ruoyi.common.orm.core.page.TableDataInfo;
  * 学生信息表Service接口
  *
  * @author 数据小王子
- * 2023-11-22
+ * 2024-01-05
  */
 public interface IMfStudentService extends IBaseService<MfStudent>
 {

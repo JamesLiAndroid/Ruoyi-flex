@@ -84,6 +84,10 @@ public class SysDeptVo implements Serializable {
     @ExcelDictFormat(dictType = "sys_normal_disable")
     private String status;
 
+    /** 乐观锁 */
+    @ExcelProperty(value = "乐观锁版本号")
+    private Integer version;
+
     /**
      * 创建时间
      */

@@ -149,13 +149,15 @@ public class SysLoginService {
      * 记录登录信息
      *
      * @param userId 用户ID
+     * @param version 乐观锁
      */
-    public void recordLoginInfo(Long userId) {
+    public void recordLoginInfo(Long userId,Integer version) {
         SysUserBo sysUser = new SysUserBo();
         sysUser.setUserId(userId);
         sysUser.setLoginIp(ServletUtils.getClientIP());
         sysUser.setLoginDate(DateUtils.getNowDate());
         sysUser.setUpdateBy(userId);
+        sysUser.setVersion(version);
         userService.updateUserProfile(sysUser);
     }
 

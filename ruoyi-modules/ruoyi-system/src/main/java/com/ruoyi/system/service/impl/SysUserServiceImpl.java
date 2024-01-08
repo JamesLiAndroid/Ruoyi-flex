@@ -92,7 +92,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         left join sys_dept d on u.dept_id = d.dept_id
         where u.del_flag = '0'*/
         QueryWrapper queryWrapper = QueryWrapper.create()
-            .select(SYS_USER.USER_ID, SYS_USER.TENANT_ID, SYS_USER.DEPT_ID, SYS_USER.NICK_NAME, SYS_USER.USER_NAME, SYS_USER.USER_TYPE, SYS_USER.EMAIL, SYS_USER.AVATAR, SYS_USER.PHONENUMBER, SYS_USER.GENDER, SYS_USER.STATUS, SYS_USER.DEL_FLAG, SYS_USER.LOGIN_IP, SYS_USER.LOGIN_DATE, SYS_USER.CREATE_BY, SYS_USER.CREATE_TIME, SYS_USER.REMARK, SYS_DEPT.DEPT_NAME, SYS_DEPT.LEADER)
+            .select(SYS_USER.USER_ID, SYS_USER.TENANT_ID, SYS_USER.DEPT_ID, SYS_USER.NICK_NAME, SYS_USER.USER_NAME, SYS_USER.USER_TYPE, SYS_USER.EMAIL, SYS_USER.AVATAR, SYS_USER.PHONENUMBER, SYS_USER.GENDER, SYS_USER.STATUS, SYS_USER.VERSION, SYS_USER.DEL_FLAG, SYS_USER.LOGIN_IP, SYS_USER.LOGIN_DATE, SYS_USER.CREATE_BY, SYS_USER.CREATE_TIME, SYS_USER.REMARK, SYS_DEPT.DEPT_NAME, SYS_DEPT.LEADER)
             .from(SYS_USER.as("u"))
             .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
             .where(SYS_USER.DEL_FLAG.eq(0));
@@ -136,7 +136,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
             .leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.USER_ID.eq(SYS_USER.USER_ID))
             .leftJoin(SYS_ROLE).as("r").on(SYS_ROLE.ROLE_ID.eq(SYS_USER_ROLE.ROLE_ID));*/
         return QueryWrapper.create()
-            .select(QueryMethods.distinct(SYS_USER.USER_ID, SYS_USER.TENANT_ID, SYS_USER.DEPT_ID, SYS_USER.NICK_NAME, SYS_USER.USER_NAME, SYS_USER.USER_TYPE, SYS_USER.EMAIL, SYS_USER.AVATAR, SYS_USER.PHONENUMBER, SYS_USER.PASSWORD, SYS_USER.GENDER, SYS_USER.STATUS, SYS_USER.DEL_FLAG, SYS_USER.LOGIN_IP, SYS_USER.LOGIN_DATE, SYS_USER.CREATE_BY, SYS_USER.CREATE_TIME, SYS_USER.REMARK,
+            .select(QueryMethods.distinct(SYS_USER.USER_ID, SYS_USER.TENANT_ID, SYS_USER.DEPT_ID, SYS_USER.NICK_NAME, SYS_USER.USER_NAME, SYS_USER.USER_TYPE, SYS_USER.EMAIL, SYS_USER.AVATAR, SYS_USER.PHONENUMBER, SYS_USER.PASSWORD, SYS_USER.GENDER, SYS_USER.STATUS, SYS_USER.VERSION, SYS_USER.DEL_FLAG, SYS_USER.LOGIN_IP, SYS_USER.LOGIN_DATE, SYS_USER.CREATE_BY, SYS_USER.CREATE_TIME, SYS_USER.REMARK,
                 SYS_DEPT.DEPT_ID, SYS_DEPT.PARENT_ID, SYS_DEPT.ANCESTORS, SYS_DEPT.DEPT_NAME, SYS_DEPT.ORDER_NUM, SYS_DEPT.LEADER, SYS_DEPT.STATUS.as("dept_status")
             ))
             .from(SYS_USER.as("u"))
@@ -414,7 +414,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      * 校验email是否唯一
      *
      * @param user 用户信息
-     * @return
+     * @return true或者false
      */
     @Override
     public boolean checkEmailUnique(SysUserBo user) {
@@ -511,7 +511,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     @Override
     public boolean registerUser(SysUserBo user, Long tenantId) {
         SysUser sysUser = MapstructUtils.convert(user, SysUser.class);
-        sysUser.setTenantId(Long.valueOf(tenantId));
+        sysUser.setTenantId(tenantId);
         return this.save(sysUser);
     }
 
@@ -557,7 +557,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
 
     /**
      * 修改用户状态
-     * update sys_user set status = #{status} where user_id = #{userId}
+     * update sys_user set status = #{status},version=version+1 where user_id = #{userId} and version=#{version}
      *
      * @param user 用户信息
      * @return 结果：true 操作成功，false 操作失败。
@@ -567,6 +567,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         return UpdateChain.of(SysUser.class)
             .set(SysUser::getStatus, user.getStatus())
             .where(SysUser::getUserId).eq(user.getUserId())
+            .and(SysUser::getVersion).eq(user.getVersion())  //手动添加乐观锁条件
             .update();
     }
 
@@ -584,7 +585,6 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
 
     /**
      * 修改用户头像
-     * update sys_user set avatar = #{avatar} where user_id = #{userId}
      *
      * @param userId 用户ID
      * @param avatar 头像地址
@@ -610,23 +610,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         return UpdateChain.of(SysUser.class)
             .set(SysUser::getPassword, user.getPassword())
             .where(SysUser::getUserId).eq(user.getUserId())
+            .and(SysUser::getVersion).eq(user.getVersion())  //手动添加乐观锁条件
             .update();
-    }
-
-    /**
-     * 重置用户密码
-     * update sys_user set password = #{password} where user_name = #{userName}
-     *
-     * @param userName 用户名
-     * @param password 密码
-     * @return 结果:true 更新成功，false 更新失败
-     */
-    @Override
-    public boolean resetUserPwd(String userName, String password) {
-        QueryWrapper queryWrapper = query().where(SYS_USER.USER_NAME.eq(userName));
-        SysUser sysUser = new SysUser();
-        sysUser.setPassword(password);
-        return this.update(sysUser, queryWrapper);
     }
 
     /**
@@ -657,32 +642,11 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
                 up.setPostId(postId);
                 list.add(up);
             }
-            if (list.size() > 0) {
+            if (!list.isEmpty()) {
                 return userPostService.saveBatchWithPk(list, 100);//批量保存
             }
         }
         return inserted;
-    }
-
-    /**
-     * 通过用户ID删除用户
-     *
-     * @param userId 用户ID
-     * @return 结果:true 更新成功，false 更新失败
-     */
-    @Override
-    @Transactional
-    public boolean deleteUserById(Long userId) {
-        // 删除用户与角色关联
-        userRoleService.deleteUserRoleByUserId(userId);
-        // 删除用户与岗位表
-        userPostService.deleteUserPostByUserId(userId);
-
-        //逻辑删除用户：update sys_user set del_flag = '1' where user_id = #{userId}
-        SysUser sysUser = new SysUser();
-        sysUser.setUserId(userId);
-        sysUser.setDelFlag(1);
-        return this.updateById(sysUser);
     }
 
     /**
@@ -703,15 +667,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         // 删除用户与岗位关联
         userPostService.deleteUserPost(userIds);
 
-        //逻辑删除：update sys_user set del_flag = '1' where user_id in
-        QueryWrapper queryWrapper = query().where(SYS_USER.USER_ID.in(Arrays.asList(userIds)));
-        SysUser sysUser = new SysUser();
-        sysUser.setDelFlag(1);
-        return this.update(sysUser, queryWrapper);
-        //return UpdateChain.of(SysUser.class)
-//            .set(SysUser::getDelFlag, "1")
-//            .where(SysUser::getUserId).in(Arrays.asList(userIds))
-//            .update();
+        //逻辑删除：UPDATE `sys_user` SET `del_flag` = 1 WHERE (`user_id` = 101810794781507584 ) AND `del_flag` = 0 AND `tenant_id` = 0
+        return this.removeByIds(Arrays.asList(userIds));
     }
 
     /**
@@ -724,7 +681,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      */
     @Override
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, Long operId) {
-        if (StringUtils.isNull(userList) || userList.size() == 0) {
+        if (StringUtils.isNull(userList) || userList.isEmpty()) {
             throw new ServiceException("导入用户数据不能为空！");
         }
         int successNum = 0;
@@ -747,6 +704,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
                     BeanValidators.validateWithException(validator, user);
                     checkUserAllowed(u.getUserId());
                     checkUserDataScope(u.getUserId());
+                    user.setVersion(u.getVersion());
                     user.setUserId(u.getUserId());
                     user.setUpdateBy(operId);
                     this.updateById(user);
@@ -782,7 +740,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     /**
      * 通过部门id查询当前部门所有用户
      *
-     * @param deptId
+     * @param deptId 部门主键
      * @return 用户vo列表
      */
     @Override

@@ -12,10 +12,10 @@ import java.io.Serializable;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 
 /**
- * 商品子表对象 mf_goods
+ * 商品子对象 mf_goods
  *
  * @author 数据小王子
- * 2023-12-06
+ * 2024-01-06
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -36,7 +36,7 @@ public class Goods extends BaseEntity
     private String name;
 
     /** 商品重量 */
-    private Long weight;
+    private Integer weight;
 
     /** 商品价格 */
     private BigDecimal price;

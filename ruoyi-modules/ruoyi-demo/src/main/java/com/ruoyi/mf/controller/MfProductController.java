@@ -1,9 +1,9 @@
 package com.ruoyi.mf.controller;
 
 import java.util.List;
-
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
@@ -23,7 +23,7 @@ import com.ruoyi.mf.service.IMfProductService;
  * 产品树Controller
  *
  * @author 数据小王子
- * 2023-11-23
+ * 2024-01-06
  */
 @Validated
 @RequiredArgsConstructor
@@ -94,7 +94,7 @@ public class MfProductController extends BaseController
     {
         Boolean updated = mfProductService.update(mfProductBo);
         if (!updated) {
-            R.fail("修改产品树记录失败!");
+            return R.fail("修改产品树记录失败!");
         }
         return R.ok();
     }
@@ -109,7 +109,7 @@ public class MfProductController extends BaseController
     {
         boolean deleted = mfProductService.deleteByIds(productIds);
         if (!deleted) {
-            R.fail("删除产品树记录失败!");
+            return R.fail("删除产品树记录失败!");
         }
         return R.ok();
     }

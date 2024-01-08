@@ -27,7 +27,12 @@ public class BaseEntity implements Serializable {
     /**
      * 租户编号
      */
+    @Column(tenantId = true)
     private Long tenantId;
+
+    /** 乐观锁 */
+    @Column(version = true)
+    private Integer version;
 
     /**
      * 搜索值

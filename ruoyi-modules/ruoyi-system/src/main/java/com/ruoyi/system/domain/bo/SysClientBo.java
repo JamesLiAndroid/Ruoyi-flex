@@ -1,12 +1,11 @@
 package com.ruoyi.system.domain.bo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.system.domain.SysClient;
-import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.common.core.validate.AddGroup;
 import com.ruoyi.common.core.validate.EditGroup;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
 import java.io.Serializable;
@@ -19,7 +18,7 @@ import java.util.List;
  */
 @Data
 @AutoMapper(target = SysClient.class, reverseConvertGenerate = false)
-public class SysClientBo implements Serializable {
+public class SysClientBo  implements Serializable {
 
     /**
      * id
@@ -74,5 +73,7 @@ public class SysClientBo implements Serializable {
      */
     private String status;
 
+    /** 乐观锁 */
+    private Integer version;
 
 }

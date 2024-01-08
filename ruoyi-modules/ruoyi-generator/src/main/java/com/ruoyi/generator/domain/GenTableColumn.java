@@ -1,6 +1,7 @@
 package com.ruoyi.generator.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import jakarta.validation.constraints.NotBlank;
@@ -79,6 +80,10 @@ public class GenTableColumn implements Serializable
 
     /** 排序 */
     private Integer sort;
+
+    /** 乐观锁 */
+    @Column(version = true)
+    private Integer version;
 
     /**
      * 创建者

@@ -3,9 +3,7 @@ package com.ruoyi.system.service;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.system.domain.SysUser;
-import com.ruoyi.system.domain.bo.SysPostBo;
 import com.ruoyi.system.domain.bo.SysUserBo;
-import com.ruoyi.system.domain.vo.SysPostVo;
 import com.ruoyi.system.domain.vo.SysUserVo;
 
 import java.util.List;
@@ -217,23 +215,6 @@ public interface ISysUserService extends IBaseService<SysUser>
      * @return 结果：true 操作成功，false 操作失败。
      */
     boolean resetPwd(SysUserBo user);
-
-    /**
-     * 重置用户密码
-     *
-     * @param userName 用户名
-     * @param password 密码
-     * @return 结果:true 更新成功，false 更新失败
-     */
-    boolean resetUserPwd(String userName, String password);
-
-    /**
-     * 通过用户ID删除用户
-     *
-     * @param userId 用户ID
-     * @return 结果:true 更新成功，false 更新失败
-     */
-    boolean deleteUserById(Long userId);
 
     /**
      * 批量删除用户信息

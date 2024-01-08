@@ -1,5 +1,6 @@
 package com.ruoyi.system.domain.vo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.mybatisflex.annotation.RelationOneToOne;
 import com.ruoyi.system.domain.SysOss;
 import io.github.linpeilie.annotations.AutoMapper;
@@ -45,6 +46,10 @@ public class SysOssVo implements Serializable {
      * URL地址
      */
     private String url;
+
+    /** 乐观锁 */
+    @ExcelProperty(value = "乐观锁版本号")
+    private Integer version;
 
     /**
      * 创建时间

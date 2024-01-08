@@ -98,7 +98,7 @@ public class GenConstants {
     /**
      * Entity基类字段
      */
-    public static final String[] BASE_ENTITY = {"tenantId", "createBy", "createTime", "updateBy", "updateTime"};
+    public static final String[] BASE_ENTITY = {"tenantId", "version", "createBy", "createTime", "updateBy", "updateTime"};
 
     /**
      * Tree基类字段

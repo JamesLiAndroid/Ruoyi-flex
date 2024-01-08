@@ -1,5 +1,6 @@
 package com.ruoyi.system.domain.vo;
 
+import com.mybatisflex.annotation.Column;
 import com.ruoyi.system.domain.SysClient;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
@@ -22,7 +23,7 @@ import java.util.List;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = SysClient.class)
-public class SysClientVo implements Serializable {
+public class SysClientVo  implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -85,6 +86,10 @@ public class SysClientVo implements Serializable {
     @ExcelProperty(value = "状态", converter = ExcelDictConvert.class)
     @ExcelDictFormat(readConverterExp = "0=正常,1=停用")
     private String status;
+
+    /** 乐观锁 */
+    @ExcelProperty(value = "乐观锁版本号")
+    private Integer version;
 
 
 }

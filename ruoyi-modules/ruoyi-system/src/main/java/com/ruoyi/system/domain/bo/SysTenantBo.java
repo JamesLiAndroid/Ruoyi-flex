@@ -95,4 +95,7 @@ public class SysTenantBo implements Serializable {
      * 租户状态（0正常 1停用）
      */
     private String status;
+
+    /** 乐观锁 */
+    private Integer version;
 }

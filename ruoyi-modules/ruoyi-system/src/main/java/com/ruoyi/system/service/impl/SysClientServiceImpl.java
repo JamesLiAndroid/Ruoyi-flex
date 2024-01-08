@@ -118,17 +118,15 @@ public class SysClientServiceImpl extends ServiceImpl<SysClientMapper, SysClient
      * 修改状态
      */
     @Override
-    public boolean updateStatus(Long id, String status) {
-        SysClient sysClient = UpdateEntity.of(SysClient.class, id);
+    public boolean updateStatus(SysClientBo sysClientBo) {
+        SysClient sysClient = MapstructUtils.convert(sysClientBo, SysClient.class);
 
         Long loginUserId = LoginHelper.getUserId();
         Date createTime = new Date();
         sysClient.setUpdateBy(loginUserId);
         sysClient.setUpdateTime(createTime);
 
-        sysClient.setStatus(status);
-
-        return clientMapper.update(sysClient) > 0;
+        return this.updateById(sysClient);
     }
 
     /**

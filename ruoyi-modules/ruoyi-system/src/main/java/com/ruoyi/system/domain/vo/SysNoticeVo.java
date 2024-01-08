@@ -1,5 +1,6 @@
 package com.ruoyi.system.domain.vo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.mybatisflex.annotation.RelationOneToOne;
 import lombok.Data;
 
@@ -49,6 +50,10 @@ public class SysNoticeVo implements Serializable {
      * 备注
      */
     private String remark;
+
+    /** 乐观锁 */
+    @ExcelProperty(value = "乐观锁版本号")
+    private Integer version;
 
     /**
      * 创建者

@@ -377,16 +377,16 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
      */
     @Override
     public boolean updateRoleStatus(SysRoleBo roleBo) {
-        Long roleId = roleBo.getRoleId();
-        String status = roleBo.getStatus();
+        SysRole role = MapstructUtils.convert(roleBo, SysRole.class);
+
+        Long roleId = role.getRoleId();
+        String status = role.getStatus();
         if (UserConstants.ROLE_DISABLE.equals(status) && userRoleService.countUserRoleByRoleId(roleId) > 0) {
             throw new ServiceException("角色已分配，不能禁用!");
         }
 
-        return UpdateChain.of(SysRole.class)
-            .set(SysRole::getStatus, status)
-            .where(SysRole::getRoleId).eq(roleId)
-            .update();
+        // 修改角色信息
+        return this.updateById(role);
     }
 
     /**

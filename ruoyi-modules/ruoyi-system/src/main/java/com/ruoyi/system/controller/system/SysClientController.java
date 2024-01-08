@@ -110,7 +110,7 @@ public class SysClientController {
     @Log(title = "客户端管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public R<Void> changeStatus(@RequestBody SysClientBo sysClientBo) {
-        Boolean updated = sysClientService.updateStatus(sysClientBo.getId(),sysClientBo.getStatus());
+        Boolean updated = sysClientService.updateStatus(sysClientBo);
         if (!updated) {
             R.fail("修改客户端管理状态失败!");
         }

@@ -22,7 +22,7 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
  * 客户主表视图对象 mf_customer
  *
  * @author 数据小王子
- * @date 2023-12-06
+ * @date 2024-01-06
  */
 @Data
 @ExcelIgnoreUnannotated
@@ -59,8 +59,12 @@ public class CustomerVo extends BaseEntity implements Serializable
     @ExcelProperty(value = "客户描述")
     private String remark;
 
+     /** 逻辑删除标志（0代表存在 1代表删除） */
+    @ExcelProperty(value = "逻辑删除标志（0代表存在 1代表删除）")
+    private Integer delFlag;
 
-    /** 商品子表信息 */
+
+    /** 商品子信息 */
     @RelationOneToMany(selfField = "customerId", targetField = "customerId")
     private List<Goods> goodsList;
 

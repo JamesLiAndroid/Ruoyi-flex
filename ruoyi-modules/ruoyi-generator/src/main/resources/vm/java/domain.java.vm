@@ -6,6 +6,20 @@ import ${import};
 #if($table.sub)
 import ${packageName}.domain.${subClassName};
 #end
+#set($exitsDelFlagVersionFlag=false)
+#foreach ($column in $columns)
+    #if(!$table.isSuperColumn($column.javaField))
+        #if($column.javaField=='delFlag')
+            #set($exitsDelFlagVersionFlag=true)
+        #end
+        #if($column.javaField=='version')
+            #set($exitsDelFlagVersionFlag=true)
+        #end
+    #end
+#end
+#if($exitsDelFlagVersionFlag)
+import com.mybatisflex.annotation.Column;
+#end
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import lombok.Data;

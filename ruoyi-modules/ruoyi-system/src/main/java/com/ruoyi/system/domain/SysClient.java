@@ -1,12 +1,11 @@
 package com.ruoyi.system.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
@@ -18,7 +17,7 @@ import java.util.Date;
  */
 @Data
 @Table(value = "sys_client")
-public class SysClient implements Serializable {
+public class SysClient  implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -69,6 +68,10 @@ public class SysClient implements Serializable {
      */
     private String status;
 
+    /** 乐观锁 */
+    @Column(version = true)
+    private Integer version;
+
     /**
      * 删除标志（0就代表存在 1就代表删除）
      */
@@ -95,4 +98,5 @@ public class SysClient implements Serializable {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
+
 }

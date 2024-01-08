@@ -77,6 +77,10 @@ public class SysMenu  implements Serializable
     /** 菜单图标 */
     private String icon;
 
+    /** 乐观锁 */
+    @Column(version = true)
+    private Integer version;
+
     /**
      * 创建者
      */

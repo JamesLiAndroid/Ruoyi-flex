@@ -51,7 +51,7 @@ public interface ISysClientService extends IService<SysClient> {
     /**
      * 修改状态
      */
-    boolean updateStatus(Long id, String status);
+    boolean updateStatus(SysClientBo sysClientBo);
 
     /**
      * 校验并批量删除客户端管理信息

@@ -2,14 +2,16 @@ package com.ruoyi.mf.service.impl;
 
 import java.util.Arrays;
 import java.util.List;
-
-import com.mybatisflex.annotation.UseDataSource;
+import java.util.Map;
+import cn.hutool.core.util.ObjectUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.utils.MapstructUtils;
+import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
+import com.ruoyi.common.core.utils.DateUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,17 +20,17 @@ import com.ruoyi.mf.domain.MfStudent;
 import com.ruoyi.mf.domain.bo.MfStudentBo;
 import com.ruoyi.mf.domain.vo.MfStudentVo;
 import com.ruoyi.mf.service.IMfStudentService;
-
 import static com.ruoyi.mf.domain.table.MfStudentTableDef.MF_STUDENT;
 
 /**
  * 学生信息表Service业务层处理
  *
  * @author 数据小王子
- * 2023-11-22
+ * 2024-01-05
  */
 @Service
-public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStudent> implements IMfStudentService {
+public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStudent> implements IMfStudentService
+{
     @Resource
     private MfStudentMapper mfStudentMapper;
 
@@ -41,6 +43,7 @@ public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStu
         QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
         queryWrapper.and(MF_STUDENT.STUDENT_NAME.like(mfStudentBo.getStudentName()));
         queryWrapper.and(MF_STUDENT.STUDENT_STATUS.eq(mfStudentBo.getStudentStatus()));
+
         return queryWrapper;
     }
 
@@ -51,8 +54,10 @@ public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStu
      * @return 学生信息表
      */
     @Override
-    public MfStudentVo selectById(Long studentId) {
+    public MfStudentVo selectById(Long studentId)
+    {
         return this.getOneAs(query().where(MF_STUDENT.STUDENT_ID.eq(studentId)), MfStudentVo.class);
+
     }
 
     /**
@@ -62,7 +67,8 @@ public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStu
      * @return 学生信息表集合
      */
     @Override
-    public List<MfStudentVo> selectList(MfStudentBo mfStudentBo) {
+    public List<MfStudentVo> selectList(MfStudentBo mfStudentBo)
+    {
         QueryWrapper queryWrapper = buildQueryWrapper(mfStudentBo);
         return this.listAs(queryWrapper, MfStudentVo.class);
     }
@@ -74,8 +80,8 @@ public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStu
      * @return 分页学生信息表集合
      */
     @Override
-    //@UseDataSource("ds2")
-    public TableDataInfo<MfStudentVo> selectPage(MfStudentBo mfStudentBo) {
+    public TableDataInfo<MfStudentVo> selectPage(MfStudentBo mfStudentBo)
+    {
         QueryWrapper queryWrapper = buildQueryWrapper(mfStudentBo);
         Page<MfStudentVo> page = this.pageAs(PageQuery.build(), queryWrapper, MfStudentVo.class);
         return TableDataInfo.build(page);
@@ -88,7 +94,8 @@ public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStu
      * @return 结果:true 操作成功，false 操作失败
      */
     @Override
-    public boolean insert(MfStudentBo mfStudentBo) {
+    public boolean insert(MfStudentBo mfStudentBo)
+    {
         MfStudent mfStudent = MapstructUtils.convert(mfStudentBo, MfStudent.class);
 
         return this.save(mfStudent);//使用全局配置的雪花算法主键生成器生成ID值
@@ -101,11 +108,14 @@ public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStu
      * @return 结果:true 更新成功，false 更新失败
      */
     @Override
-    public boolean update(MfStudentBo mfStudentBo) {
+    public boolean update(MfStudentBo mfStudentBo)
+    {
         MfStudent mfStudent = MapstructUtils.convert(mfStudentBo, MfStudent.class);
-        boolean updated = this.updateById(mfStudent);
-
-        return updated;
+        if(ObjectUtil.isNotNull(mfStudent) && ObjectUtil.isNotNull(mfStudent.getStudentId())) {
+            boolean updated = this.updateById(mfStudent);
+            return updated;
+        }
+        return false;
     }
 
     /**
@@ -116,7 +126,8 @@ public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStu
      */
     @Transactional
     @Override
-    public boolean deleteByIds(Long[] studentIds) {
+    public boolean deleteByIds(Long[] studentIds)
+    {
         return this.removeByIds(Arrays.asList(studentIds));
     }
 

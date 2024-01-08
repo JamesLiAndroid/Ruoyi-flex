@@ -105,5 +105,6 @@ public class SysMenuBo implements Serializable {
      */
     private String remark;
 
-
+    /** 乐观锁 */
+    private Integer version;
 }

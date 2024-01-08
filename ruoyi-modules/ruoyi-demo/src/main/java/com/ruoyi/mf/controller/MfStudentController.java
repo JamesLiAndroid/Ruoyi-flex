@@ -1,9 +1,9 @@
 package com.ruoyi.mf.controller;
 
 import java.util.List;
-
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
@@ -24,7 +24,7 @@ import com.ruoyi.common.orm.core.page.TableDataInfo;
  * 学生信息表Controller
  *
  * @author 数据小王子
- * 2023-11-22
+ * 2024-01-05
  */
 @Validated
 @RequiredArgsConstructor
@@ -94,7 +94,7 @@ public class MfStudentController extends BaseController
     {
         Boolean updated = mfStudentService.update(mfStudentBo);
         if (!updated) {
-            R.fail("修改学生信息表记录失败!");
+            return R.fail("修改学生信息表记录失败!");
         }
         return R.ok();
     }
@@ -109,7 +109,7 @@ public class MfStudentController extends BaseController
     {
         boolean deleted = mfStudentService.deleteByIds(studentIds);
         if (!deleted) {
-            R.fail("删除学生信息表记录失败!");
+            return R.fail("删除学生信息表记录失败!");
         }
         return R.ok();
     }

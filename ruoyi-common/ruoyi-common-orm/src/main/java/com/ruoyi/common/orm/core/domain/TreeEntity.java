@@ -1,6 +1,7 @@
 package com.ruoyi.common.orm.core.domain;
 
 import com.mybatisflex.annotation.Column;
+import lombok.Data;
 
 import java.io.Serial;
 import java.util.ArrayList;
@@ -10,7 +11,9 @@ import java.util.List;
  * Tree基类
  *
  * @author ruoyi
+ * @author 数据小王子
  */
+@Data
 public class TreeEntity extends BaseEntity
 {
     @Serial
@@ -33,54 +36,4 @@ public class TreeEntity extends BaseEntity
     /** 子部门 */
     @Column(ignore = true)
     private List<Object> children = new ArrayList<>();
-
-    public String getParentName()
-    {
-        return parentName;
-    }
-
-    public void setParentName(String parentName)
-    {
-        this.parentName = parentName;
-    }
-
-    public Long getParentId()
-    {
-        return parentId;
-    }
-
-    public void setParentId(Long parentId)
-    {
-        this.parentId = parentId;
-    }
-
-    public Integer getOrderNum()
-    {
-        return orderNum;
-    }
-
-    public void setOrderNum(Integer orderNum)
-    {
-        this.orderNum = orderNum;
-    }
-
-    public String getAncestors()
-    {
-        return ancestors;
-    }
-
-    public void setAncestors(String ancestors)
-    {
-        this.ancestors = ancestors;
-    }
-
-    public List<Object> getChildren()
-    {
-        return children;
-    }
-
-    public void setChildren(List<Object> children)
-    {
-        this.children = children;
-    }
 }

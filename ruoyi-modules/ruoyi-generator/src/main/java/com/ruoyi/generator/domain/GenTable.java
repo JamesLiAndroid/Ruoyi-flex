@@ -122,6 +122,10 @@ public class GenTable implements Serializable
     @Column(ignore = true)
     private String parentMenuName;
 
+    /** 乐观锁 */
+    @Column(version = true)
+    private Integer version;
+
     /**
      * 创建者
      */

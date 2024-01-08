@@ -3,6 +3,7 @@ package com.ruoyi.system.controller.system;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.io.FileUtil;
 import com.ruoyi.common.core.core.domain.R;
+import com.ruoyi.common.encrypt.annotation.ApiEncrypt;
 import com.ruoyi.common.log.annotation.Log;
 import com.ruoyi.common.log.enums.BusinessType;
 import com.ruoyi.common.security.utils.LoginHelper;
@@ -85,9 +86,9 @@ public class SysProfileController extends BaseController
             return R.fail("修改用户'" + username + "'失败，邮箱账号已存在");
         }
         user.setUserId(sysUser.getUserId());
-//        user.setPassword(null);
-//        user.setAvatar(null);
-//        user.setDeptId(null);
+        user.setVersion(sysUser.getVersion());
+        user.setPassword(null);
+        user.setDeptId(null);
         if (userService.updateUserProfile(user))
         {
             return R.ok();
@@ -98,12 +99,12 @@ public class SysProfileController extends BaseController
     /**
      * 重置密码
      */
+    @ApiEncrypt
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping("/updatePwd")
     public R<Void> updatePwd(String oldPassword, String newPassword)
     {
         SysUserVo sysUser = userService.selectUserById(LoginHelper.getUserId());
-        String userName = sysUser.getUserName();
         String password = sysUser.getPassword();
         if (!BCrypt.checkpw(oldPassword, password)) {
             return R.fail("修改密码失败，旧密码错误");
@@ -111,7 +112,12 @@ public class SysProfileController extends BaseController
         if (BCrypt.checkpw(newPassword, password)) {
             return R.fail("新密码不能与旧密码相同");
         }
-        if (userService.resetUserPwd(userName, BCrypt.hashpw(newPassword)))
+        SysUserBo sysUserBo=new SysUserBo();
+        sysUserBo.setUserId(sysUser.getUserId());
+        sysUserBo.setPassword(BCrypt.hashpw(newPassword));
+        sysUserBo.setVersion(sysUser.getVersion());
+
+        if (userService.resetPwd(sysUserBo))
         {
             return R.ok();
         }

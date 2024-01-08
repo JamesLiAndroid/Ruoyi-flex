@@ -10,7 +10,7 @@ import com.ruoyi.common.orm.core.service.IBaseService;
  * 产品树Service接口
  *
  * @author 数据小王子
- * 2023-11-23
+ * 2024-01-06
  */
 public interface IMfProductService extends IBaseService<MfProduct>
 {

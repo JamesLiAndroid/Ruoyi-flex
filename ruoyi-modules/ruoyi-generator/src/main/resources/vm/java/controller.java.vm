@@ -105,7 +105,7 @@ public class ${ClassName}Controller extends BaseController
     {
         Boolean updated = ${className}Service.update(${className}Bo);
         if (!updated) {
-            R.fail("修改${functionName}记录失败!");
+            return R.fail("修改${functionName}记录失败!");
         }
         return R.ok();
     }
@@ -120,7 +120,7 @@ public class ${ClassName}Controller extends BaseController
     {
         boolean deleted = ${className}Service.deleteByIds(${pkColumn.javaField}s);
         if (!deleted) {
-            R.fail("删除${functionName}记录失败!");
+            return R.fail("删除${functionName}记录失败!");
         }
         return R.ok();
     }

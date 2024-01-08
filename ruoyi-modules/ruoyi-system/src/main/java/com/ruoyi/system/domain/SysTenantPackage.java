@@ -1,6 +1,7 @@
 package com.ruoyi.system.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
 import lombok.Data;
@@ -46,6 +47,11 @@ public class SysTenantPackage implements Serializable {
      * 状态（0正常 1停用）
      */
     private String status;
+
+    /** 乐观锁 */
+    @Column(version = true)
+    private Integer version;
+
     /**
      * 删除标志（0代表存在 1代表删除）
      */
@@ -72,4 +78,5 @@ public class SysTenantPackage implements Serializable {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
+
 }

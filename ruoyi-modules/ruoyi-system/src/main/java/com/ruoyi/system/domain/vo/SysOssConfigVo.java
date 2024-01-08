@@ -1,6 +1,7 @@
 package com.ruoyi.system.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.system.domain.SysOssConfig;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
@@ -93,5 +94,9 @@ public class SysOssConfigVo implements Serializable {
      * 桶权限类型(0private 1public 2custom)
      */
     private String accessPolicy;
+
+    /** 乐观锁 */
+    @ExcelProperty(value = "乐观锁版本号")
+    private Integer version;
 
 }

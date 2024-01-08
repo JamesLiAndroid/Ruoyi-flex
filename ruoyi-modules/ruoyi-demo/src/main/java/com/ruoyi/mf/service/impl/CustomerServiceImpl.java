@@ -3,42 +3,40 @@ package com.ruoyi.mf.service.impl;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-
 import cn.hutool.core.util.ObjectUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.relation.RelationManager;
 import com.ruoyi.common.core.utils.MapstructUtils;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
+import com.ruoyi.common.core.utils.DateUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
-
+import java.util.Arrays;
 import com.ruoyi.mf.domain.Goods;
 import com.ruoyi.mf.mapper.GoodsMapper;
-
 import static com.ruoyi.mf.domain.table.GoodsTableDef.GOODS;
-
 import com.ruoyi.mf.mapper.CustomerMapper;
 import com.ruoyi.mf.domain.Customer;
 import com.ruoyi.mf.domain.bo.CustomerBo;
 import com.ruoyi.mf.domain.vo.CustomerVo;
 import com.ruoyi.mf.service.ICustomerService;
-
 import static com.ruoyi.mf.domain.table.CustomerTableDef.CUSTOMER;
 
 /**
  * 客户主表Service业务层处理
  *
  * @author 数据小王子
- * 2023-12-06
+ * 2024-01-06
  */
 @Service
-public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Customer> implements ICustomerService {
+public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Customer> implements ICustomerService
+{
     @Resource
     private CustomerMapper customerMapper;
     @Resource
@@ -54,6 +52,7 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
         queryWrapper.and(CUSTOMER.CUSTOMER_NAME.like(customerBo.getCustomerName()));
         queryWrapper.and(CUSTOMER.PHONENUMBER.eq(customerBo.getPhonenumber()));
         queryWrapper.and(CUSTOMER.GENDER.eq(customerBo.getGender()));
+
         return queryWrapper;
     }
 
@@ -64,7 +63,8 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
      * @return 客户主表
      */
     @Override
-    public CustomerVo selectById(Long customerId) {
+    public CustomerVo selectById(Long customerId)
+    {
         return customerMapper.selectOneWithRelationsByQueryAs(query().where(CUSTOMER.CUSTOMER_ID.eq(customerId)), CustomerVo.class);
 
     }
@@ -76,7 +76,8 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
      * @return 客户主表集合
      */
     @Override
-    public List<CustomerVo> selectList(CustomerBo customerBo) {
+    public List<CustomerVo> selectList(CustomerBo customerBo)
+    {
         QueryWrapper queryWrapper = buildQueryWrapper(customerBo);
         return customerMapper.selectListWithRelationsByQueryAs(queryWrapper, CustomerVo.class);
     }
@@ -88,8 +89,11 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
      * @return 分页客户主表集合
      */
     @Override
-    public TableDataInfo<CustomerVo> selectPage(CustomerBo customerBo) {
+    public TableDataInfo<CustomerVo> selectPage(CustomerBo customerBo)
+    {
         QueryWrapper queryWrapper = buildQueryWrapper(customerBo);
+        //忽略注解，本次不查询子表数据
+        RelationManager.addIgnoreRelations("goodsList");
         Page<CustomerVo> page = customerMapper.paginateWithRelationsAs(PageQuery.build(), queryWrapper, CustomerVo.class);
         return TableDataInfo.build(page);
     }
@@ -102,7 +106,8 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
      */
     @Transactional
     @Override
-    public boolean insert(CustomerBo customerBo) {
+    public boolean insert(CustomerBo customerBo)
+    {
         Customer customer = MapstructUtils.convert(customerBo, Customer.class);
 
         boolean inserted = this.save(customer);//使用全局配置的雪花算法主键生成器生成ID值
@@ -120,9 +125,10 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
      */
     @Transactional
     @Override
-    public boolean update(CustomerBo customerBo) {
+    public boolean update(CustomerBo customerBo)
+    {
         Customer customer = MapstructUtils.convert(customerBo, Customer.class);
-        if (ObjectUtil.isNotNull(customer) && ObjectUtil.isNotNull(customer.getCustomerId())) {
+        if(ObjectUtil.isNotNull(customer) && ObjectUtil.isNotNull(customer.getCustomerId())) {
             boolean updated = this.updateById(customer);
             if (updated) {
                 QueryWrapper queryWrapper = QueryWrapper.create().from(GOODS).where(GOODS.CUSTOMER_ID.eq(customer.getCustomerId()));
@@ -141,28 +147,33 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
      */
     @Transactional
     @Override
-    public boolean deleteByIds(Long[] customerIds) {
+    public boolean deleteByIds(Long[] customerIds)
+    {
         QueryWrapper queryWrapper = QueryWrapper.create().from(GOODS).where(GOODS.CUSTOMER_ID.in(Arrays.asList(customerIds)));
         goodsMapper.deleteByQuery(queryWrapper);
         return this.removeByIds(Arrays.asList(customerIds));
     }
 
     /**
-     * 新增商品子表信息
+     * 新增商品子信息
      *
      * @param customer 客户主表对象
      */
-    private boolean insertGoods(Customer customer) {
+    private boolean insertGoods(Customer customer)
+    {
         List<Goods> goodsList = customer.getGoodsList();
         Long customerId = customer.getCustomerId();
-        if (StringUtils.isNotNull(goodsList)) {
+        if (StringUtils.isNotNull(goodsList))
+        {
             List<Goods> list = new ArrayList<>();
-            for (Goods goods : goodsList) {
+            for (Goods goods : goodsList)
+            {
                 goods.setCustomerId(customerId);
                 list.add(goods);
             }
-            if (list.size() > 0) {
-                return goodsMapper.insertBatch(list) > 0;
+            if (list.size() > 0)
+            {
+                return goodsMapper.insertBatch(list)>0;
             }
         }
         return true;

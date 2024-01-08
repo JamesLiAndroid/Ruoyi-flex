@@ -73,6 +73,9 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
     #end
 #end
 #end
+    #if($table.tree)
+        queryWrapper.orderBy(${CapitalUnderScoreClassName}.ORDER_NUM.asc());
+    #end
 
         return queryWrapper;
     }
@@ -178,6 +181,8 @@ public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper,
                 ${subclassName}Mapper.deleteByQuery(queryWrapper);
                 return insert${subClassName}(${className});
             }
+            #else
+            return updated;
             #end
         }
         return false;

@@ -1,5 +1,6 @@
 package com.ruoyi.system.domain.vo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.ruoyi.system.domain.SysMenu;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
@@ -102,6 +103,10 @@ public class SysMenuVo implements Serializable {
      * 备注
      */
     private String remark;
+
+    /** 乐观锁 */
+    @ExcelProperty(value = "乐观锁版本号")
+    private Integer version;
 
     /**
      * 创建时间
