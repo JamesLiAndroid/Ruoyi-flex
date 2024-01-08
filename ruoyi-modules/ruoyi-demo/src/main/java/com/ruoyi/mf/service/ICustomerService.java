@@ -11,7 +11,7 @@ import com.ruoyi.common.orm.core.page.TableDataInfo;
  * 客户主表Service接口
  *
  * @author 数据小王子
- * 2023-12-06
+ * 2024-01-06
  */
 public interface ICustomerService extends IBaseService<Customer>
 {

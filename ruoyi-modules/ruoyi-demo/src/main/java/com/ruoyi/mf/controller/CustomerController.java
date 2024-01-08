@@ -24,7 +24,7 @@ import com.ruoyi.common.orm.core.page.TableDataInfo;
  * 客户主表Controller
  *
  * @author 数据小王子
- * 2023-12-06
+ * 2024-01-06
  */
 @Validated
 @RequiredArgsConstructor
@@ -94,7 +94,7 @@ public class CustomerController extends BaseController
     {
         Boolean updated = customerService.update(customerBo);
         if (!updated) {
-            R.fail("修改客户主表记录失败!");
+            return R.fail("修改客户主表记录失败!");
         }
         return R.ok();
     }
@@ -109,7 +109,7 @@ public class CustomerController extends BaseController
     {
         boolean deleted = customerService.deleteByIds(customerIds);
         if (!deleted) {
-            R.fail("删除客户主表记录失败!");
+            return R.fail("删除客户主表记录失败!");
         }
         return R.ok();
     }
