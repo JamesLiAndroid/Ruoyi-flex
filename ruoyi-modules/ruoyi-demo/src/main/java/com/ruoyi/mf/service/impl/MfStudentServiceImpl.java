@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import cn.hutool.core.util.ObjectUtil;
+import com.mybatisflex.annotation.UseDataSource;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.utils.MapstructUtils;
@@ -79,6 +80,7 @@ public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStu
      * @param mfStudentBo 学生信息表Bo
      * @return 分页学生信息表集合
      */
+    //@UseDataSource("ds2") //多数据源演示
     @Override
     public TableDataInfo<MfStudentVo> selectPage(MfStudentBo mfStudentBo)
     {
