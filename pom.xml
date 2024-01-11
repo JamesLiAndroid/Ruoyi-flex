@@ -13,7 +13,7 @@
     <description>Ruoyi-Flex管理系统</description>
 
     <properties>
-        <revision>5.0.0</revision>
+        <revision>5.1.0-SNAPSHOT</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>21</java.version>
@@ -36,7 +36,7 @@
         <guava.version>32.1.1-jre</guava.version>
         <flatten-maven-plugin.version>1.5.0</flatten-maven-plugin.version>
         <springdoc.version>2.3.0</springdoc.version>
-        <springdoc-openapi-starter-common.version>2.2.0</springdoc-openapi-starter-common.version>
+        <springdoc-openapi-starter-common.version>2.3.0</springdoc-openapi-starter-common.version>
         <therapi-runtime-javadoc.version>0.15.0</therapi-runtime-javadoc.version>
         <snakeyaml.version>2.2</snakeyaml.version>
         <lombok.version>1.18.30</lombok.version>
@@ -54,6 +54,8 @@
         <aws-java-sdk-s3.version>1.12.600</aws-java-sdk-s3.version>
         <!-- 加解密依赖库 -->
         <bcprov-jdk.version>1.77</bcprov-jdk.version>
+        <!-- SMS 配置 -->
+        <sms4j.version>3.1.0</sms4j.version>
 
         <!-- 插件版本 -->
         <maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>
@@ -347,6 +349,13 @@
                 <artifactId>transmittable-thread-local</artifactId>
                 <version>${alibaba-ttl.version}</version>
             </dependency>
+
+            <!--短信sms4j-->
+<!--            <dependency>-->
+<!--                <groupId>org.dromara.sms4j</groupId>-->
+<!--                <artifactId>sms4j-spring-boot-starter</artifactId>-->
+<!--                <version>${sms4j.version}</version>-->
+<!--            </dependency>-->
 
             <!-- spring-boot-admin监控-->
             <dependency>
