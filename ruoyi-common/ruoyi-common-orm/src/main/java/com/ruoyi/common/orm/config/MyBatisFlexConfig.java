@@ -25,7 +25,6 @@ import org.springframework.context.annotation.Configuration;
  * @author dataprince数据小王子
  */
 @Configuration
-@MapperScan("${mybatis-flex.mapper-package}")
 public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCustomizer {
 
     private static final Logger logger = LoggerFactory.getLogger("mybatis-flex-sql");
