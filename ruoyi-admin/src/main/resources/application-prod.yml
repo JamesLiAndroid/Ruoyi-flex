@@ -18,6 +18,10 @@ spring:
       # 多久检查一次连接的活性
       keepaliveTime: 30000
 mybatis-flex:
+  # sql审计
+  audit_enable: false
+  # sql打印
+  sql_print: false
   datasource:
     # 数据源-1
     ds1:

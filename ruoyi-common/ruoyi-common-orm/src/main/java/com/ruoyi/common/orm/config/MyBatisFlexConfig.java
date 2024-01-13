@@ -3,6 +3,7 @@ package com.ruoyi.common.orm.config;
 import com.mybatisflex.core.FlexGlobalConfig;
 import com.mybatisflex.core.audit.AuditManager;
 import com.mybatisflex.core.audit.ConsoleMessageCollector;
+import com.mybatisflex.core.audit.MessageCollector;
 import com.mybatisflex.core.datasource.DataSourceDecipher;
 import com.mybatisflex.core.mybatis.FlexConfiguration;
 import com.mybatisflex.spring.boot.ConfigurationCustomizer;
@@ -12,11 +13,11 @@ import com.ruoyi.common.orm.decipher.Decipher;
 import com.ruoyi.common.orm.listener.EntityInsertListener;
 import com.ruoyi.common.orm.listener.EntityUpdateListener;
 import org.apache.ibatis.logging.stdout.StdOutImpl;
-import org.mybatis.spring.annotation.MapperScan;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 
 
 /**
@@ -29,6 +30,12 @@ public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCu
 
     private static final Logger logger = LoggerFactory.getLogger("mybatis-flex-sql");
 
+    @Value("${mybatis-flex.audit_enable}")
+    private Boolean enableAudit = false;
+
+    @Value("${mybatis-flex.sql_print}")
+    private Boolean sqlPrint = false;
+
     /**
      * 数据源解密
      */
@@ -40,8 +47,10 @@ public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCu
 
     @Override
     public void customize(FlexConfiguration configuration) {
-        //mybatis实现的打印sql到控制台，便于调试
-        configuration.setLogImpl(StdOutImpl.class);
+        //mybatis实现的打印详细sql及返回结果到控制台，便于调试
+        if (sqlPrint) {
+            configuration.setLogImpl(StdOutImpl.class);
+        }
     }
 
     /**
@@ -56,10 +65,14 @@ public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCu
         globalConfig.registerUpdateListener(new EntityUpdateListener(), BaseEntity.class);
 
         // 开启审计功能
-        AuditManager.setAuditEnable(true);
-//        AuditManager.setMessageFactory(new AuditMessageFactory());
-        // 设置 SQL 审计收集器
-        AuditManager.setMessageCollector(new ConsoleMessageCollector());
+        AuditManager.setAuditEnable(enableAudit);
+        if (sqlPrint) {
+            // 开启sql打印默认会开启sql审计
+            AuditManager.setAuditEnable(true);
+            //设置 SQL 审计收集器
+            MessageCollector collector = new ConsoleMessageCollector();
+            AuditManager.setMessageCollector(collector);
+        }
     }
 
 }
