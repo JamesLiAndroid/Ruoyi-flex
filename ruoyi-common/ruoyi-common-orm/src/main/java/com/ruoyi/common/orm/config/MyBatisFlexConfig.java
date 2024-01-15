@@ -6,18 +6,20 @@ import com.mybatisflex.core.audit.ConsoleMessageCollector;
 import com.mybatisflex.core.audit.MessageCollector;
 import com.mybatisflex.core.datasource.DataSourceDecipher;
 import com.mybatisflex.core.mybatis.FlexConfiguration;
+import com.mybatisflex.core.query.QueryColumnBehavior;
 import com.mybatisflex.spring.boot.ConfigurationCustomizer;
 import com.mybatisflex.spring.boot.MyBatisFlexCustomizer;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
 import com.ruoyi.common.orm.decipher.Decipher;
 import com.ruoyi.common.orm.listener.EntityInsertListener;
 import com.ruoyi.common.orm.listener.EntityUpdateListener;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.logging.stdout.StdOutImpl;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 
 /**
@@ -25,16 +27,22 @@ import org.springframework.beans.factory.annotation.Value;
  *
  * @author dataprince数据小王子
  */
+@EnableTransactionManagement(proxyTargetClass = true)
+@AutoConfiguration
+@Slf4j
 @Configuration
 public class MyBatisFlexConfig implements ConfigurationCustomizer, MyBatisFlexCustomizer {
-
-    private static final Logger logger = LoggerFactory.getLogger("mybatis-flex-sql");
 
     @Value("${mybatis-flex.audit_enable}")
     private Boolean enableAudit = false;
 
     @Value("${mybatis-flex.sql_print}")
     private Boolean sqlPrint = false;
+
+    static {
+        QueryColumnBehavior.setIgnoreFunction(QueryColumnBehavior.IGNORE_BLANK);
+        QueryColumnBehavior.setSmartConvertInToEquals(true);
+    }
 
     /**
      * 数据源解密
