@@ -13,6 +13,11 @@ import java.util.List;
 public class LoginTenantVo {
 
     /**
+     * 租户开关
+     */
+    private Boolean tenantEnabled;
+
+    /**
      * 租户对象列表
      */
     private List<TenantListVo> voList;

@@ -134,6 +134,7 @@ public class AuthController {
             StringUtils.equals(vo.getDomain(), host));
         // 返回对象
         LoginTenantVo vo = new LoginTenantVo();
+        vo.setTenantEnabled(true);
         vo.setVoList(CollUtil.isNotEmpty(list) ? list : voList);
         return R.ok(vo);
     }
