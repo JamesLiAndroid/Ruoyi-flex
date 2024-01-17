@@ -75,7 +75,7 @@ comment on column demo_goods."type"           is '商品种类';
 drop table if exists gen_table;
 create table if not exists gen_table
 (
-    table_id          bigint NOT NULL,	
+    table_id          bigint NOT NULL,
     table_name        varchar(200)  default ''::varchar,
     table_comment     varchar(500)  default ''::varchar,
     sub_table_name    varchar(64)   default ''::varchar,
@@ -402,11 +402,11 @@ CREATE TABLE IF NOT EXISTS "pj_instance_info" (
 	"gmt_create" TIMESTAMP NULL DEFAULT NULL,
 	"gmt_modified" TIMESTAMP NULL DEFAULT NULL,
 	"instance_id" BIGINT NULL DEFAULT NULL,
-	"instance_params" INTEGER NULL DEFAULT NULL,
+	"instance_params" text NULL DEFAULT NULL,
 	"job_id" BIGINT NULL DEFAULT NULL,
-	"job_params" INTEGER NULL DEFAULT NULL,
+	"job_params" text NULL DEFAULT NULL,
 	"last_report_time" BIGINT NULL DEFAULT NULL,
-	"result" INTEGER NULL DEFAULT NULL,
+	"result" text NULL DEFAULT NULL,
 	"running_times" BIGINT NULL DEFAULT NULL,
 	"status" INTEGER NULL DEFAULT NULL,
 	"task_tracker_address" VARCHAR(255) NULL DEFAULT NULL,
@@ -439,7 +439,7 @@ CREATE TABLE IF NOT EXISTS "pj_job_info" (
 	"instance_time_limit" BIGINT NULL DEFAULT NULL,
 	"job_description" VARCHAR(255) NULL DEFAULT NULL,
 	"job_name" VARCHAR(255) NULL DEFAULT NULL,
-	"job_params" INTEGER NULL DEFAULT NULL,
+	"job_params" text NULL DEFAULT NULL,
 	"lifecycle" VARCHAR(255) NULL DEFAULT NULL,
 	"log_config" VARCHAR(255) NULL DEFAULT NULL,
 	"max_instance_num" INTEGER NULL DEFAULT NULL,
@@ -643,7 +643,7 @@ drop table if exists sys_config;
 create table if not exists sys_config
 (
     config_id    bigint NOT NULL,
-	"tenant_id"  BIGINT NOT NULL DEFAULT '0',	
+	"tenant_id"  BIGINT NOT NULL DEFAULT '0',
     config_name  varchar(100) default ''::varchar,
     config_key   varchar(100) default ''::varchar,
     config_value varchar(500) default ''::varchar,
@@ -725,7 +725,7 @@ drop table if exists sys_dict_data;
 create table if not exists sys_dict_data
 (
     dict_code   bigint NOT NULL,
-	"tenant_id" BIGINT NOT NULL DEFAULT '0',	
+	"tenant_id" BIGINT NOT NULL DEFAULT '0',
 	dict_sort   INTEGER         default 0,
     dict_label  varchar(100) default ''::varchar,
     dict_value  varchar(100) default ''::varchar,
@@ -815,7 +815,7 @@ drop table if exists sys_dict_type;
 create table if not exists sys_dict_type
 (
     dict_id     bigint NOT NULL,
-	"tenant_id" BIGINT NOT NULL DEFAULT '0',	
+	"tenant_id" BIGINT NOT NULL DEFAULT '0',
     dict_name   varchar(100) default ''::varchar,
     dict_type   varchar(100) default ''::varchar,
 	"version" INTEGER NULL DEFAULT 0,
@@ -1096,7 +1096,7 @@ drop table if exists sys_notice;
 create table if not exists sys_notice
 (
     notice_id      bigint NOT NULL,
-	"tenant_id" BIGINT NOT NULL DEFAULT '0',	
+	"tenant_id" BIGINT NOT NULL DEFAULT '0',
     notice_title   varchar(50)  not null,
     notice_type    char         not null,
     notice_content text,
@@ -1176,7 +1176,7 @@ drop table if exists sys_oss;
 create table if not exists sys_oss
 (
     oss_id        bigint NOT NULL,
-	"tenant_id" BIGINT NOT NULL DEFAULT '0',	
+	"tenant_id" BIGINT NOT NULL DEFAULT '0',
     file_name     varchar(255) default ''::varchar not null,
     original_name varchar(255) default ''::varchar not null,
     file_suffix   varchar(10)  default ''::varchar not null,
@@ -1208,7 +1208,7 @@ drop table if exists sys_oss_config;
 create table if not exists sys_oss_config
 (
     oss_config_id bigint NOT NULL,
-	"tenant_id" BIGINT NOT NULL DEFAULT '0',	
+	"tenant_id" BIGINT NOT NULL DEFAULT '0',
     config_key    varchar(20)  default ''::varchar not null,
     access_key    varchar(255) default ''::varchar,
     secret_key    varchar(255) default ''::varchar,
@@ -1262,7 +1262,7 @@ drop table if exists sys_post;
 create table if not exists sys_post
 (
     post_id     bigint NOT NULL,
-	"tenant_id" BIGINT NOT NULL DEFAULT '0',	
+	"tenant_id" BIGINT NOT NULL DEFAULT '0',
     post_code   varchar(64) not null,
     post_name   varchar(50) not null,
     post_sort   INTEGER        not null,
@@ -1339,7 +1339,7 @@ comment on column sys_role.remark               is '备注';
 
 INSERT INTO sys_role VALUES
 	(1,0, '超级管理员角色', 'admin', 1, '1', '1', '1', '0', 0,0, 1, '2023-06-03 21:32:28', 1, NULL, '超级管理员');
-	
+
 drop table if exists sys_role_dept;
 create table if not exists sys_role_dept
 (
@@ -1363,8 +1363,8 @@ create table if not exists sys_role_menu
 comment on table sys_role_menu              is '角色和菜单关联表';
 comment on column sys_role_menu.role_id     is '角色ID';
 comment on column sys_role_menu.menu_id     is '菜单ID';
-	
--- 租户套餐表	
+
+-- 租户套餐表
 drop table if exists sys_tenant_package;
 CREATE TABLE "sys_tenant_package" (
 	"package_id" BIGINT NOT NULL,
@@ -1378,7 +1378,7 @@ CREATE TABLE "sys_tenant_package" (
 	"create_by" BIGINT NULL DEFAULT NULL,
 	"create_time" TIMESTAMP NULL DEFAULT NULL,
 	"update_by" BIGINT NULL DEFAULT NULL,
-	"update_time" TIMESTAMP NULL DEFAULT NULL,	
+	"update_time" TIMESTAMP NULL DEFAULT NULL,
 	PRIMARY KEY ("package_id")
 );
 comment on table sys_tenant_package              is '租户套餐表';
@@ -1397,7 +1397,7 @@ COMMENT ON COLUMN "sys_tenant_package"."update_time" IS '更新时间';
 
 drop table if exists sys_tenant;
 create table if not exists sys_tenant
-(    
+(
     tenant_id         bigint NOT NULL,
     contact_user_name varchar(20)   default null::varchar,
     contact_phone     varchar(20)   default null::varchar,
@@ -1469,7 +1469,7 @@ create table if not exists sys_user
     create_time timestamp,
     update_by   bigint,
     update_time timestamp,
-    remark      varchar(500) default null::varchar,	
+    remark      varchar(500) default null::varchar,
     constraint "sys_user_pk" primary key (user_id)
 );
 DROP INDEX if exists sys_user_unqindex_tenant_username;
@@ -1500,7 +1500,7 @@ comment on column sys_user.remark       is '备注';
 
 INSERT INTO sys_user  VALUES
 	(1, 0, 1, 'superadmin', '超级管理员', 'sys_user', 'ry@163.com', '15888888888', '1', NULL, '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', 0,0, '0:0:0:0:0:0:0:1', '2023-12-18 10:57:01', 1, '2023-06-03 21:32:28', 1, '2023-12-18 10:57:01', '管理员');
-	
+
 
 drop table if exists sys_user_post;
 create table if not exists sys_user_post
