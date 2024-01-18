@@ -27,13 +27,14 @@ import static com.ruoyi.system.domain.table.SysClientTableDef.SYS_CLIENT;
 /**
  * 系统授权表 服务层实现。
  *
- *  @author dataprince数据小王子
+ * @author dataprince数据小王子
  */
 @Service
 public class SysClientServiceImpl extends ServiceImpl<SysClientMapper, SysClient> implements ISysClientService {
 
     @Resource
-    private  SysClientMapper clientMapper;
+    private SysClientMapper clientMapper;
+
     @Override
     public QueryWrapper query() {
         return super.query().from(SYS_CLIENT);
@@ -57,7 +58,7 @@ public class SysClientServiceImpl extends ServiceImpl<SysClientMapper, SysClient
 
     @Override
     public SysClient selectByClientId(String clientId) {
-        return  this.getOne(query().where(SYS_CLIENT.CLIENT_ID.eq(clientId)));
+        return this.getOne(query().where(SYS_CLIENT.CLIENT_ID.eq(clientId)));
     }
 
     @Override
@@ -125,7 +126,6 @@ public class SysClientServiceImpl extends ServiceImpl<SysClientMapper, SysClient
         Date createTime = new Date();
         sysClient.setUpdateBy(loginUserId);
         sysClient.setUpdateTime(createTime);
-
         return this.updateById(sysClient);
     }
 

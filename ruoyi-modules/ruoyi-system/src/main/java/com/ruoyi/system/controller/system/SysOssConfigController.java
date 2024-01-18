@@ -84,9 +84,9 @@ public class SysOssConfigController extends BaseController {
     @RepeatSubmit()
     @PutMapping()
     public R<Void> edit(@Validated @RequestBody SysOssConfigBo bo) {
-        Boolean updated = ossConfigService.updateByBo(bo);
+        boolean updated = ossConfigService.updateByBo(bo);
         if (!updated) {
-            R.fail("修改对象存储配置记录失败!");
+            return R.fail("修改对象存储配置记录失败!");
         }
         return R.ok();
     }
@@ -103,7 +103,7 @@ public class SysOssConfigController extends BaseController {
                           @PathVariable Long[] ossConfigIds) {
         boolean deleted = ossConfigService.deleteWithValidByIds(List.of(ossConfigIds), true);
         if (!deleted) {
-            R.fail("删除对象存储配置记录失败!");
+            return R.fail("删除对象存储配置记录失败!");
         }
         return R.ok();
     }
@@ -117,7 +117,7 @@ public class SysOssConfigController extends BaseController {
     public R<Void> changeStatus(@RequestBody SysOssConfigBo bo) {
         boolean updated = ossConfigService.updateOssConfigStatus(bo);
         if (!updated) {
-            R.fail("状态修改失败!");
+            return  R.fail("状态修改失败!");
         }
         return R.ok();
     }

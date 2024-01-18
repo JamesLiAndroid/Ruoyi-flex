@@ -108,9 +108,9 @@ public class SysTenantPackageController extends BaseController
     @RepeatSubmit()
     @PutMapping()
     public R<Void> edit(@Validated @RequestBody SysTenantPackageBo sysTenantPackageBo) {
-        Boolean updated = tenantPackageService.update(sysTenantPackageBo);
+        boolean updated = tenantPackageService.update(sysTenantPackageBo);
         if (!updated) {
-            R.fail("修改租户套餐记录失败!");
+            return R.fail("修改租户套餐记录失败!");
         }
         return R.ok();
     }
@@ -123,9 +123,9 @@ public class SysTenantPackageController extends BaseController
     @Log(title = "租户套餐", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public R<Void> changeStatus(@RequestBody SysTenantPackageBo sysTenantPackageBo) {
-        Boolean updated = tenantPackageService.updatePackageStatus(sysTenantPackageBo);
+        boolean updated = tenantPackageService.updatePackageStatus(sysTenantPackageBo);
         if (!updated) {
-            R.fail("修改租户套餐记录状态失败!");
+            return  R.fail("修改租户套餐记录状态失败!");
         }
         return R.ok();
     }
@@ -143,7 +143,7 @@ public class SysTenantPackageController extends BaseController
                           @PathVariable Long[] packageIds) {
         boolean deleted = tenantPackageService.deleteByIds(packageIds, true);
         if (!deleted) {
-            R.fail("删除租户套餐记录失败!");
+            return R.fail("删除租户套餐记录失败!");
         }
         return R.ok();
     }

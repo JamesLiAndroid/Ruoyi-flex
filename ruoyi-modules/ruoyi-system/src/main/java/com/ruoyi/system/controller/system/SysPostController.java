@@ -115,9 +115,9 @@ public class SysPostController extends BaseController
             && userPostService.countUserPostById(postBo.getPostId()) > 0) {
             return R.fail("该岗位下存在已分配用户，不能禁用!");
         }
-        Boolean updated = postService.updatePost(postBo);
+        boolean updated = postService.updatePost(postBo);
         if (!updated) {
-            R.fail("修改岗位记录失败!");
+            return R.fail("修改岗位记录失败!");
         }
         return R.ok();
     }
@@ -132,7 +132,7 @@ public class SysPostController extends BaseController
     {
         boolean deleted = postService.deletePostByIds(postIds);
         if (!deleted) {
-            R.fail("删除岗位记录失败!");
+            return R.fail("删除岗位记录失败!");
         }
         return R.ok();
     }

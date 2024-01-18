@@ -186,7 +186,7 @@ public class SysMenuController extends BaseController
         }
         boolean deleted = menuService.deleteMenuById(menuId);
         if (!deleted) {
-            R.fail("删除菜单记录失败!");
+            return R.fail("删除菜单记录失败!");
         }
         return R.ok();
     }

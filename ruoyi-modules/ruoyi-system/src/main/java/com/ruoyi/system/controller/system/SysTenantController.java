@@ -109,7 +109,7 @@ public class SysTenantController extends BaseController {
         tenantService.checkTenantAllowed(sysTenantBo.getTenantId());
         boolean updated = tenantService.update(sysTenantBo);
         if (!updated) {
-            R.fail("修改租户记录失败!");
+            return R.fail("修改租户记录失败!");
         }
         return R.ok();
     }
@@ -125,7 +125,7 @@ public class SysTenantController extends BaseController {
         tenantService.checkTenantAllowed(sysTenantBo.getTenantId());
         boolean updated = tenantService.updateTenantStatus(sysTenantBo);
         if (!updated) {
-            R.fail("修改租户状态失败!");
+            return R.fail("修改租户状态失败!");
         }
         return R.ok();
     }
@@ -142,7 +142,7 @@ public class SysTenantController extends BaseController {
     public R<Void> remove(@NotEmpty(message = "主键不能为空") @PathVariable Long[] tenantIds) {
         boolean deleted = tenantService.deleteByIds(List.of(tenantIds), true);
         if (!deleted) {
-            R.fail("删除租户记录失败!");
+            return R.fail("删除租户记录失败!");
         }
         return R.ok();
     }
@@ -184,7 +184,7 @@ public class SysTenantController extends BaseController {
                                      @NotNull(message = "套餐ID不能为空") Long packageId) {
         boolean synced = tenantService.syncTenantPackage(tenantId, packageId);
         if (!synced) {
-            R.fail("同步租户套餐失败!");
+            return R.fail("同步租户套餐失败!");
         }
         return R.ok();
     }

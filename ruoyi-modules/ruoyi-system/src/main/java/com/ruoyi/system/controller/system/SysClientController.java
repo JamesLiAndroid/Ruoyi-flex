@@ -96,9 +96,9 @@ public class SysClientController {
     @RepeatSubmit()
     @PutMapping()
     public R<Void> edit(@Validated @RequestBody SysClientBo sysClientBo) {
-        Boolean updated = sysClientService.update(sysClientBo);
+        boolean updated = sysClientService.update(sysClientBo);
         if (!updated) {
-            R.fail("修改客户端管理记录失败!");
+            return R.fail("修改客户端管理记录失败!");
         }
         return R.ok();
     }
@@ -110,9 +110,9 @@ public class SysClientController {
     @Log(title = "客户端管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public R<Void> changeStatus(@RequestBody SysClientBo sysClientBo) {
-        Boolean updated = sysClientService.updateStatus(sysClientBo);
+        boolean updated = sysClientService.updateStatus(sysClientBo);
         if (!updated) {
-            R.fail("修改客户端管理状态失败!");
+            return R.fail("修改客户端管理状态失败!");
         }
         return R.ok();
     }
@@ -129,7 +129,7 @@ public class SysClientController {
                           @PathVariable Long[] ids) {
         boolean deleted = sysClientService.deleteByIds(List.of(ids));
         if (!deleted) {
-            R.fail("删除客户端管理记录失败!");
+            return R.fail("删除客户端管理记录失败!");
         }
         return R.ok();
     }

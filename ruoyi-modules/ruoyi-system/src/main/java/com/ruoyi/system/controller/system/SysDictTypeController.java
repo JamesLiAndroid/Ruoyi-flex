@@ -107,7 +107,7 @@ public class SysDictTypeController extends BaseController
     {
         boolean deleted = dictTypeService.deleteDictTypeByIds(dictIds);
         if (!deleted) {
-            R.fail("删除字典类型记录失败!");
+            return  R.fail("删除字典类型记录失败!");
         }
         return R.ok();
     }

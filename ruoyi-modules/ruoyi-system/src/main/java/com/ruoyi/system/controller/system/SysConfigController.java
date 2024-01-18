@@ -105,7 +105,7 @@ public class SysConfigController extends BaseController {
         }
         boolean updated = configService.updateConfig(config);
         if (!updated) {
-            R.fail("修改参数'" + config.getConfigName() + "'失败!");
+            return R.fail("修改参数'" + config.getConfigName() + "'失败!");
         }
         return R.ok();
     }
@@ -119,7 +119,7 @@ public class SysConfigController extends BaseController {
     public R<Void> updateByKey(@RequestBody SysConfigBo config) {
         boolean updated = configService.updateConfigByKey(config);
         if (!updated) {
-            R.fail("修改参数'" + config.getConfigName() + "'失败!");
+            return R.fail("修改参数'" + config.getConfigName() + "'失败!");
         }
         return R.ok();
     }

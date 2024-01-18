@@ -100,9 +100,9 @@ public class SysOssController extends BaseController {
     @DeleteMapping("/{ossIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Long[] ossIds) {
-        Boolean deleted = ossService.deleteWithValidByIds(List.of(ossIds), true);
+        boolean deleted = ossService.deleteWithValidByIds(List.of(ossIds), true);
         if (!deleted) {
-            R.fail("删除OSS对象存储记录失败!");
+            return  R.fail("删除OSS对象存储记录失败!");
         }
         return R.ok();
     }

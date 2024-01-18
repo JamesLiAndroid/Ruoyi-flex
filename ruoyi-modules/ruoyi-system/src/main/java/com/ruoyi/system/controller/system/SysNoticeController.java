@@ -87,9 +87,9 @@ public class SysNoticeController extends BaseController
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysNoticeBo noticeBo)
     {
-        Boolean updated = noticeService.updateNotice(noticeBo);
+        boolean updated = noticeService.updateNotice(noticeBo);
         if (!updated) {
-            R.fail("修改通知公告记录失败!");
+            return R.fail("修改通知公告记录失败!");
         }
         return R.ok();
     }
@@ -104,7 +104,7 @@ public class SysNoticeController extends BaseController
     {
         boolean deleted = noticeService.deleteNoticeByIds(noticeIds);
         if (!deleted) {
-            R.fail("删除通知公告记录失败!");
+            return R.fail("删除通知公告记录失败!");
         }
         return R.ok();
     }
