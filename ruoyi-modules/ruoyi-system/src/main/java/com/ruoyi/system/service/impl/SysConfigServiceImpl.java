@@ -14,6 +14,7 @@ import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.redis.utils.CacheUtils;
 import com.ruoyi.system.domain.bo.SysConfigBo;
 import com.ruoyi.system.domain.vo.SysConfigVo;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -37,6 +38,9 @@ import static com.ruoyi.system.domain.table.SysConfigTableDef.SYS_CONFIG;
 @RequiredArgsConstructor
 @Service
 public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysConfig> implements ISysConfigService, ConfigService {
+
+    @Resource
+    private SysConfigMapper configMapper;
 
     @Override
     public QueryWrapper query() {
@@ -62,12 +66,8 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
      */
     @Cacheable(cacheNames = CacheNames.SYS_CONFIG, key = "#configKey")
     @Override
-    public String selectConfigByKey(String configKey) {
-        SysConfig retConfig = this.getOne(query().where(SYS_CONFIG.CONFIG_KEY.eq(configKey)));
-        if (StringUtils.isNotNull(retConfig)) {
-            return retConfig.getConfigValue();
-        }
-        return StringUtils.EMPTY;
+    public SysConfigVo selectConfigByKey(String configKey) {
+        return this.getOneAs(query().where(SYS_CONFIG.CONFIG_KEY.eq(configKey)), SysConfigVo.class);
     }
 
     /**
@@ -77,7 +77,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
      */
     @Override
     public boolean selectCaptchaEnabled() {
-        String captchaEnabled = selectConfigByKey("sys.account.captchaEnabled");
+        String captchaEnabled = selectConfigByKey("sys.account.captchaEnabled").getConfigValue();
         if (StringUtils.isEmpty(captchaEnabled)) {
             return true;
         }
@@ -154,7 +154,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
 
     /**
      * 根据Key修改参数配置
-     *
+     * UPDATE "sys_config" SET "config_key" = 'sys.oss.previewListResource' , "config_value" = 'false' , "update_by" = 1 , "update_time" = '2024-01-19 11:20:01' , "version" = "version" + 1  WHERE "tenant_id" = 0 AND "config_key" = 'sys.oss.previewListResource' AND "version" = 0
      * @param configBo 参数配置信息
      * @return true 更新成功，false 更新失败。
      */
@@ -162,13 +162,10 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
     @Override
     public boolean updateConfigByKey(SysConfigBo configBo) {
         SysConfig config = MapstructUtils.convert(configBo, SysConfig.class);
-        QueryWrapper queryWrapper = query().where(SYS_CONFIG.CONFIG_KEY.eq(config.getConfigKey()));
-        SysConfig sysConfig = this.getOne(queryWrapper);
-
-        SysConfig configUpdate = new SysConfig();
-        configUpdate.setConfigId(sysConfig.getConfigId());
-        configUpdate.setConfigValue(config.getConfigValue());
-        return this.updateById(configUpdate);
+        QueryWrapper queryWrapper = query().where(SYS_CONFIG.CONFIG_KEY.eq(config.getConfigKey()))
+            .and(SYS_CONFIG.VERSION.eq(config.getVersion()));
+        int updatedRows = configMapper.updateByQuery(config, queryWrapper);
+        return updatedRows > 0;
     }
 
     /**
@@ -222,6 +219,6 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
      */
     @Override
     public String getConfigValue(String configKey) {
-        return SpringUtils.getAopProxy(this).selectConfigByKey(configKey);
+        return SpringUtils.getAopProxy(this).selectConfigByKey(configKey).getConfigValue();
     }
 }

@@ -688,7 +688,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         int failureNum = 0;
         StringBuilder successMsg = new StringBuilder();
         StringBuilder failureMsg = new StringBuilder();
-        String initPassword = configService.selectConfigByKey("sys.user.initPassword");
+        String initPassword = configService.selectConfigByKey("sys.user.initPassword").getConfigValue();
         for (SysUser user : userList) {
             try {
                 // 验证是否存在这个用户

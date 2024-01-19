@@ -30,7 +30,7 @@ public interface ISysConfigService extends IBaseService<SysConfig>
      * @param configKey 参数键名
      * @return 参数键值
      */
-    String selectConfigByKey(String configKey);
+    SysConfigVo selectConfigByKey(String configKey);
 
     /**
      * 获取验证码开关
