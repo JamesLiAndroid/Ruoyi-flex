@@ -335,16 +335,13 @@ public class SysTenantServiceImpl extends BaseServiceImpl<SysTenantMapper, SysTe
     @Override
     public boolean updateTenantStatus(SysTenantBo sysTenantBo) {
         return TenantHelper.ignore(() -> {
-            SysTenant sysTenant = UpdateEntity.of(SysTenant.class, sysTenantBo.getTenantId());
-
+            SysTenant sysTenant = MapstructUtils.convert(sysTenantBo, SysTenant.class);
             Long loginUserId = LoginHelper.getUserId();
             Date createTime = new Date();
             sysTenant.setUpdateBy(loginUserId);
             sysTenant.setUpdateTime(createTime);
 
-            sysTenant.setStatus(sysTenantBo.getStatus());
-
-            return tenantMapper.update(sysTenant) > 0;
+            return this.updateById(sysTenant);
         });
     }
 

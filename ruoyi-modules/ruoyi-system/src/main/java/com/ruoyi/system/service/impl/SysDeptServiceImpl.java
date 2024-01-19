@@ -364,11 +364,7 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
      */
     @Override
     public boolean deleteDeptById(Long deptId) {
-        //update sys_dept set del_flag = '1' where dept_id = #{deptId}
-        SysDept sysDept = new SysDept();
-        sysDept.setDeptId(deptId);
-        sysDept.setDelFlag(1);
-        return this.updateById(sysDept);
+        return this.removeById(deptId);
     }
 
     /**

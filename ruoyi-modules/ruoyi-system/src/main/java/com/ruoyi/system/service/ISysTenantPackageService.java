@@ -43,20 +43,20 @@ public interface ISysTenantPackageService extends IBaseService<SysTenantPackage>
     /**
      * 新增租户套餐
      */
-    Boolean insert(SysTenantPackageBo sysTenantPackageBo);
+    boolean insert(SysTenantPackageBo sysTenantPackageBo);
 
     /**
      * 修改租户套餐
      */
-    Boolean update(SysTenantPackageBo sysTenantPackageBo);
+    boolean update(SysTenantPackageBo sysTenantPackageBo);
 
     /**
      * 修改套餐状态
      */
-    Boolean updatePackageStatus(SysTenantPackageBo sysTenantPackageBo);
+    boolean updatePackageStatus(SysTenantPackageBo sysTenantPackageBo);
 
     /**
      * 校验并批量删除租户套餐信息
      */
-    Boolean deleteByIds(Long[] packageIds, Boolean isValid);
+    boolean deleteByIds(Long[] packageIds, Boolean isValid);
 }

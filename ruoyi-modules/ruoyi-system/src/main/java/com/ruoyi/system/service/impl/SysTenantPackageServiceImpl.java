@@ -104,7 +104,7 @@ public class SysTenantPackageServiceImpl extends BaseServiceImpl<SysTenantPackag
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean insert(SysTenantPackageBo sysTenantPackageBo) {
+    public boolean insert(SysTenantPackageBo sysTenantPackageBo) {
         SysTenantPackage sysTenantPackage = MapstructUtils.convert(sysTenantPackageBo, SysTenantPackage.class);
         if(ObjectUtil.isNull(sysTenantPackage)){
             return true;
@@ -132,7 +132,7 @@ public class SysTenantPackageServiceImpl extends BaseServiceImpl<SysTenantPackag
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean update(SysTenantPackageBo sysTenantPackageBo) {
+    public boolean update(SysTenantPackageBo sysTenantPackageBo) {
         SysTenantPackage sysTenantPackage = MapstructUtils.convert(sysTenantPackageBo, SysTenantPackage.class);
         if(ObjectUtil.isNull(sysTenantPackage)){
             return true;
@@ -160,16 +160,15 @@ public class SysTenantPackageServiceImpl extends BaseServiceImpl<SysTenantPackag
      * @return 结果
      */
     @Override
-    public Boolean updatePackageStatus(SysTenantPackageBo sysTenantPackageBo) {
-        SysTenantPackage sysTenantPackage = UpdateEntity.of(SysTenantPackage.class, sysTenantPackageBo.getPackageId());
+    public boolean updatePackageStatus(SysTenantPackageBo sysTenantPackageBo) {
+        SysTenantPackage sysTenantPackage = MapstructUtils.convert(sysTenantPackageBo,SysTenantPackage.class);
 
         Long loginUserId = LoginHelper.getUserId();
         Date createTime = new Date();
         sysTenantPackage.setUpdateBy(loginUserId);
         sysTenantPackage.setUpdateTime(createTime);
 
-        sysTenantPackage.setStatus(sysTenantPackageBo.getStatus());
-        return tenantPackageMapper.update(sysTenantPackage) > 0;
+        return this.updateById(sysTenantPackage);
     }
 
     /**
@@ -177,7 +176,7 @@ public class SysTenantPackageServiceImpl extends BaseServiceImpl<SysTenantPackag
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean deleteByIds(Long[] packageIds, Boolean isValid) {
+    public boolean deleteByIds(Long[] packageIds, Boolean isValid) {
         if(isValid){
             boolean exists = tenantMapper.selectCountByQuery(query().where(SYS_TENANT.PACKAGE_ID.in(List.of(packageIds)))) >0;
             if (exists) {
