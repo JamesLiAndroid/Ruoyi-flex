@@ -143,6 +143,11 @@
             <artifactId>ip2region</artifactId>
         </dependency>
 
+        <!-- findbugs消除打包警告 -->
+        <dependency>
+            <groupId>com.google.code.findbugs</groupId>
+            <artifactId>jsr305</artifactId>
+        </dependency>
 
     </dependencies>
 
