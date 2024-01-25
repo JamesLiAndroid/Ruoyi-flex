@@ -13,15 +13,14 @@ import com.ruoyi.generator.domain.GenTable;
  * @author ruoyi
  * @author 数据小王子
  */
-public interface IGenTableService extends IBaseService<GenTable>
-{
+public interface IGenTableService extends IBaseService<GenTable> {
     /**
      * 查询据库列表
      *
      * @param genTable 业务信息
      * @return 数据库表集合
      */
-    public List<GenTable> selectDbTableList(GenTable genTable);
+    List<GenTable> selectDbTableList(GenTable genTable);
 
     /**
      * 分页查询业务列表
@@ -37,14 +36,14 @@ public interface IGenTableService extends IBaseService<GenTable>
      * @param tableNames 表名称组
      * @return 数据库表集合
      */
-    public List<GenTable> selectDbTableListByNames(String[] tableNames);
+    List<GenTable> selectDbTableListByNames(String[] tableNames);
 
     /**
      * 查询所有表信息
      *
      * @return 表信息集合
      */
-    public List<GenTable> selectGenTableAll();
+    List<GenTable> selectGenTableAll();
 
     /**
      * 查询业务信息
@@ -52,7 +51,7 @@ public interface IGenTableService extends IBaseService<GenTable>
      * @param id 业务ID
      * @return 业务信息
      */
-    public GenTable selectGenTableById(Long id);
+    GenTable selectGenTableById(Long id);
 
     /**
      * 修改业务
@@ -60,7 +59,7 @@ public interface IGenTableService extends IBaseService<GenTable>
      * @param genTable 业务信息
      * @return 结果
      */
-    public void updateGenTable(GenTable genTable);
+    void updateGenTable(GenTable genTable);
 
     /**
      * 删除业务信息
@@ -68,58 +67,62 @@ public interface IGenTableService extends IBaseService<GenTable>
      * @param tableIds 需要删除的表数据ID
      * @return 结果
      */
-    public void deleteGenTableByIds(Long[] tableIds);
+    void deleteGenTableByIds(Long[] tableIds);
 
     /**
      * 导入表结构
      *
      * @param tableList 导入表列表
      */
-    public void importGenTable(List<GenTable> tableList);
+    void importGenTable(List<GenTable> tableList);
 
     /**
      * 预览代码
      *
      * @param tableId 表编号
+     * @param frontType 前端界面类型取值：0是element-js、1是element-ts、2是antdesign-ts
      * @return 预览数据列表
      */
-    public Map<String, String> previewCode(Long tableId);
-
-    /**
-     * 生成代码（下载方式）
-     *
-     * @param tableName 表名称
-     * @return 数据
-     */
-    public byte[] downloadCode(String tableName);
+    Map<String, String> previewCode(Long tableId, Integer frontType);
 
     /**
      * 生成代码（自定义路径）
      *
-     * @param tableName 表名称
+     * @param tableId 表ID
+     * @param frontType 前端界面类型取值：0是element-js、1是element-ts、2是antdesign-ts
      * @return 数据
      */
-    public void generatorCode(String tableName);
+    void generatorCode(Long tableId, Integer frontType);
 
     /**
      * 同步数据库
      *
-     * @param tableName 表名称
+     * @param tableId 表ID
      */
-    public void synchDb(String tableName);
+    void synchDb(Long tableId);
+
+    /**
+     * 生成代码（下载方式）
+     *
+     * @param tableId 表名称
+     * @param frontType 前端界面类型取值：0是element-js、1是element-ts、2是antdesign-ts
+     * @return 数据
+     */
+    byte[] downloadCode(Long tableId, Integer frontType);
 
     /**
      * 批量生成代码（下载方式）
      *
-     * @param tableNames 表数组
+     * @param tableIds 表ID数组
+     * @param frontType 前端界面类型取值：0是element-js、1是element-ts、2是antdesign-ts
      * @return 数据
      */
-    public byte[] downloadCode(String[] tableNames);
+    byte[] downloadCode(String[] tableIds, Integer frontType);
 
     /**
      * 修改保存参数校验
      *
      * @param genTable 业务信息
      */
-    public void validateEdit(GenTable genTable);
+    void validateEdit(GenTable genTable);
 }

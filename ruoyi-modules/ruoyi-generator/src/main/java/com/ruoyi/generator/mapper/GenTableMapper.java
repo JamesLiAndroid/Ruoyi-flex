@@ -31,8 +31,6 @@ public interface GenTableMapper extends BaseMapper<GenTable>
      */
     List<GenTable> selectDbTableListByNames(String[] tableNames);
 
-
-
     /**
      * 查询表名称业务信息
      *

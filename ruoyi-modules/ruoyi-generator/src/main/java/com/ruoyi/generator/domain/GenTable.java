@@ -11,10 +11,12 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
+import com.mybatisflex.annotation.RelationOneToMany;
 import com.mybatisflex.annotation.Table;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.apache.commons.lang3.ArrayUtils;
 import com.ruoyi.common.core.constant.GenConstants;
 import com.ruoyi.common.core.utils.StringUtils;
@@ -35,6 +37,12 @@ public class GenTable implements Serializable
     /** 编号 */
     @Id
     private Long tableId;
+
+    /**
+     * 数据源名称
+     */
+    @NotBlank(message = "数据源名称不能为空")
+    private String datasourceName;
 
     /** 表名称 */
     @NotBlank(message = "表名称不能为空")
@@ -92,6 +100,8 @@ public class GenTable implements Serializable
 
     /** 表列信息 */
     @Valid
+    @Column(ignore = true)
+    @RelationOneToMany(selfField = "tableId", targetField = "tableId",orderBy = "sort")
     private List<GenTableColumn> columns;
 
     /** 其它生成选项 */
@@ -112,6 +122,7 @@ public class GenTable implements Serializable
     /*
      * 菜单id列表
      */
+    @Column(ignore = true)
     private List<Long> menuIds;
 
     /** 上级菜单ID字段 */

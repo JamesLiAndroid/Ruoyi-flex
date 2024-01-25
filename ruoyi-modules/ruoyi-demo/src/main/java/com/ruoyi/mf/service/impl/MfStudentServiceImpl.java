@@ -2,17 +2,13 @@ package com.ruoyi.mf.service.impl;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import cn.hutool.core.util.ObjectUtil;
-import com.mybatisflex.annotation.UseDataSource;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.utils.MapstructUtils;
-import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
-import com.ruoyi.common.core.utils.DateUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,7 +76,6 @@ public class MfStudentServiceImpl extends BaseServiceImpl<MfStudentMapper, MfStu
      * @param mfStudentBo 学生信息表Bo
      * @return 分页学生信息表集合
      */
-    //@UseDataSource("ds2") //多数据源演示
     @Override
     public TableDataInfo<MfStudentVo> selectPage(MfStudentBo mfStudentBo)
     {

@@ -40,8 +40,7 @@ public class GenTableColumnServiceImpl extends BaseServiceImpl<GenTableColumnMap
 	@Override
 	public List<GenTableColumn> selectGenTableColumnListByTableId(Long tableId)
 	{
-        QueryWrapper queryWrapper = QueryWrapper.create()
-            .from(GEN_TABLE_COLUMN)
+        QueryWrapper queryWrapper = query()
             .where(GEN_TABLE_COLUMN.TABLE_ID.eq(tableId))
             .orderBy(GEN_TABLE_COLUMN.SORT.asc());
         return this.list(queryWrapper);

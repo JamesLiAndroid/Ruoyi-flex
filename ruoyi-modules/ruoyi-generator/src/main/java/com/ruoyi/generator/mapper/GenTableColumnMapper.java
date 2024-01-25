@@ -24,14 +24,6 @@ public interface GenTableColumnMapper extends BaseMapper<GenTableColumn>
     List<GenTableColumn> selectDbTableColumnsByName(String tableName);
 
     /**
-     * 删除业务字段
-     *
-     * @param genTableColumns 列数据
-     * @return 结果
-     */
-    int deleteGenTableColumns(List<GenTableColumn> genTableColumns);
-
-    /**
      * 批量删除业务字段
      *
      * @param ids 需要删除的数据ID

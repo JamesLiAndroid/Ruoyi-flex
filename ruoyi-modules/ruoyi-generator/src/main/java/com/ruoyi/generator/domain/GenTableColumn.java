@@ -190,7 +190,7 @@ public class GenTableColumn implements Serializable
     {
         return StringUtils.equalsAnyIgnoreCase(javaField,
                 // BaseEntity
-                "createBy", "createTime", "updateBy", "updateTime",
+                "version","createBy", "createTime", "updateBy", "updateTime",
                 // TreeEntity
                 "parentName", "parentId", "orderNum", "ancestors");
     }
