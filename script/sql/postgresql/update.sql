@@ -22,3 +22,7 @@ ALTER COLUMN "job_params" TYPE TEXT,
 	ALTER COLUMN "job_params" DROP NOT NULL,
 	ALTER COLUMN "job_params" DROP DEFAULT;
 COMMENT ON COLUMN "pj_job_info"."job_params" IS '';
+
+-- 添加乐观锁字段
+ALTER TABLE "mf_goods" ADD "version" INTEGER NULL DEFAULT 0;
+COMMENT ON COLUMN "mf_goods"."version" IS '乐观锁';
