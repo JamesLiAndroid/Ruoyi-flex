@@ -60,6 +60,13 @@
                 <artifactId>ruoyi-common-log</artifactId>
                 <version>${revision}</version>
             </dependency>
+			
+			<!-- 邮件模块 -->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-common-mail</artifactId>
+                <version>${revision}</version>
+            </dependency>
 
             <!-- 数据库映射模块 -->
             <dependency>
