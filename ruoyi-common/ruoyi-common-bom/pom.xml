@@ -102,7 +102,14 @@
                 <artifactId>ruoyi-common-security</artifactId>
                 <version>${revision}</version>
             </dependency>
-
+			
+			<!-- 短信模块 -->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-common-sms</artifactId>
+                <version>${revision}</version>
+            </dependency>	
+			
             <!-- 接口模块 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>
