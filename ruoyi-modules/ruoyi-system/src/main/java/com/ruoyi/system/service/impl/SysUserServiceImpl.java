@@ -140,8 +140,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
                 SYS_DEPT.DEPT_ID, SYS_DEPT.PARENT_ID, SYS_DEPT.ANCESTORS, SYS_DEPT.DEPT_NAME, SYS_DEPT.ORDER_NUM, SYS_DEPT.LEADER, SYS_DEPT.STATUS.as("dept_status")
             ))
             .from(SYS_USER.as("u"))
-            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID))
-            .where(SYS_USER.DEL_FLAG.eq(0));
+            .leftJoin(SYS_DEPT).as("d").on(SYS_DEPT.DEPT_ID.eq(SYS_USER.DEPT_ID));
         //.leftJoin(SYS_USER_ROLE).as("ur").on(SYS_USER_ROLE.USER_ID.eq(SYS_USER.USER_ID))
         //.leftJoin(SYS_ROLE).as("r").on(SYS_ROLE.ROLE_ID.eq(SYS_USER_ROLE.ROLE_ID));
     }
@@ -276,12 +275,12 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     /**
      * 登录时通过用户名、租户编号查询用户（不走Mybatis-Flex租户插件）
      *
-     * @param userName 用户名
      * @param tenantId 租户编号
+     * @param userName 用户名
      * @return 用户对象信息
      */
     @Override
-    public SysUserVo selectTenantUserByUserName(String userName, Long tenantId) {
+    public SysUserVo selectTenantUserByUserName(Long tenantId, String userName) {
         return TenantHelper.ignore(() -> {
             QueryWrapper queryWrapper = buildOneQueryWrapper()
                 .where(SYS_USER.TENANT_ID.eq(tenantId))
@@ -291,19 +290,54 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     }
 
     /**
-     * 通过邮箱查询用户
+     * 登录时通过用户名、租户编号查询用户（不走Mybatis-Flex租户插件）
      *
+     * @param tenantId   租户编号
+     * @param phonenumber 手机号
+     * @return 用户对象信息
+     */
+    @Override
+    public SysUserVo selectTenantUserByPhonenumber(Long tenantId, String phonenumber) {
+        return TenantHelper.ignore(() -> {
+            QueryWrapper queryWrapper = buildOneQueryWrapper()
+                .where(SYS_USER.TENANT_ID.eq(tenantId))
+                .and(SYS_USER.PHONENUMBER.eq(phonenumber));
+            return this.getOneAs(queryWrapper, SysUserVo.class);
+        });
+    }
+
+    /**
+     * 登录时通过租户编号、邮箱查询用户（不走Mybatis-Flex租户插件）
+     *
+     * @param tenantId 租户编号
      * @param email 邮箱
      * @return 用户对象信息
      */
     @Override
-    public SysUserVo selectUserByEmail(String email) {
-        QueryWrapper queryWrapper = buildOneQueryWrapper();
-        queryWrapper.where(SYS_USER.DEL_FLAG.eq(0));
-        if (StringUtils.isNotEmpty(email)) {
-            queryWrapper.and(SYS_USER.EMAIL.eq(email));
-        }
-        return this.getOneAs(queryWrapper, SysUserVo.class);
+    public SysUserVo selectTenantUserByEmail(Long tenantId, String email) {
+        return TenantHelper.ignore(() -> {
+            QueryWrapper queryWrapper = buildOneQueryWrapper()
+                .where(SYS_USER.TENANT_ID.eq(tenantId))
+                .and(SYS_USER.EMAIL.eq(email));
+            return this.getOneAs(queryWrapper, SysUserVo.class);
+        });
+    }
+
+    /**
+     * 登录时通过租户编号、邮箱查询用户（不走Mybatis-Flex租户插件）
+     *
+     * @param tenantId 租户编号
+     * @param userId 用户id
+     * @return 用户对象信息
+     */
+    @Override
+    public SysUserVo selectTenantUserById(Long tenantId, Long userId) {
+        return TenantHelper.ignore(() -> {
+            QueryWrapper queryWrapper = buildOneQueryWrapper()
+                .where(SYS_USER.TENANT_ID.eq(tenantId))
+                .and(SYS_USER.USER_ID.eq(userId));
+            return this.getOneAs(queryWrapper, SysUserVo.class);
+        });
     }
 
     /**

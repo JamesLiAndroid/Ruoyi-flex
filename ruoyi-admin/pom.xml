@@ -31,6 +31,12 @@
             <artifactId>mysql-connector-j</artifactId>
         </dependency>
 
+        <!-- 三方授权认证 -->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-common-social</artifactId>
+        </dependency>
+
         <!-- PostgreSql -->
         <dependency>
             <groupId>org.postgresql</groupId>

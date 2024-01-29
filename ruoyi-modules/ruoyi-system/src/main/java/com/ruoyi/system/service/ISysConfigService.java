@@ -40,6 +40,14 @@ public interface ISysConfigService extends IBaseService<SysConfig>
     boolean selectCaptchaEnabled();
 
     /**
+     * 获取注册开关（不走Mybatis-Flex租户插件）
+     *
+     * @param tenantId 租户id
+     * @return true开启，false关闭
+     */
+    boolean selectRegisterEnabled(Long tenantId);
+
+    /**
      * 查询参数配置列表
      *
      * @param configBo 参数配置信息

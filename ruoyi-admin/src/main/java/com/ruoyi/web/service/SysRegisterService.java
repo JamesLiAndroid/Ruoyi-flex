@@ -8,6 +8,7 @@ import com.ruoyi.common.core.utils.ServletUtils;
 import com.ruoyi.common.core.utils.SpringUtils;
 import com.ruoyi.common.log.event.LogininforEvent;
 import com.ruoyi.common.redis.utils.RedisUtils;
+import com.ruoyi.common.tenant.helper.TenantHelper;
 import com.ruoyi.common.web.config.properties.CaptchaProperties;
 import com.ruoyi.system.domain.SysUser;
 import com.ruoyi.system.domain.bo.SysUserBo;
@@ -30,8 +31,7 @@ import org.springframework.stereotype.Service;
  */
 @RequiredArgsConstructor
 @Service
-public class SysRegisterService
-{
+public class SysRegisterService {
     @Resource
     private ISysUserService userService;
 
@@ -43,33 +43,36 @@ public class SysRegisterService
     /**
      * 注册
      */
-    public void register(RegisterBody registerBody)
-    {
+    public void register(RegisterBody registerBody) {
         Long tenantId = registerBody.getTenantId();
-        String username = registerBody.getUsername();
-        String password = registerBody.getPassword();
-        // 校验用户类型是否存在
-        String userType = UserType.getUserType(registerBody.getUserType()).getUserType();
+        TenantHelper.dynamic(tenantId, () -> {
+            String username = registerBody.getUsername();
+            String password = registerBody.getPassword();
+            // 校验用户类型是否存在
+            String userType = UserType.getUserType(registerBody.getUserType()).getUserType();
 
-        boolean captchaEnabled = captchaProperties.getEnable();
-        // 验证码开关
-        if (captchaEnabled) {
-            validateCaptcha(tenantId, username, registerBody.getCode(), registerBody.getUuid());
-        }
-        SysUserBo sysUser = new SysUserBo();
-        sysUser.setUserName(username);
-        sysUser.setNickName(username);
-        sysUser.setPassword(BCrypt.hashpw(password));
-        sysUser.setUserType(userType);
+            boolean captchaEnabled = captchaProperties.getEnable();
+            // 验证码开关
+            if (captchaEnabled) {
+                validateCaptcha(tenantId, username, registerBody.getCode(), registerBody.getUuid());
+            }
+            SysUserBo sysUser = new SysUserBo();
+            sysUser.setUserName(username);
+            sysUser.setNickName(username);
+            sysUser.setPassword(BCrypt.hashpw(password));
+            sysUser.setUserType(userType);
 
-        if (!userService.checkUserNameUnique(sysUser)) {
-            throw new UserException("user.register.save.error", username);
-        }
-        boolean regFlag = userService.registerUser(sysUser, tenantId);
-        if (!regFlag) {
-            throw new UserException("user.register.error");
-        }
-        recordLogininfor(tenantId, username, Constants.REGISTER, MessageUtils.message("user.register.success"));
+            boolean unique = userService.checkUserNameUnique(sysUser);
+
+            if (!unique) {
+                throw new UserException("user.register.save.error", username);
+            }
+            boolean regFlag = userService.registerUser(sysUser, tenantId);
+            if (!regFlag) {
+                throw new UserException("user.register.error");
+            }
+            recordLogininfor(tenantId, username, Constants.REGISTER, MessageUtils.message("user.register.success"));
+        });
     }
 
     /**

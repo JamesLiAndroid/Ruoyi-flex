@@ -13,8 +13,7 @@ import java.util.List;
  *
  * @author ruoyi
  */
-public interface ISysUserService extends IBaseService<SysUser>
-{
+public interface ISysUserService extends IBaseService<SysUser> {
     /**
      * 根据条件分页查询用户列表
      *
@@ -56,21 +55,39 @@ public interface ISysUserService extends IBaseService<SysUser>
     SysUserVo selectUserByUserName(String userName);
 
     /**
-     * 登录时通过用户名、租户编号查询用户（不走Mybatis-Flex租户插件）
+     * 登录时通过租户编号、用户名查询用户（不走Mybatis-Flex租户插件）
      *
      * @param userName 用户名
      * @param tenantId 租户编号
      * @return 用户对象信息
      */
-    SysUserVo selectTenantUserByUserName(String userName,Long tenantId);
+    SysUserVo selectTenantUserByUserName(Long tenantId, String userName);
 
     /**
-     * 通过邮箱查询用户
+     * 登录时通过租户编号、用户名查询用户（不走Mybatis-Flex租户插件）
+     *
+     * @param phonenumber 手机号
+     * @param tenantId    租户编号
+     * @return 用户对象信息
+     */
+    SysUserVo selectTenantUserByPhonenumber(Long tenantId, String phonenumber);
+
+    /**
+     * 登录时通过租户编号、邮箱查询用户（不走Mybatis-Flex租户插件）
      *
      * @param email 邮箱
      * @return 用户对象信息
      */
-    SysUserVo selectUserByEmail(String email);
+    SysUserVo selectTenantUserByEmail(Long tenantId, String email);
+
+    /**
+     * 登录时通过租户编号、用户id查询用户（不走Mybatis-Flex租户插件）
+     *
+     * @param tenantId 租户编号
+     * @param userId 用户id
+     * @return 用户对象信息
+     */
+    SysUserVo selectTenantUserById(Long tenantId, Long userId);
 
     /**
      * 通过用户ID查询用户
@@ -178,7 +195,7 @@ public interface ISysUserService extends IBaseService<SysUser>
     /**
      * 用户授权角色
      *
-     * @param userId 用户ID
+     * @param userId  用户ID
      * @param roleIds 角色组
      */
     void insertUserAuth(Long userId, Long[] roleIds);
@@ -227,9 +244,9 @@ public interface ISysUserService extends IBaseService<SysUser>
     /**
      * 导入用户数据
      *
-     * @param userList 用户数据列表
+     * @param userList        用户数据列表
      * @param isUpdateSupport 是否更新支持，如果已存在，则进行更新数据
-     * @param operID 操作用户ID
+     * @param operID          操作用户ID
      * @return 结果
      */
     String importUser(List<SysUser> userList, Boolean isUpdateSupport, Long operID);

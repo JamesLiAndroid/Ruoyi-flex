@@ -20,6 +20,7 @@ import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.security.utils.LoginHelper;
+import com.ruoyi.common.tenant.helper.TenantHelper;
 import com.ruoyi.system.domain.SysClient;
 import com.ruoyi.system.domain.bo.SysLogininforBo;
 import com.ruoyi.system.domain.vo.SysLogininforVo;
@@ -109,7 +110,7 @@ public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMappe
             logininfor.setStatus(Constants.FAIL);
         }
         // 插入数据
-        insertLogininfor(logininfor);
+        TenantHelper.dynamic(logininforEvent.getTenantId(), () -> insertLogininfor(logininfor));//支持注册时的动态多租户
     }
 
     private String getBlock(Object msg) {

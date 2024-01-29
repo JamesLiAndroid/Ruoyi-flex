@@ -56,6 +56,8 @@
         <sms4j.version>3.1.1</sms4j.version>
         <!-- findbugs消除打包警告 -->
         <jsr305.version>3.0.2</jsr305.version>
+		 <!-- 三方授权认证 -->
+        <justauth.version>1.16.6</justauth.version>
 
         <!-- 插件版本 -->
         <maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>
@@ -342,6 +344,13 @@
                 <groupId>com.google.code.findbugs</groupId>
                 <artifactId>jsr305</artifactId>
                 <version>${jsr305.version}</version>
+            </dependency>
+			
+			 <!-- JustAuth 的依赖配置-->
+            <dependency>
+                <groupId>me.zhyd.oauth</groupId>
+                <artifactId>JustAuth</artifactId>
+                <version>${justauth.version}</version>
             </dependency>
 
             <!--Annotation Processor-->

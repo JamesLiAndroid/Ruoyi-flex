@@ -108,8 +108,15 @@
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-common-sms</artifactId>
                 <version>${revision}</version>
-            </dependency>	
+            </dependency>
 			
+			<!-- 三方授权认证模块 -->
+			<dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-common-social</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- 接口模块 -->
             <dependency>
                 <groupId>com.ruoyi</groupId>

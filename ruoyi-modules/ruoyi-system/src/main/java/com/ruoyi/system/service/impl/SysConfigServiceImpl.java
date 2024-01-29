@@ -2,6 +2,7 @@ package com.ruoyi.system.service.impl;
 
 import java.util.List;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.ruoyi.common.core.constant.CacheNames;
@@ -12,6 +13,7 @@ import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.redis.utils.CacheUtils;
+import com.ruoyi.common.tenant.helper.TenantHelper;
 import com.ruoyi.system.domain.bo.SysConfigBo;
 import com.ruoyi.system.domain.vo.SysConfigVo;
 import jakarta.annotation.Resource;
@@ -82,6 +84,26 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
             return true;
         }
         return Convert.toBool(captchaEnabled);
+    }
+
+    /**
+     * 获取注册开关（不走Mybatis-Flex租户插件）
+     *
+     * @param tenantId 租户id
+     * @return true开启，false关闭
+     */
+    @Override
+    public boolean selectRegisterEnabled(Long tenantId) {
+        return TenantHelper.ignore(() -> {
+            QueryWrapper queryWrapper = query()
+                .where(SYS_CONFIG.TENANT_ID.eq(tenantId))
+                .and(SYS_CONFIG.CONFIG_KEY.eq("sys.account.registerUser"));
+            SysConfig config = this.getOne(queryWrapper);
+            if (ObjectUtil.isNull(config)) {
+                return false;
+            }
+            return Convert.toBool(config.getConfigValue());
+        });
     }
 
     /**
