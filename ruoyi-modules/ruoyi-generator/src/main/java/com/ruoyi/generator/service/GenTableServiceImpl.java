@@ -75,6 +75,7 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
         if (params.get("beginTime") != null && params.get("endTime") != null) {
             queryWrapper.and(GEN_TABLE.CREATE_TIME.between(params.get("beginTime"), params.get("endTime")));
         }
+        queryWrapper.orderBy(GEN_TABLE.TABLE_ID.desc());
         return queryWrapper;
 
     }

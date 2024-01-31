@@ -37,14 +37,14 @@ Ruoyi-Flex已集成各种开源开发框架，扫平了技术障碍，可直接�
 ## 3、前端项目
 Ruoyi-Flex实行前后端分离仓库，本项目是java后端部分，目前有3个前端项目：
 
-### （1）flex-elementplus-ui
- 使用elementplus、js构建，项目地址: [flex-elementplus-ui](https://gitee.com/dataprince/flex-elementplus-ui)
-
-### （2）ruoyiflex-elementplus-ts
+### （1）ruoyiflex-elementplus-ts
 使用elementplus、typescript构建，项目地址: [ruoyiflex-elementplus-ts](https://gitee.com/dataprince/ruoyiflex-elementplus-ts)
 
-### （3）ruoyiflex-antdesign-vben
+### （2）ruoyiflex-antdesign-vben
 使用antdesign、vben、typescript构建，项目地址: [ruoyiflex-antdesign-vben](https://gitee.com/dataprince/ruoyiflex-antdesign-vben)
+
+### （3）flex-elementplus-ui
+使用elementplus、js构建，项目地址: [flex-elementplus-ui](https://gitee.com/dataprince/flex-elementplus-ui)
 
 ## 4、内置功能
 
