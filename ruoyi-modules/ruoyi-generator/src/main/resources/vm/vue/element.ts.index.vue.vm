@@ -593,7 +593,7 @@ const handleDelete${subClassName} = () => {
 }
 
 /** 复选框选中数据 */
-const handle${subClassName}SelectionChange = (selection: ${subclassName}VO[]) => {
+const handle${subClassName}SelectionChange = (selection: ${subClassName}VO[]) => {
     checked${subClassName}.value = selection.map(item => item.index)
 }
 #end
