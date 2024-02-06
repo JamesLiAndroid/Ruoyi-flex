@@ -2,8 +2,8 @@ package com.ruoyi.system.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.ColumnMask;
+import com.mybatisflex.annotation.RelationManyToMany;
 import com.mybatisflex.annotation.RelationOneToOne;
 import com.mybatisflex.core.mask.Masks;
 import com.ruoyi.common.orm.core.domain.BaseEntity;
@@ -12,7 +12,6 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
-import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
@@ -122,11 +121,19 @@ public class SysUserVo extends BaseEntity {
     /**
      * 部门对象
      */
+    @RelationOneToOne(
+        selfField = "deptId", joinSelfColumn = "dept_id",
+        targetField = "deptId", joinTargetColumn = "dept_id",
+        targetTable = "sys_dept")
     private SysDeptVo dept;
 
     /**
      * 角色对象
      */
+    @RelationManyToMany(
+        selfField = "userId", joinSelfColumn = "user_id",
+        targetTable = "sys_role", targetField = "roleId",
+        joinTargetColumn = "role_id", joinTable = "sys_user_role")
     private List<SysRoleVo> roles;
 
     /**

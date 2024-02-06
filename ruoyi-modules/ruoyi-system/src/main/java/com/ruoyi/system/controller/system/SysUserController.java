@@ -159,9 +159,7 @@ public class SysUserController extends BaseController {
             }
             userInfoVo.setUser(sysUser);
 
-            List<SysRoleVo> userRoles = roleService.selectUserRolesByUserId(userId);
-            userInfoVo.setRoleIds(StreamUtils.toList(userRoles, SysRoleVo::getRoleId));
-            //userInfoVo.setRoleIds(StreamUtils.toList(sysUser.getRoles(), SysRoleVo::getRoleId));
+            userInfoVo.setRoleIds(StreamUtils.toList(sysUser.getRoles(), SysRoleVo::getRoleId));
             userInfoVo.setPostIds(postService.selectPostListByUserId(userId));
         }
         return R.ok(userInfoVo);
