@@ -178,7 +178,7 @@ public class SysTenantPackageServiceImpl extends BaseServiceImpl<SysTenantPackag
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteByIds(Long[] packageIds, Boolean isValid) {
         if(isValid){
-            boolean exists = tenantMapper.selectCountByQuery(query().where(SYS_TENANT.PACKAGE_ID.in(List.of(packageIds)))) >0;
+            boolean exists = tenantMapper.selectCountByQuery(QueryWrapper.create().from(SYS_TENANT).where(SYS_TENANT.PACKAGE_ID.in(List.of(packageIds)))) >0;
             if (exists) {
                 throw new ServiceException("租户套餐已被使用");
             }
