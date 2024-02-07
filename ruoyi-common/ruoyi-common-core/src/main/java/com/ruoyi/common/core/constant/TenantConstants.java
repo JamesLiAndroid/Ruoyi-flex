@@ -41,6 +41,6 @@ public interface TenantConstants {
     /**
      * 默认租户ID
      */
-    Long DEFAULT_TENANT_ID = 0L;
+    Long DEFAULT_TENANT_ID = 1L;
 
 }
