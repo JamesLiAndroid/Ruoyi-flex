@@ -95,3 +95,23 @@ comment on column  sys_social.create_by         is '创建者';
 comment on column  sys_social.create_time       is '创建时间';
 comment on column  sys_social.update_by         is '更新者';
 comment on column  sys_social.update_time       is '更新时间';
+
+-- tenant_id由0修改为1
+UPDATE "public"."sys_tenant" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."mf_customer" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."mf_goods" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."mf_product" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."mf_student" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_config" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_dept" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_dict_data" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_dict_type" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_logininfor" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_notice" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_oper_log" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_oss" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_oss_config" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_post" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_role" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_social" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+UPDATE "public"."sys_user" SET "tenant_id"=1 WHERE  "tenant_id"=0;

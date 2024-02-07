@@ -37,3 +37,23 @@ create table sys_social
     update_time        datetime                         comment '更新时间',
     PRIMARY KEY (social_id)
 ) engine=innodb comment = '社会化关系表';
+
+-- tenant_id由0修改为1
+UPDATE `sys_tenant` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `mf_customer` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `mf_goods` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `mf_product` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `mf_student` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_config` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_dept` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_dict_data` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_dict_type` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_logininfor` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_notice` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_oper_log` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_oss` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_oss_config` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_post` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_role` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_social` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+UPDATE `sys_user` SET `tenant_id`=1 WHERE  `tenant_id`=0;
