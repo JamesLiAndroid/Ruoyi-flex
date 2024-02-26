@@ -20,7 +20,7 @@
         <spring-boot.version>3.2.3</spring-boot.version>
         <mybatis-flex.version>1.8.0</mybatis-flex.version>
         <satoken.version>1.37.0</satoken.version>
-        <HikariCP.version>5.0.1</HikariCP.version>
+        <HikariCP.version>5.1.0</HikariCP.version>
         <bitwalker.version>1.21</bitwalker.version>
         <kaptcha.version>2.3.3</kaptcha.version>
         <pagehelper.version>6.1.0</pagehelper.version>
