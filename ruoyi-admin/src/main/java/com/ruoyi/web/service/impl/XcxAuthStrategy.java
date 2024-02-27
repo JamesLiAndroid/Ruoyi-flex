@@ -12,7 +12,6 @@ import com.ruoyi.common.core.enums.UserStatus;
 import com.ruoyi.common.core.utils.ValidatorUtils;
 import com.ruoyi.common.json.utils.JsonUtils;
 import com.ruoyi.common.security.utils.LoginHelper;
-import com.ruoyi.system.domain.SysClient;
 import com.ruoyi.system.domain.vo.SysClientVo;
 import com.ruoyi.system.domain.vo.SysUserVo;
 import com.ruoyi.web.domain.vo.LoginVo;
