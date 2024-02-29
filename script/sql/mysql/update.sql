@@ -57,3 +57,8 @@ UPDATE `sys_post` SET `tenant_id`=1 WHERE  `tenant_id`=0;
 UPDATE `sys_role` SET `tenant_id`=1 WHERE  `tenant_id`=0;
 UPDATE `sys_social` SET `tenant_id`=1 WHERE  `tenant_id`=0;
 UPDATE `sys_user` SET `tenant_id`=1 WHERE  `tenant_id`=0;
+
+---- 升级 from V5.1.0 to V5.2.0:
+-- 修改数据库id_token字段宽度
+ALTER TABLE `sys_social`
+    CHANGE COLUMN `id_token` `id_token` VARCHAR(2000) NULL DEFAULT NULL COMMENT 'id token，部分平台可能没有' COLLATE 'utf8mb4_bin' AFTER `token_type`;

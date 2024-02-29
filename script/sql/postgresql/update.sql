@@ -115,3 +115,11 @@ UPDATE "public"."sys_post" SET "tenant_id"=1 WHERE  "tenant_id"=0;
 UPDATE "public"."sys_role" SET "tenant_id"=1 WHERE  "tenant_id"=0;
 UPDATE "public"."sys_social" SET "tenant_id"=1 WHERE  "tenant_id"=0;
 UPDATE "public"."sys_user" SET "tenant_id"=1 WHERE  "tenant_id"=0;
+
+---- 升级 from V5.1.0 to V5.2.0:
+-- 修改数据库id_token字段宽度
+ALTER TABLE "sys_social"
+ALTER COLUMN "id_token" TYPE VARCHAR(2000),
+	ALTER COLUMN "id_token" DROP NOT NULL,
+	ALTER COLUMN "id_token" SET DEFAULT NULL::character varying;
+COMMENT ON COLUMN "sys_social"."id_token" IS 'id token，部分平台可能没有';
