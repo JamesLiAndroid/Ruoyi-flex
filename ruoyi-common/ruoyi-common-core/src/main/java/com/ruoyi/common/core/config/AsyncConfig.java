@@ -14,7 +14,8 @@ import java.util.concurrent.Executor;
 
 /**
  * 异步配置
- *
+ * <p>
+ * 如果未使用虚拟线程则生效
  * @author Lion Li
  */
 @ConditionalOnProperty(prefix = "spring.threads.virtual", name = "enabled", havingValue = "false")
