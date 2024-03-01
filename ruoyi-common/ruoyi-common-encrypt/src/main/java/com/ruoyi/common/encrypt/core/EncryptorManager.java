@@ -1,6 +1,7 @@
 package com.ruoyi.common.encrypt.core;
 
 import cn.hutool.core.util.ReflectUtil;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import com.ruoyi.common.encrypt.annotation.EncryptField;
 
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
  * @version 4.6.0
  */
 @Slf4j
+@NoArgsConstructor
 public class EncryptorManager {
 
     /**
