@@ -5,12 +5,14 @@ import com.mybatisflex.core.tenant.TenantFactory;
 import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.common.tenant.helper.TenantHelper;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 自定义租户工厂
  *
  * @author 数据小王子
  */
+@Slf4j
 @AllArgsConstructor
 public class MyTenantFactory implements TenantFactory {
 
