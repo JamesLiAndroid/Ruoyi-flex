@@ -254,7 +254,7 @@ public interface ISysUserService extends IBaseService<SysUser> {
     /**
      * 通过部门id查询当前部门所有用户
      *
-     * @param deptId
+     * @param deptId 部门id
      * @return 用户vo列表
      */
     List<SysUserVo> selectUserListByDept(Long deptId);

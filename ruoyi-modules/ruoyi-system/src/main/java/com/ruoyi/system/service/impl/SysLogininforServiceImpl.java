@@ -71,10 +71,10 @@ public class SysLogininforServiceImpl extends BaseServiceImpl<SysLogininforMappe
         final UserAgent userAgent = UserAgentUtil.parse(request.getHeader("User-Agent"));
         final String ip = ServletUtils.getClientIP(request);
         // 客户端信息
-        String clientid = request.getHeader(LoginHelper.CLIENT_KEY);
+        String clientId = request.getHeader(LoginHelper.CLIENT_KEY);
         SysClient client = null;
-        if (StringUtils.isNotBlank(clientid)) {
-            client = clientService.selectByClientId(clientid);
+        if (StringUtils.isNotBlank(clientId)) {
+            client = clientService.selectByClientId(clientId);
         }
 
         String address = AddressUtils.getRealAddressByIP(ip);
