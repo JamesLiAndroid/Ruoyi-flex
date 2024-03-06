@@ -168,6 +168,22 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
     }
 
     /**
+     * 通过部门ID串查询部门
+     *
+     * @param deptIds 部门id串
+     * @return 部门列表信息
+     */
+    @Override
+    public List<SysDeptVo> selectDeptByIds(List<Long> deptIds) {
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(SYS_DEPT.DEPT_ID, SYS_DEPT.DEPT_NAME, SYS_DEPT.LEADER)
+            .from(SYS_DEPT)
+            .where(SYS_DEPT.STATUS.eq(UserConstants.DEPT_NORMAL))
+            .and(SYS_DEPT.DEPT_ID.in(deptIds));
+        return this.listAs(queryWrapper, SysDeptVo.class);
+    }
+
+    /**
      * 根据 部门名称 查询记录数量
      *
      * @param deptName 部门名称

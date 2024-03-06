@@ -244,6 +244,19 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> 
     }
 
     /**
+     * 通过角色ID串查询角色
+     *
+     * @param roleIds 角色ID串
+     * @return 角色列表信息
+     */
+    @Override
+    public List<SysRoleVo> selectRoleByIds(List<Long> roleIds) {
+        QueryWrapper queryWrapper = query().where(SYS_ROLE.STATUS.eq(UserConstants.ROLE_NORMAL))
+            .and(SYS_ROLE.ROLE_ID.in(roleIds));
+        return this.listAs(queryWrapper, SysRoleVo.class);
+    }
+
+    /**
      * 校验角色名称是否唯一
      *
      * @param roleBo 角色信息

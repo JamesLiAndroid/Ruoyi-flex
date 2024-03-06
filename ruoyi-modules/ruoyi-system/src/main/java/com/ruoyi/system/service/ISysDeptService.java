@@ -3,7 +3,6 @@ package com.ruoyi.system.service;
 import java.util.List;
 
 import cn.hutool.core.lang.tree.Tree;
-import com.alibaba.excel.event.AbstractIgnoreExceptionReadListener;
 import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.system.domain.SysDept;
 import com.ruoyi.system.domain.bo.SysDeptBo;
@@ -55,6 +54,14 @@ public interface ISysDeptService extends IBaseService<SysDept>
      * @return 部门信息
      */
     SysDeptVo selectDeptById(Long deptId);
+
+    /**
+     * 通过部门ID串查询部门
+     *
+     * @param deptIds 部门id串
+     * @return 部门列表信息
+     */
+    List<SysDeptVo> selectDeptByIds(List<Long> deptIds);
 
     /**
      * 根据 部门名称 查询记录数量

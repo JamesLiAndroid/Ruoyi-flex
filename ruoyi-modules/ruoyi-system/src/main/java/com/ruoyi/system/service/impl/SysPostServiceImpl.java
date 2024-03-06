@@ -146,6 +146,22 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostMapper, SysPost> 
     }
 
     /**
+     * 通过岗位ID串查询岗位
+     *
+     * @param postIds 岗位id串
+     * @return 岗位列表信息
+     */
+    @Override
+    public List<SysPostVo> selectPostByIds(List<Long> postIds) {
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(SYS_POST.POST_ID, SYS_POST.POST_NAME, SYS_POST.POST_CODE)
+            .from(SYS_POST)
+            .where(SYS_POST.STATUS.eq(UserConstants.POST_NORMAL))
+            .and(SYS_POST.POST_ID.in(postIds));
+        return this.listAs(queryWrapper, SysPostVo.class);
+    }
+
+    /**
      * 校验岗位名称是否唯一
      *
      * @param post 岗位信息

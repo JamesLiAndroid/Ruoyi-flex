@@ -357,6 +357,24 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     }
 
     /**
+     * 通过用户ID串查询用户
+     *
+     * @param userIds 用户ID串
+     * @param deptId  部门id
+     * @return 用户列表信息
+     */
+    @Override
+    public List<SysUserVo> selectUserByIds(List<Long> userIds, Long deptId) {
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(SYS_USER.USER_ID, SYS_USER.USER_NAME, SYS_USER.NICK_NAME)
+            .from(SYS_USER)
+            .where(SYS_USER.STATUS.eq(UserConstants.USER_NORMAL))
+            .and(SYS_USER.DEPT_ID.eq(deptId))
+            .and(SYS_USER.USER_ID.in(userIds));
+        return this.listAs(queryWrapper, SysUserVo.class);
+    }
+
+    /**
      * 个人中心模块通过用户ID查询用户
      *
      * @param userId 用户ID
