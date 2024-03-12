@@ -1340,7 +1340,7 @@ comment on column sys_role.update_time          is '更新时间';
 comment on column sys_role.remark               is '备注';
 
 INSERT INTO sys_role VALUES
-    (1,1, '超级管理员角色', 'admin', 1, '1', '1', '1', '0', 0,0, 1, '2023-06-03 21:32:28', 1, NULL, '超级管理员');
+    (1,1, '超级管理员角色', 'SuperAdminRole', 1, '1', '1', '1', '0', 0,0, 1, '2023-06-03 21:32:28', 1, NULL, '超级管理员');
 
 drop table if exists sys_role_dept;
 create table if not exists sys_role_dept
