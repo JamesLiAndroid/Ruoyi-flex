@@ -123,3 +123,6 @@ ALTER COLUMN "id_token" TYPE VARCHAR(2000),
 	ALTER COLUMN "id_token" DROP NOT NULL,
 	ALTER COLUMN "id_token" SET DEFAULT NULL::character varying;
 COMMENT ON COLUMN "sys_social"."id_token" IS 'id token，部分平台可能没有';
+
+-- 数据库超级管理员的role_key由admin修改为SuperAdminRole
+UPDATE "public"."sys_role" SET "role_key"='SuperAdminRole' WHERE  "role_id"=1;
