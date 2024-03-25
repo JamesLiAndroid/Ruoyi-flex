@@ -351,8 +351,10 @@ const { ${dictsNoSymbol} } = toRefs<any>(proxy?.useDict(${dicts}));
 
 // 表格数据
 const ${businessName}List = ref<${BusinessName}VO[]>([]);
+#if($table.sub)
 // 子表格数据
 const ${subclassName}List = ref<${subClassName}VO[]>([]);
+#end
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
