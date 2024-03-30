@@ -247,7 +247,7 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
         // 查询表信息
         GenTable table = selectGenTableById(tableId);
 
-        //设置生成的sys_menu6条记录的主键值
+        //设置生成的sys_menu7条记录的主键值
         setMenuIds(table);
         // 设置主子表信息
         setSubTable(table);
@@ -297,7 +297,7 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
         GenTable table = genTableMapper.selectOneWithRelationsById(tableId);
         // 设置主子表信息
         setSubTable(table);
-        //设置生成的sys_menu6条记录的主键值
+        //设置生成的sys_menu7条记录的主键值
         setMenuIds(table);
         // 设置主键列信息
         setPkColumn(table);
@@ -414,7 +414,7 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
         GenTable table = genTableMapper.selectOneWithRelationsById(tableId);
         // 设置主子表信息
         setSubTable(table);
-        //设置生成的sys_menu6条记录的主键值
+        //设置生成的sys_menu7条记录的主键值
         setMenuIds(table);
         // 设置主键列信息
         setPkColumn(table);
@@ -547,7 +547,7 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
     }
 
     /**
-     * 设置生成的sys_menu6条记录的主键值
+     * 设置生成的sys_menu 7条记录的主键值
      * 日期时间格式YYYYMMDDHHMMSS转化为数值，然后+01
      *
      * @param table table
@@ -555,7 +555,7 @@ public class GenTableServiceImpl extends BaseServiceImpl<GenTableMapper, GenTabl
     private void setMenuIds(GenTable table) {
         String nowStr = DateUtils.dateTimeNow();
         List<Long> menuIds = new ArrayList<>();
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 7; i++) {
             menuIds.add(Long.valueOf(nowStr + "0" + i));
         }
         table.setMenuIds(menuIds);
