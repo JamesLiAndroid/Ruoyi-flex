@@ -2,7 +2,7 @@
 FROM openjdk:8-jdk-alpine
 
 # 将本地文件复制到容器中
-COPY ruoyi-admin.jar /ruoyi-admin.jar
+COPY ruoyi-admin/target/ruoyi-admin.jar /ruoyi-admin.jar
 
 # 运行应用
 ENTRYPOINT ["java","-jar","/ruoyi-admin.jar"]

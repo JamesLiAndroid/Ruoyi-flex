@@ -2,7 +2,7 @@
 FROM openjdk:8-jdk-alpine
 
 # 将本地文件复制到容器中
-COPY ruoyi-monitor.jar /ruoyi-monitor.jar
+COPY ruoyi-extra/ruoyi-monitor/target/ruoyi-monitor.jar /ruoyi-monitor.jar
 
 # 运行应用
 ENTRYPOINT ["java","-jar","/ruoyi-monitor.jar"]
