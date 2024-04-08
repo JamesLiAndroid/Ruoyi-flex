@@ -35,7 +35,7 @@
         <servlet-api.version>6.0.0</servlet-api.version>
         <guava.version>32.1.1-jre</guava.version>
         <springdoc.version>2.4.0</springdoc.version>
-        <springdoc-openapi-starter-common.version>2.3.0</springdoc-openapi-starter-common.version>
+        <springdoc-openapi-starter-common.version>2.4.0</springdoc-openapi-starter-common.version>
         <therapi-runtime-javadoc.version>0.15.0</therapi-runtime-javadoc.version>
         <snakeyaml.version>2.2</snakeyaml.version>
         <lombok.version>1.18.30</lombok.version>
