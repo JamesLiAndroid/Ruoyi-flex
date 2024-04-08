@@ -5,9 +5,9 @@ FROM registry.cn-qingdao.aliyuncs.com/yuzl1/jdk:21
 COPY target/ruoyi-monitor.jar /ruoyi-monitor.jar
 
 # 设置环境变量
-ENV JAVA_OPTS="-server -Xms512m -Xmx512m"
+ENV JAVA_OPTS="-Xmx1344M -Xms1344M -Xmn448M -XX:MaxMetaspaceSize=192M -XX:MetaspaceSize=192M"
 # 时区设置
 RUN echo "Asia/shanghai" > /etc/timezone
 
 # 运行应用
-ENTRYPOINT exec java ${JAVA_OPTS}  -Djava.security.egd=file:/dev/./urandom -jar /ruoyi-monitor.jar
+ENTRYPOINT exec java ${JAVA_OPTS} -Djava.security.egd=file:/dev/./urandom -jar /ruoyi-monitor.jar
