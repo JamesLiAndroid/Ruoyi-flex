@@ -3,6 +3,10 @@ FROM registry.cn-qingdao.aliyuncs.com/yuzl1/jdk:21
 
 # 将本地文件复制到容器中
 COPY target/ruoyi-admin.jar /ruoyi-admin.jar
+# 设置环境变量
+ENV JAVA_OPTS="-server -Xms512m -Xmx512m"
+# 时区设置
+RUN echo "Asia/shanghai" > /etc/timezone
 
 # 运行应用
-ENTRYPOINT ["java","-jar","/ruoyi-admin.jar"]
+ENTRYPOINT exec java ${JAVA_OPTS}  -Djava.security.egd=file:/dev/./urandom -jar /ruoyi-admin.jar
