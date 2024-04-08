@@ -35,21 +35,21 @@ mybatis-flex:
       #      password: Root@369
       #postgresql数据库
       driver-class-name: org.postgresql.Driver
-      url: jdbc:postgresql://localhost:5432/ruoyi-flex?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true
-      username: postgres
-      password: postgres@369
+      url: jdbc:postgresql://rm-cn-em93orkmv001b83o.rwlb.rds.aliyuncs.com:5432/ruoyi-flex?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true
+      username: root_pg
+      password: Yzl@1998
 
 # redis 单机配置(单机与集群只能开启一个另一个需要注释掉)
 spring.data:
   redis:
     # 地址
-    host: localhost
+    host: 172.16.0.151
     # 端口，默认为6379
     port: 6379
     # 数据库索引
     database: 0
     # 密码(如没有密码请注释掉)
-    # password:
+    password: root
     # 连接超时时间
     timeout: 10s
     # 是否开启ssl
@@ -81,7 +81,7 @@ redisson:
 spring.boot.admin.client:
   # 增加客户端开关
   enabled: true
-  url: http://localhost:9090/admin
+  url: http://172.16.0.151:9090/admin
   instance:
     service-host-type: IP
   username: ruoyi
@@ -97,7 +97,7 @@ powerjob:
     # 28080 端口 随着主应用端口飘逸 避免集群冲突
     port: 2${server.port}
     protocol: http
-    server-address: 127.0.0.1:7700
+    server-address: 172.16.0.151:7070
     store-strategy: disk
     allow-lazy-connect-server: false
     max-appended-wf-context-length: 4096
