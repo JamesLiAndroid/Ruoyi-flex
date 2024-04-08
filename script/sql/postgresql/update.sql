@@ -126,3 +126,7 @@ COMMENT ON COLUMN "sys_social"."id_token" IS 'id token，部分平台可能没�
 
 -- 数据库超级管理员的role_key由admin修改为SuperAdminRole
 UPDATE "public"."sys_role" SET "role_key"='SuperAdminRole' WHERE  "role_id"=1;
+
+-- retry server控制台
+insert into sys_menu values('130',  'EasyRetry控制台',  '2',   '6',  'easyretry',     'monitor/easyretry/index',    '', '1', '0', 'C', '0', '0', 'monitor:easyretry:list',          'job',           103, 1, now(), null, null, 'EasyRetry控制台菜单');
+

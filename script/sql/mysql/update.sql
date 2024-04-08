@@ -65,3 +65,7 @@ ALTER TABLE `sys_social`
 
 -- 数据库超级管理员的role_key由admin修改为SuperAdminRole
 UPDATE `sys_role` SET `role_key`='SuperAdminRole' WHERE  `role_id`=1;
+
+-- retry server控制台
+insert into sys_menu values('130',  'EasyRetry控制台',  '2',   '6',  'easyretry',     'monitor/easyretry/index',    '', 1, 0, 'C', '0', '0', 'monitor:easyretry:list',          'job',           103, 1, sysdate(), null, null, 'EasyRetry控制台菜单');
+
