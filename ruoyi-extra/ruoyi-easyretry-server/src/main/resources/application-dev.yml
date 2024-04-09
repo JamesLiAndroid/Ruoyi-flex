@@ -1,10 +1,16 @@
 spring:
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
+    # mysql数据库
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/ruoyi-flex?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: Root@369
+    # postgresql数据库
+#    driver-class-name: org.postgresql.Driver
+#    url: jdbc:postgresql://localhost:5432/ruoyi-flex?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true
+#    username: postgres
+#    password: postgres@369
     hikari:
       connection-timeout: 30000
       validation-timeout: 5000
