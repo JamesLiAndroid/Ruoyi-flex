@@ -1,5 +1,6 @@
 package com.ruoyi.common.orm.core.domain;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.mybatisflex.annotation.Column;
 import lombok.Data;
 
@@ -19,18 +20,20 @@ public class TreeEntity extends BaseEntity
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** 父菜单名称 */
+    /** 父级名称 */
     @Column(ignore = true)
     private String parentName;
 
-    /** 父菜单ID */
+    /** 父亲ID */
+    @ExcelProperty(value = "上级编号")
     private Long parentId;
 
     /** 显示顺序 */
+    @ExcelProperty(value = "显示顺序")
     private Integer orderNum;
 
     /** 祖级列表 */
-    @Column(ignore = true)
+    //@Column(ignore = true)
     private String ancestors;
 
     /** 子部门 */
