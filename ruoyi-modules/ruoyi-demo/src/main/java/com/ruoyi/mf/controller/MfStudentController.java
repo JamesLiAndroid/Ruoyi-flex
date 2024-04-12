@@ -1,11 +1,14 @@
 package com.ruoyi.mf.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
+import com.ruoyi.common.excel.core.ExcelResult;
 import com.ruoyi.common.core.core.domain.R;
 import com.ruoyi.common.excel.utils.ExcelUtil;
 import com.ruoyi.common.log.annotation.Log;
@@ -14,8 +17,11 @@ import com.ruoyi.common.web.annotation.RepeatSubmit;
 import com.ruoyi.common.web.core.BaseController;
 import jakarta.annotation.Resource;
 import com.ruoyi.mf.domain.vo.MfStudentVo;
+import com.ruoyi.mf.domain.vo.MfStudentImportVo;
 import com.ruoyi.mf.domain.bo.MfStudentBo;
+import com.ruoyi.mf.listener.MfStudentImportListener;
 import com.ruoyi.mf.service.IMfStudentService;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 
@@ -23,7 +29,7 @@ import com.ruoyi.common.orm.core.page.TableDataInfo;
  * 学生信息表Controller
  *
  * @author 数据小王子
- * 2024-01-05
+ * 2024-04-12
  */
 @Validated
 @RequiredArgsConstructor
@@ -54,6 +60,26 @@ public class MfStudentController extends BaseController
     {
         List<MfStudentVo> list = mfStudentService.selectList(mfStudentBo);
         ExcelUtil.exportExcel(list, "学生信息表", MfStudentVo.class, response);
+    }
+
+    /**
+     * 导入数据
+     *
+     * @param file          导入文件
+     * @param updateSupport 是否更新已存在数据
+     */
+    @Log(title = "学生信息表", businessType = BusinessType.IMPORT)
+    @SaCheckPermission("mf:student:import")
+    @PostMapping("/importData")
+    public R<Void> importData(MultipartFile file, boolean updateSupport) throws Exception {
+        ExcelResult<MfStudentImportVo> result = ExcelUtil.importExcel(file.getInputStream(), MfStudentImportVo.class, new MfStudentImportListener(updateSupport));
+        return R.ok(result.getAnalysis());
+    }
+
+    @SaCheckPermission("mf:student:import")
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil.exportExcel(new ArrayList<>(), "学生信息表", MfStudentImportVo.class, response);
     }
 
     /**

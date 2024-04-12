@@ -2,7 +2,6 @@ package com.ruoyi.mf.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
@@ -15,7 +14,7 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
  * 学生信息表对象 mf_student
  *
  * @author 数据小王子
- * 2024-01-06
+ * 2024-04-12
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

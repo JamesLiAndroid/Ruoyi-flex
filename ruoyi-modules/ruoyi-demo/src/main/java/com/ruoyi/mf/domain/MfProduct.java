@@ -1,6 +1,5 @@
 package com.ruoyi.mf.domain;
 
-
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.Table;
@@ -13,7 +12,7 @@ import com.ruoyi.common.orm.core.domain.TreeEntity;
  * 产品树对象 mf_product
  *
  * @author 数据小王子
- * 2024-01-06
+ * 2024-04-12
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -23,7 +22,7 @@ public class MfProduct extends TreeEntity
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** 产品id */
+    /** 产品编号 */
     @Id
     private Long productId;
 

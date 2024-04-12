@@ -10,7 +10,7 @@ import com.ruoyi.common.orm.core.service.IBaseService;
  * 产品树Service接口
  *
  * @author 数据小王子
- * 2024-01-06
+ * 2024-04-12
  */
 public interface IMfProductService extends IBaseService<MfProduct>
 {
@@ -38,6 +38,14 @@ public interface IMfProductService extends IBaseService<MfProduct>
      * @return 结果:true 操作成功，false 操作失败
      */
     boolean insert(MfProductBo mfProductBo);
+
+    /**
+     * 新增产品树，前台提供主键值，一般用于导入的场合
+     *
+     * @param mfProductBo 产品树Bo
+     * @return 结果:true 操作成功，false 操作失败
+     */
+    boolean insertWithPk(MfProductBo mfProductBo);
 
     /**
      * 修改产品树

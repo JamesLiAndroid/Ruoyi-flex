@@ -13,7 +13,7 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
  * 学生信息表业务对象 mf_student
  *
  * @author 数据小王子
- * @date 2024-01-05
+ * @date 2024-04-12
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -62,5 +62,6 @@ public class MfStudentBo extends BaseEntity
     @NotNull(message = "生日不能为空")
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date studentBirthday;
+
 
 }

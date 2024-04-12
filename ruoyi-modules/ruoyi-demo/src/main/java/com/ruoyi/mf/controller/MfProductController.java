@@ -1,11 +1,14 @@
 package com.ruoyi.mf.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
+import com.ruoyi.common.excel.core.ExcelResult;
 import com.ruoyi.common.core.core.domain.R;
 import com.ruoyi.common.excel.utils.ExcelUtil;
 import com.ruoyi.common.log.annotation.Log;
@@ -14,15 +17,18 @@ import com.ruoyi.common.web.annotation.RepeatSubmit;
 import com.ruoyi.common.web.core.BaseController;
 import jakarta.annotation.Resource;
 import com.ruoyi.mf.domain.vo.MfProductVo;
+import com.ruoyi.mf.domain.vo.MfProductImportVo;
 import com.ruoyi.mf.domain.bo.MfProductBo;
+import com.ruoyi.mf.listener.MfProductImportListener;
 import com.ruoyi.mf.service.IMfProductService;
+import org.springframework.web.multipart.MultipartFile;
 
 
 /**
  * 产品树Controller
  *
  * @author 数据小王子
- * 2024-01-06
+ * 2024-04-12
  */
 @Validated
 @RequiredArgsConstructor
@@ -54,6 +60,26 @@ public class MfProductController extends BaseController
     {
         List<MfProductVo> list = mfProductService.selectList(mfProductBo);
         ExcelUtil.exportExcel(list, "产品树", MfProductVo.class, response);
+    }
+
+    /**
+     * 导入数据
+     *
+     * @param file          导入文件
+     * @param updateSupport 是否更新已存在数据
+     */
+    @Log(title = "产品树", businessType = BusinessType.IMPORT)
+    @SaCheckPermission("mf:product:import")
+    @PostMapping("/importData")
+    public R<Void> importData(MultipartFile file, boolean updateSupport) throws Exception {
+        ExcelResult<MfProductImportVo> result = ExcelUtil.importExcel(file.getInputStream(), MfProductImportVo.class, new MfProductImportListener(updateSupport));
+        return R.ok(result.getAnalysis());
+    }
+
+    @SaCheckPermission("mf:product:import")
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil.exportExcel(new ArrayList<>(), "产品树", MfProductImportVo.class, response);
     }
 
     /**

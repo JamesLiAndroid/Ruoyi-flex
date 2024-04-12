@@ -11,7 +11,7 @@ import com.ruoyi.common.orm.core.page.TableDataInfo;
  * 学生信息表Service接口
  *
  * @author 数据小王子
- * 2024-01-05
+ * 2024-04-12
  */
 public interface IMfStudentService extends IBaseService<MfStudent>
 {
@@ -46,6 +46,14 @@ public interface IMfStudentService extends IBaseService<MfStudent>
      * @return 结果:true 操作成功，false 操作失败
      */
     boolean insert(MfStudentBo mfStudentBo);
+
+    /**
+     * 新增学生信息表，前台提供主键值，一般用于导入的场合
+     *
+     * @param mfStudentBo 学生信息表Bo
+     * @return 结果:true 操作成功，false 操作失败
+     */
+    boolean insertWithPk(MfStudentBo mfStudentBo);
 
     /**
      * 修改学生信息表

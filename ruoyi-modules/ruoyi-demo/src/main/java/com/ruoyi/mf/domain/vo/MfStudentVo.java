@@ -19,7 +19,7 @@ import com.ruoyi.common.orm.core.domain.BaseEntity;
  * 学生信息表视图对象 mf_student
  *
  * @author 数据小王子
- * @date 2024-01-05
+ * @date 2024-04-12
  */
 @Data
 @ExcelIgnoreUnannotated
@@ -65,5 +65,7 @@ public class MfStudentVo extends BaseEntity implements Serializable
      /** 逻辑删除标志（0代表存在 1代表删除） */
     @ExcelProperty(value = "逻辑删除标志（0代表存在 1代表删除）")
     private Integer delFlag;
+
+
 
 }

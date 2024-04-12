@@ -17,7 +17,7 @@ import com.ruoyi.common.orm.core.domain.TreeEntity;
  * 产品树视图对象 mf_product
  *
  * @author 数据小王子
- * @date 2024-01-06
+ * @date 2024-04-12
  */
 @Data
 @ExcelIgnoreUnannotated
@@ -29,8 +29,8 @@ public class MfProductVo extends TreeEntity implements Serializable
     @Serial
     private static final long serialVersionUID = 1L;
 
-     /** 产品id */
-    @ExcelProperty(value = "产品id")
+     /** 产品编号 */
+    @ExcelProperty(value = "产品编号")
     private Long productId;
 
      /** 产品名称 */
@@ -45,5 +45,7 @@ public class MfProductVo extends TreeEntity implements Serializable
      /** 逻辑删除标志（0代表存在 1代表删除） */
     @ExcelProperty(value = "逻辑删除标志（0代表存在 1代表删除）")
     private Integer delFlag;
+
+
 
 }

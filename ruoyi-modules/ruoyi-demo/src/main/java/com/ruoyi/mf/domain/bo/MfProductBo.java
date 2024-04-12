@@ -11,7 +11,7 @@ import com.ruoyi.common.orm.core.domain.TreeEntity;
  * 产品树业务对象 mf_product
  *
  * @author 数据小王子
- * @date 2024-01-06
+ * @date 2024-04-12
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -20,7 +20,7 @@ public class MfProductBo extends TreeEntity
 {
 
     /**
-     * 产品id
+     * 产品编号
      */
     private Long productId;
 
@@ -35,5 +35,6 @@ public class MfProductBo extends TreeEntity
      */
     @NotBlank(message = "产品状态（0正常 1停用）不能为空")
     private String status;
+
 
 }
