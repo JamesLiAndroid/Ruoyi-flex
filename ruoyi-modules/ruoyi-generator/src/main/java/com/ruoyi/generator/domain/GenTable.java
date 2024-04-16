@@ -156,6 +156,9 @@ public class GenTable implements Serializable
     /** 备注   */
     private String remark;
 
+    /** 编辑页列数  */
+    private Integer editColumns;
+
     /**
      * 请求参数
      */
