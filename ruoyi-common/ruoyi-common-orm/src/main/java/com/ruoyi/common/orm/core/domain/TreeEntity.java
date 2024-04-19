@@ -2,6 +2,7 @@ package com.ruoyi.common.orm.core.domain;
 
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.mybatisflex.annotation.Column;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.io.Serial;
@@ -26,6 +27,7 @@ public class TreeEntity extends BaseEntity
 
     /** 父亲ID */
     @ExcelProperty(value = "上级编号")
+    @NotNull(message = "上级编号不能为空")
     private Long parentId;
 
     /** 显示顺序 */
