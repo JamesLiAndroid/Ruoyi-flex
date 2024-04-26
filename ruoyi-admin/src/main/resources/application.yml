@@ -299,6 +299,7 @@ security:
     - /captcha/get
     - /captcha/check
     - /genKeyPair
+    - /job/**
 
 --- # Actuator 监控端点的配置项
 management:
