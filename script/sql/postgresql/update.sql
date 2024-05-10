@@ -1,4 +1,4 @@
----- 升级 from V5.0.0 to V5.1.0:
+-- -- 升级 from V5.0.0 to V5.1.0:
 
 -- 修正修改PostgreSQL数据库结构：由integer修改为text类型：
 ALTER TABLE "pj_instance_info"
@@ -116,7 +116,7 @@ UPDATE "public"."sys_role" SET "tenant_id"=1 WHERE  "tenant_id"=0;
 UPDATE "public"."sys_social" SET "tenant_id"=1 WHERE  "tenant_id"=0;
 UPDATE "public"."sys_user" SET "tenant_id"=1 WHERE  "tenant_id"=0;
 
----- 升级 from V5.1.0 to V5.2.0:
+-- -- 升级 from V5.1.0 to V5.2.0:
 -- 修改数据库id_token字段宽度
 ALTER TABLE "sys_social"
 ALTER COLUMN "id_token" TYPE VARCHAR(2000),
@@ -134,6 +134,6 @@ insert into sys_menu values('130',  'EasyRetry控制台',  '2',   '6',  'easyret
 ALTER TABLE "mf_product" ADD "ancestors" VARCHAR(760) NULL;
 COMMENT ON COLUMN "mf_product"."ancestors" IS '祖级列表';
 
---增加edit_columns字段
+-- 增加edit_columns字段
 ALTER TABLE "gen_table" ADD "edit_columns" SMALLINT NULL DEFAULT '1';
 COMMENT ON COLUMN "gen_table"."edit_columns" IS '编辑列数';

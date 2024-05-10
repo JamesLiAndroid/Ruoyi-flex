@@ -1,4 +1,4 @@
----- 升级 from V5.0.0 to V5.1.0:
+-- -- 升级 from V5.0.0 to V5.1.0:
 
 -- ----------------------------
 -- 第三方平台授权表
@@ -58,7 +58,7 @@ UPDATE `sys_role` SET `tenant_id`=1 WHERE  `tenant_id`=0;
 UPDATE `sys_social` SET `tenant_id`=1 WHERE  `tenant_id`=0;
 UPDATE `sys_user` SET `tenant_id`=1 WHERE  `tenant_id`=0;
 
----- 升级 from V5.1.0 to V5.2.0:
+-- -- 升级 from V5.1.0 to V5.2.0:
 -- 修改数据库id_token字段宽度
 ALTER TABLE `sys_social`
     CHANGE COLUMN `id_token` `id_token` VARCHAR(2000) NULL DEFAULT NULL COMMENT 'id token，部分平台可能没有' COLLATE 'utf8mb4_bin' AFTER `token_type`;
@@ -73,5 +73,5 @@ insert into sys_menu values('130',  'EasyRetry控制台',  '2',   '6',  'easyret
 ALTER TABLE `mf_product` ADD COLUMN `ancestors` VARCHAR(760) NULL DEFAULT '' COMMENT '祖级列表' AFTER `parent_id`;
 ALTER TABLE `demo_product` ADD COLUMN `ancestors` VARCHAR(760) NULL DEFAULT '' COMMENT '祖级列表' AFTER `parent_id`;
 
---增加edit_columns字段
+-- 增加edit_columns字段
 ALTER TABLE `gen_table` ADD COLUMN `edit_columns` TINYINT NULL DEFAULT 1 AFTER `remark`;
