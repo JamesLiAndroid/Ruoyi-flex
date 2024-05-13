@@ -19,7 +19,7 @@
         <java.version>21</java.version>
         <spring-boot.version>3.2.5</spring-boot.version>
         <mybatis-flex.version>1.8.9</mybatis-flex.version>
-        <satoken.version>1.37.0</satoken.version>
+        <satoken.version>1.38.0</satoken.version>
         <HikariCP.version>5.1.0</HikariCP.version>
         <bitwalker.version>1.21</bitwalker.version>
         <caffeine.version>3.1.8</caffeine.version>
