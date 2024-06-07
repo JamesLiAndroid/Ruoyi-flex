@@ -439,11 +439,12 @@ public class SysTenantServiceImpl extends BaseServiceImpl<SysTenantMapper, SysTe
                     }
                 });
                 if (!roleIds.isEmpty()) {
-                    int deletedRows = roleMenuMapper.deleteByQuery(
-                        QueryWrapper.create().from(SYS_ROLE_MENU).where(SYS_ROLE_MENU.ROLE_ID.in(roleIds)).and(SYS_ROLE_MENU.MENU_ID.notIn(menuIds)));
-                    if (deletedRows == 0) {
-                        throw new ServiceException("删除租户的无用角色菜单记录失败！");
-                    }
+                    roleMenuMapper.deleteByQuery(
+                        QueryWrapper.create()
+                            .from(SYS_ROLE_MENU)
+                            .where(SYS_ROLE_MENU.ROLE_ID.in(roleIds))
+                            .and(SYS_ROLE_MENU.MENU_ID.notIn(menuIds))
+                    );
                 }
                 return true;
             }
