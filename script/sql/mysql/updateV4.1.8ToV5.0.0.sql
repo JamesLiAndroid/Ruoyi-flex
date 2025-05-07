@@ -176,5 +176,8 @@ ALTER TABLE `mf_customer` ADD COLUMN `version` INT NULL DEFAULT '0' COMMENT '乐
 	ADD COLUMN `del_flag` SMALLINT NULL DEFAULT '0' COMMENT '逻辑删除标志（0代表存在 1代表删除）' AFTER `version`;
 ALTER TABLE `mf_goods`    ADD COLUMN `version` INT NULL DEFAULT '0' COMMENT '乐观锁' AFTER `type`;
 
+--修改重复的tenant
+UPDATE `sys_menu` SET `path`='tenantMenu' WHERE  `menu_id`=121;
+
 
 

@@ -291,3 +291,6 @@ ALTER TABLE "mf_customer" ADD "version" INTEGER NOT NULL DEFAULT '0';
 COMMENT ON COLUMN "mf_customer"."version" IS '乐观锁';
 ALTER TABLE "mf_customer" ADD "del_flag" SMALLINT NOT NULL DEFAULT '0';
 COMMENT ON COLUMN "mf_customer"."del_flag" IS '逻辑删除标志（0代表存在 1代表删除）';
+
+--修改重复的tenant
+UPDATE "sys_menu" SET "path"='tenantMenu' WHERE  "menu_id"=121;
