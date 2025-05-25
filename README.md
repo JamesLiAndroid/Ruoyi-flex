@@ -141,3 +141,8 @@ Ruoyi-Flex实行前后端分离仓库，本项目是java后端部分，目前有
 - [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus)
 - [MyBatis-Flex](https://gitee.com/mybatis-flex/mybatis-flex)
 
+
+## 11. 存在问题
+
+1. easyretryserver application启动后，无法从前端进行访问操作（修改菜单实现）
+2. 表结构缺少对应的数据（sql补充）
