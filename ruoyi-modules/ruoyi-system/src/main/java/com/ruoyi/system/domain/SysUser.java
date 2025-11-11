@@ -69,6 +69,18 @@ public class SysUser extends BaseEntity
     /** 最后登录时间 */
     private Date loginDate;
 
+    /** 用户工号 */
+    private String userCode;
+
+    /** 是否首次登录（0否 1是） */
+    private String isFirstLogin;
+
+    /** 登录失败次数（仅用于审计查询） */
+    private Integer loginFailureCount;
+
+    /** 账号锁定截止时间（仅用于审计查询） */
+    private Date lockUntil;
+
     /** 角色对象 */
     private List<SysRole> roles;
 

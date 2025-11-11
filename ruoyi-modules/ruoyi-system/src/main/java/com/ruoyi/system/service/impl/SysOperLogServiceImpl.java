@@ -144,4 +144,36 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogMapper, Sys
         QueryWrapper queryWrapper = query().from(SYS_OPER_LOG).where(SYS_OPER_LOG.OPER_ID.gt(0));
         return this.remove(queryWrapper);
     }
+
+    // TODO Story 1.8: 定时清理过期日志功能 - 当前已注释，需要时取消注释启用
+    // 配合定时任务使用，自动清理指定日期之前的操作日志
+    /*
+    /**
+     * 清理指定日期之前的操作日志
+     * <p>用于定时任务，自动清理过期日志（如：保留最近1年的日志）</p>
+     * <p>SQL示例: DELETE FROM sys_oper_log WHERE oper_time < '2023-01-01 00:00:00'</p>
+     *
+     * @param beforeDate 清理此日期之前的日志
+     * @return 结果:true 删除成功，false 删除失败
+     */
+    /*
+    @Override
+    public boolean cleanOperLog(Date beforeDate) {
+        if (beforeDate == null) {
+            return false;
+        }
+
+        QueryWrapper queryWrapper = query()
+            .from(SYS_OPER_LOG)
+            .where(SYS_OPER_LOG.OPER_TIME.lt(beforeDate));
+
+        boolean result = this.remove(queryWrapper);
+
+        if (result) {
+            log.info("成功清理{}之前的操作日志", beforeDate);
+        }
+
+        return result;
+    }
+    */
 }

@@ -3,6 +3,7 @@ package com.ruoyi.system.controller.system;
 import java.util.List;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.core.lang.tree.Tree;
 import com.ruoyi.common.core.core.domain.R;
 import com.ruoyi.common.core.core.text.Convert;
 import com.ruoyi.common.log.annotation.Log;
@@ -125,6 +126,20 @@ public class SysDeptController extends BaseController {
         if (sysUserService.checkDeptExistUser(deptId)) {
             return R.warn("部门存在用户,不允许删除");
         }
+
+        // TODO Story 1.4: 检查部门下是否有巡检点或路线 - 当前已注释，待Epic 2实现后启用
+        // 这些检查依赖巡检模块（ruoyi-inspection），需要在Epic 2完成后取消注释
+        /*
+        // 检查部门下是否有巡检点
+        if (inspectionPointService.countByDeptId(deptId) > 0) {
+            return R.warn("部门下存在巡检点，不允许删除");
+        }
+        // 检查部门下是否有巡检路线
+        if (inspectionRouteService.countByDeptId(deptId) > 0) {
+            return R.warn("部门下存在巡检路线，不允许删除");
+        }
+        */
+
         deptService.checkDeptDataScope(deptId);
         boolean updated = deptService.deleteDeptById(deptId);
         if (!updated) {
@@ -142,5 +157,15 @@ public class SysDeptController extends BaseController {
     @GetMapping("/optionselect")
     public R<List<SysDeptVo>> optionselect(@RequestParam(required = false) Long[] deptIds) {
         return R.ok(deptService.selectDeptByIds(deptIds == null ? null : List.of(deptIds)));
+    }
+
+    /**
+     * 获取部门下拉树列表
+     */
+    @SaCheckPermission("system:dept:query")
+    @GetMapping("/treeselect")
+    public R<List<Tree<Long>>> treeselect(SysDeptBo deptBo) {
+        List<SysDeptVo> depts = deptService.selectDeptList(deptBo);
+        return R.ok(deptService.buildDeptTreeSelect(depts));
     }
 }

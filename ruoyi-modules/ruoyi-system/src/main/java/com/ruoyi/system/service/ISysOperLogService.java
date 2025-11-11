@@ -58,4 +58,21 @@ public interface ISysOperLogService extends IBaseService<SysOperLog>
      * 清空操作日志
      */
     boolean cleanOperLog();
+
+    // TODO Story 1.8: 定时清理过期日志功能 - 当前已注释，需要时取消注释启用
+    // 用于定时任务自动清理指定日期之前的操作日志（如：清理1年前的日志）
+    /*
+    /**
+     * 清理指定日期之前的操作日志
+     * <p>用于定时任务，自动清理过期日志（如：保留最近1年的日志）</p>
+     *
+     * @param beforeDate 清理此日期之前的日志
+     * @return 结果:true 删除成功，false 删除失败
+     * @example
+     * // 清理1年前的日志
+     * Date oneYearAgo = DateUtils.addYears(new Date(), -1);
+     * cleanOperLog(oneYearAgo);
+     */
+    // boolean cleanOperLog(Date beforeDate);
+
 }

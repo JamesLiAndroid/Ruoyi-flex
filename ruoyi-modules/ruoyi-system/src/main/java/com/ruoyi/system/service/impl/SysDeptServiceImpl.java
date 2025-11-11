@@ -297,6 +297,17 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         if (!UserConstants.DEPT_NORMAL.equals(info.getStatus())) {
             throw new ServiceException("部门停用，不允许新增");
         }
+
+        // TODO Story 1.4: 部门层级限制（最多支持3层）- 当前已注释，需要时取消注释启用
+        // 检查部门层级是否超过3层（公司 → 部门 → 车间 为3层）
+        // ancestors格式示例: "0" (1层), "0,1" (2层), "0,1,2" (3层)
+        /*
+        String[] ancestorArray = info.getAncestors().split(",");
+        if (ancestorArray.length >= 3) { // ancestors长度>=3 意味着当前已有3层，再新增子部门会超过限制
+            throw new ServiceException("部门层级超过3层，不允许新增子部门");
+        }
+        */
+
         SysDept dept = MapstructUtils.convert(deptBo, SysDept.class);
         dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
         dept.setDelFlag(0);//0 代表存在
@@ -400,4 +411,68 @@ public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> 
         }
         return String.join(StringUtils.SEPARATOR, list);
     }
+
+    // TODO Story 1.3: 递归查询部门相关方法实现 - 当前已注释，需要时取消注释启用
+    // 这些方法用于数据权限过滤，获取当前用户可见的部门ID列表
+    // 注意：需要同时取消注释ISysDeptService接口中的方法声明
+    /*
+    /**
+     * 递归获取所有子部门ID
+     * <p>基于ancestors字段一次性查询，性能优于递归查询</p>
+     *
+     * @param deptId 父部门ID
+     * @return 部门ID列表（包含自己和所有子部门）
+     */
+    /*
+    @Override
+    public List<Long> getSubDepartmentIds(Long deptId) {
+        List<Long> deptIds = new ArrayList<>();
+        deptIds.add(deptId);
+
+        // 使用ancestors字段一次性查询所有子部门（性能优化）
+        // SQL: SELECT dept_id FROM sys_dept WHERE find_in_set(#{deptId}, ancestors) > 0
+        QueryWrapper queryWrapper = QueryWrapper.create()
+            .select(SYS_DEPT.DEPT_ID)
+            .from(SYS_DEPT)
+            .where(QueryMethods.findInSet(
+                QueryMethods.number(deptId),
+                SYS_DEPT.ANCESTORS
+            ).gt(0));
+
+        List<Long> childIds = this.listAs(queryWrapper, Long.class);
+        deptIds.addAll(childIds);
+
+        return deptIds;
+    }
+
+    /**
+     * 获取当前用户可见部门ID列表
+     * <p>根据用户角色返回可见部门：超级管理员返回空（查看全部），部门管理员返回本部门+子部门</p>
+     *
+     * @return 部门ID列表（超级管理员返回空表示查看全部）
+     */
+    /*
+    @Override
+    public List<Long> getCurrentUserDeptIds() {
+        // 获取当前登录用户
+        LoginUser loginUser = LoginHelper.getLoginUser();
+        if (ObjectUtil.isNull(loginUser)) {
+            return Collections.emptyList();
+        }
+
+        // 超级管理员返回空列表（表示不过滤，查看所有部门）
+        if (LoginHelper.isSuperAdmin()) {
+            return Collections.emptyList();
+        }
+
+        // 获取当前用户的部门ID
+        Long deptId = loginUser.getDeptId();
+        if (ObjectUtil.isNull(deptId)) {
+            return Collections.emptyList();
+        }
+
+        // 返回当前部门 + 所有子部门
+        return getSubDepartmentIds(deptId);
+    }
+    */
 }

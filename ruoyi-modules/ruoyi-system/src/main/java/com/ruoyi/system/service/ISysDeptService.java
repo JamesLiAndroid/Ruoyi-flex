@@ -131,4 +131,36 @@ public interface ISysDeptService extends IBaseService<SysDept>
      * @return 结果
      */
     boolean deleteDeptById(Long deptId);
+
+    // TODO Story 1.3: 递归查询部门相关方法 - 当前已注释，需要时取消注释启用
+    // 这些方法用于数据权限过滤，获取当前用户可见的部门ID列表
+    /*
+    /**
+     * 递归获取所有子部门ID
+     * <p>用于数据权限过滤，获取指定部门及其所有下属部门的ID列表</p>
+     * <p>实现方式：基于ancestors字段一次性查询，避免递归查询性能问题</p>
+     *
+     * @param deptId 父部门ID
+     * @return 部门ID列表（包含自己和所有子部门）
+     * @example
+     * 输入: deptId=1 (生产部)
+     * 输出: [1, 2, 3] (生产部、车间A、车间B)
+     */
+    // List<Long> getSubDepartmentIds(Long deptId);
+
+    /**
+     * 获取当前用户可见部门ID列表
+     * <p>用于数据权限过滤，根据当前登录用户的角色和部门返回可见的部门ID列表</p>
+     * <p>规则：</p>
+     * <ul>
+     *   <li>超级管理员：返回空列表（表示不过滤，查看所有部门）</li>
+     *   <li>部门管理员：返回当前部门 + 所有子部门的ID列表</li>
+     * </ul>
+     *
+     * @return 部门ID列表（超级管理员返回空表示查看全部）
+     * @example
+     * 超级管理员: []
+     * 部门管理员(生产部): [1, 2, 3]
+     */
+    // List<Long> getCurrentUserDeptIds();
 }

@@ -69,6 +69,31 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         LoginUser loginUser = loginService.buildLoginUser(user);
         loginUser.setClientKey(client.getClientKey());
         loginUser.setDeviceType(client.getDeviceType());
+
+        // ===== 检查是否首次登录（功能暂时禁用） =====
+        LoginVo loginVo = new LoginVo();
+        // TODO: 首次登录功能需要在SysUser表中添加is_first_login字段
+        /*
+        if ("1".equals(user.getIsFirstLogin())) {
+            // 首次登录，需要修改密码
+            // 生成临时token（有效期较短，仅用于修改密码）
+            SaLoginModel tempModel = new SaLoginModel();
+            tempModel.setDevice(client.getDeviceType());
+            tempModel.setTimeout(600L); // 10分钟有效期
+            tempModel.setExtra("firstLogin", true);
+            tempModel.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
+            LoginHelper.login(loginUser, tempModel);
+
+            loginVo.setRequirePasswordChange(true);
+            loginVo.setMessage("首次登录，请修改密码");
+            loginVo.setAccessToken(StpUtil.getTokenValue());
+            loginVo.setExpireIn(600L);
+            loginVo.setClientId(client.getClientId());
+            return loginVo;
+        }
+        */
+        // ===== 首次登录检查结束 =====
+
         SaLoginModel model = new SaLoginModel();
         model.setDevice(client.getDeviceType());
         // 自定义分配 不同用户体系 不同 token 授权时间 不设置默认走全局 yml 配置
@@ -79,7 +104,6 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         // 生成token
         LoginHelper.login(loginUser, model);
 
-        LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());
         loginVo.setExpireIn(StpUtil.getTokenTimeout());
         loginVo.setClientId(client.getClientId());

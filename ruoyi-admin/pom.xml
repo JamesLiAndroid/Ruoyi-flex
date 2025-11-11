@@ -72,6 +72,12 @@
             <artifactId>ruoyi-demo</artifactId>
         </dependency>
 
+        <!--  inspection模块（设备巡检管理）  -->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-inspection</artifactId>
+        </dependency>
+
         <!--  spring-boot-admin 监控客户端  -->
         <dependency>
             <groupId>de.codecentric</groupId>

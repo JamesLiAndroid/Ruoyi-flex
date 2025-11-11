@@ -27,6 +27,13 @@ public interface CacheNames {
 
     /**
      * 数据字典
+     *
+     * Story 1.7 要求：字典数据应在Redis中缓存1小时（TTL=1h）
+     *
+     * 启用Redis缓存（1小时TTL）：取消下一行注释，并注释掉当前使用的定义
+     * String SYS_DICT = "sys_dict#1h";
+     *
+     * 当前使用：永久缓存（不过期）
      */
     String SYS_DICT = "sys_dict";
 

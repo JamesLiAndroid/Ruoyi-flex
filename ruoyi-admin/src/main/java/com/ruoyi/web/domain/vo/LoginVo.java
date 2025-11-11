@@ -51,4 +51,15 @@ public class LoginVo {
      */
     private String openid;
 
+    /**
+     * 是否需要修改密码（首次登录）
+     */
+    @JsonProperty("require_password_change")
+    private Boolean requirePasswordChange;
+
+    /**
+     * 提示信息
+     */
+    private String message;
+
 }

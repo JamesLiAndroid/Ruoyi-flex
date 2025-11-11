@@ -15,6 +15,7 @@
         <module>ruoyi-generator</module>
         <module>ruoyi-job</module>
         <module>ruoyi-system</module>
+        <module>ruoyi-inspection</module>
     </modules>
 
     <artifactId>ruoyi-modules</artifactId>
