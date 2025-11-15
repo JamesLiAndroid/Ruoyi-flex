@@ -35,8 +35,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.ruoyi.inspection.domain.table.InspectionPointTableDef.INSPECTION_POINT;
-
 /**
  * 巡检点位Service实现类
  *
@@ -56,7 +54,7 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
 
     @Override
     public QueryWrapper query() {
-        return super.query().from(INSPECTION_POINT);
+        return super.query();
     }
 
     /**
@@ -71,14 +69,25 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
         // TODO: 部门树递归查询问题 - 需要实现点击上级部门时查询该部门及其所有下属部门的数据
         // 当前实现只查询选中的部门，不包含下属部门
         // 问题：不能引入ruoyi-system模块依赖，需要找到其他方式实现部门层级查询
-        queryWrapper
-            .and(INSPECTION_POINT.DEPT_ID.eq(bo.getDeptId(), ObjectUtil.isNotNull(bo.getDeptId())))
-            .and(INSPECTION_POINT.POINT_CODE.like(bo.getPointCode(), StrUtil.isNotBlank(bo.getPointCode())))
-            .and(INSPECTION_POINT.POINT_NAME.like(bo.getPointName(), StrUtil.isNotBlank(bo.getPointName())))
-            .and(INSPECTION_POINT.CARD_ID.like(bo.getCardId(), StrUtil.isNotBlank(bo.getCardId())))
-            .and(INSPECTION_POINT.REGION.eq(bo.getRegion(), StrUtil.isNotBlank(bo.getRegion())))
-            .and(INSPECTION_POINT.STATUS.eq(bo.getStatus(), ObjectUtil.isNotNull(bo.getStatus())))
-            .orderBy(INSPECTION_POINT.CREATE_TIME.desc());
+        if (ObjectUtil.isNotNull(bo.getDeptId())) {
+            queryWrapper.and("dept_id = {0}", bo.getDeptId());
+        }
+        if (StrUtil.isNotBlank(bo.getPointCode())) {
+            queryWrapper.and("point_code LIKE {0}", "%" + bo.getPointCode() + "%");
+        }
+        if (StrUtil.isNotBlank(bo.getPointName())) {
+            queryWrapper.and("point_name LIKE {0}", "%" + bo.getPointName() + "%");
+        }
+        if (StrUtil.isNotBlank(bo.getCardId())) {
+            queryWrapper.and("card_id LIKE {0}", "%" + bo.getCardId() + "%");
+        }
+        if (StrUtil.isNotBlank(bo.getRegion())) {
+            queryWrapper.and("region = {0}", bo.getRegion());
+        }
+        if (ObjectUtil.isNotNull(bo.getStatus())) {
+            queryWrapper.and("status = {0}", bo.getStatus());
+        }
+        queryWrapper.orderBy("create_time DESC");
 
         return queryWrapper;
     }
@@ -274,15 +283,13 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
         Long tenantId = LoginHelper.getTenantId();
 
         QueryWrapper queryWrapper = QueryWrapper.create()
-            .select(INSPECTION_POINT.POINT_ID)
-            .from(INSPECTION_POINT)
-            .where(INSPECTION_POINT.TENANT_ID.eq(tenantId))
-            .and(INSPECTION_POINT.DEPT_ID.eq(bo.getDeptId()))
-            .and(INSPECTION_POINT.POINT_CODE.eq(bo.getPointCode()));
+            .where("tenant_id = {0}", tenantId)
+            .and("dept_id = {0}", bo.getDeptId())
+            .and("point_code = {0}", bo.getPointCode());
 
         // 更新时排除自身
         if (ObjectUtil.isNotNull(bo.getPointId())) {
-            queryWrapper.and(INSPECTION_POINT.POINT_ID.ne(bo.getPointId()));
+            queryWrapper.and("point_id != {0}", bo.getPointId());
         }
 
         return this.count(queryWrapper) == 0;
@@ -300,14 +307,12 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
         Long tenantId = LoginHelper.getTenantId();
 
         QueryWrapper queryWrapper = QueryWrapper.create()
-            .select(INSPECTION_POINT.POINT_ID)
-            .from(INSPECTION_POINT)
-            .where(INSPECTION_POINT.TENANT_ID.eq(tenantId))
-            .and(INSPECTION_POINT.CARD_ID.eq(bo.getCardId()));
+            .where("tenant_id = {0}", tenantId)
+            .and("card_id = {0}", bo.getCardId());
 
         // 更新时排除自身
         if (ObjectUtil.isNotNull(bo.getPointId())) {
-            queryWrapper.and(INSPECTION_POINT.POINT_ID.ne(bo.getPointId()));
+            queryWrapper.and("point_id != {0}", bo.getPointId());
         }
 
         return this.count(queryWrapper) == 0;
@@ -339,8 +344,7 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
     @Override
     public long countByDeptId(Long deptId) {
         QueryWrapper queryWrapper = QueryWrapper.create()
-            .from(INSPECTION_POINT)
-            .where(INSPECTION_POINT.DEPT_ID.eq(deptId));
+            .where("dept_id = {0}", deptId);
 
         return this.count(queryWrapper);
     }

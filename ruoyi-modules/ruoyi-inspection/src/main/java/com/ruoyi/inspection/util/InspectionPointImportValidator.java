@@ -11,8 +11,6 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
-import static com.ruoyi.inspection.domain.table.InspectionPointTableDef.INSPECTION_POINT;
-
 /**
  * 巡检点位导入校验工具类
  *
@@ -166,12 +164,10 @@ public class InspectionPointImportValidator {
      */
     public void checkPointCodeUnique(String pointCode, Long deptId, Long tenantId, Integer row) {
         QueryWrapper qw = QueryWrapper.create()
-            .select(INSPECTION_POINT.POINT_ID)
-            .from(INSPECTION_POINT)
-            .where(INSPECTION_POINT.POINT_CODE.eq(pointCode))
-            .and(INSPECTION_POINT.DEPT_ID.eq(deptId))
-            .and(INSPECTION_POINT.TENANT_ID.eq(tenantId))
-            .and(INSPECTION_POINT.DEL_FLAG.eq(0));
+            .where("point_code = {0}", pointCode)
+            .and("dept_id = {0}", deptId)
+            .and("tenant_id = {0}", tenantId)
+            .and("del_flag = {0}", 0);
 
         Long existingId = inspectionPointMapper.selectOneByQueryAs(qw, Long.class);
         if (existingId != null) {
@@ -190,11 +186,9 @@ public class InspectionPointImportValidator {
      */
     public void checkCardIdUnique(String cardId, Long tenantId, Integer row) {
         QueryWrapper qw = QueryWrapper.create()
-            .select(INSPECTION_POINT.POINT_ID)
-            .from(INSPECTION_POINT)
-            .where(INSPECTION_POINT.CARD_ID.eq(cardId))
-            .and(INSPECTION_POINT.TENANT_ID.eq(tenantId))
-            .and(INSPECTION_POINT.DEL_FLAG.eq(0));
+            .where("card_id = {0}", cardId)
+            .and("tenant_id = {0}", tenantId)
+            .and("del_flag = {0}", 0);
 
         Long existingId = inspectionPointMapper.selectOneByQueryAs(qw, Long.class);
         if (existingId != null) {
