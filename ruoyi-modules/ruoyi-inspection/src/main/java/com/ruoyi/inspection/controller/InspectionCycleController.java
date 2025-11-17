@@ -8,7 +8,9 @@ import com.ruoyi.common.orm.core.page.PageQuery;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.web.core.BaseController;
 import com.ruoyi.inspection.domain.bo.InspectionCycleBo;
+import com.ruoyi.inspection.domain.bo.CyclePreviewBo;
 import com.ruoyi.inspection.domain.vo.InspectionCycleVo;
+import com.ruoyi.inspection.domain.vo.CyclePreviewVo;
 import com.ruoyi.inspection.service.IInspectionCycleService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -207,6 +209,23 @@ public class InspectionCycleController extends BaseController {
     public R<InspectionCycleVo> getLockStatus(@PathVariable Long cycleId) {
         InspectionCycleVo vo = cycleService.getLockStatus(cycleId);
         return R.ok(vo);
+    }
+
+    /**
+     * 预览巡检周期执行日期
+     * 根据周期配置计算未来的执行日期列表
+     *
+     * @param cycleId 周期ID
+     * @param previewCount 预览数量（默认10，最大100）
+     * @return 预览结果（包含周期配置信息和执行日期列表）
+     */
+    @SaCheckPermission("inspection:cycle:query")
+    @Log(title = "巡检周期管理", businessType = BusinessType.OTHER)
+    @PostMapping("/{cycleId}/preview")
+    public R<CyclePreviewVo> preview(@PathVariable Long cycleId,
+                                    @RequestParam(required = false, defaultValue = "10") Integer previewCount) {
+        CyclePreviewVo result = cycleService.previewCycle(cycleId, previewCount);
+        return R.ok(result);
     }
 
     /**

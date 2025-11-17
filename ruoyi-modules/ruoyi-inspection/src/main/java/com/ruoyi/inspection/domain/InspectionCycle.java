@@ -74,6 +74,13 @@ public class InspectionCycle extends BaseEntity {
     private String configJson;
 
     /**
+     * 关联的时段定义ID
+     * 逻辑外键，关联inspection_time_period.period_id
+     */
+    @Column(value = "period_id")
+    private Long periodId;
+
+    /**
      * 生效日期
      * 格式：YYYY-MM-DD
      */

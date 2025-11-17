@@ -13,9 +13,10 @@ import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.inspection.domain.InspectionCycle;
 import com.ruoyi.inspection.domain.bo.InspectionCycleBo;
 import com.ruoyi.inspection.domain.config.*;
-import com.ruoyi.inspection.domain.vo.InspectionCycleVo;
+import com.ruoyi.inspection.domain.vo.*;
 import com.ruoyi.inspection.mapper.InspectionCycleMapper;
 import com.ruoyi.inspection.service.IInspectionCycleService;
+import com.ruoyi.inspection.service.IInspectionTimePeriodService;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,11 +24,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.MonthDay;
+import java.time.YearMonth;
 import java.util.Date;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -54,6 +59,9 @@ public class InspectionCycleServiceImpl extends BaseServiceImpl<InspectionCycleM
 
     @Resource
     private InspectionCycleMapper inspectionCycleMapper;
+
+    @Resource
+    private IInspectionTimePeriodService inspectionTimePeriodService;
 
     @Override
     public TableDataInfo<InspectionCycleVo> listCycles(PageQuery pageQuery, String cycleName, String cycleType, Long deptId,
@@ -548,6 +556,467 @@ public class InspectionCycleServiceImpl extends BaseServiceImpl<InspectionCycleM
             }
         } catch (Exception e) {
             log.error("反序列化周期配置JSON失败", e);
+        }
+    }
+
+    @Override
+    public CyclePreviewVo previewCycle(Long cycleId, Integer previewCount) {
+        // 参数校验
+        if (cycleId == null) {
+            throw new ServiceException("周期ID不能为空");
+        }
+        if (previewCount == null || previewCount < 1) {
+            previewCount = 10; // 默认10次
+        }
+        if (previewCount > 100) {
+            previewCount = 100; // 最大100次
+        }
+
+        // 1. 查询周期详情
+        InspectionCycle cycle = inspectionCycleMapper.selectById(cycleId);
+        if (cycle == null || cycle.getIsDeleted() == 1) {
+            throw new ServiceException("周期不存在或已删除");
+        }
+
+        // 2. 转换为VO并反序列化配置
+        InspectionCycleVo cycleVo = convertToVo(cycle);
+        deserializeConfigJson(cycleVo, cycle);
+
+        // 3. 配置完整性校验
+        validateCycleConfig(cycleVo);
+
+        // 4. 计算预览日期列表
+        List<PreviewItemVo> previewList = calculatePreviewDates(cycleVo, previewCount);
+
+        // 5. 查询时段信息并填充
+        fillTimeSlots(previewList, cycleVo);
+
+        // 6. 构建响应对象
+        CyclePreviewVo result = new CyclePreviewVo();
+        result.setCycleInfo(buildCycleInfo(cycleVo));
+        result.setPreviewList(previewList);
+
+        return result;
+    }
+
+    /**
+     * 校验周期配置完整性
+     */
+    private void validateCycleConfig(InspectionCycleVo cycleVo) {
+        String cycleType = cycleVo.getCycleType();
+
+        switch (cycleType) {
+            case "WEEKLY":
+                if (cycleVo.getWeekdays() == null || cycleVo.getWeekdays().isEmpty()) {
+                    throw new ServiceException("周期配置不完整，请先选择执行星期");
+                }
+                break;
+            case "MONTHLY":
+                if (cycleVo.getDays() == null || cycleVo.getDays().isEmpty()) {
+                    throw new ServiceException("周期配置不完整，请先选择执行日期");
+                }
+                break;
+            case "YEARLY":
+                if (cycleVo.getDates() == null || cycleVo.getDates().isEmpty()) {
+                    throw new ServiceException("周期配置不完整，请先选择执行月份和日期");
+                }
+                break;
+            case "AD_HOC":
+                if (cycleVo.getDates() == null || cycleVo.getDates().isEmpty()) {
+                    throw new ServiceException("周期配置不完整，请先选择执行日期");
+                }
+                break;
+        }
+    }
+
+    /**
+     * 计算预览日期列表
+     */
+    private List<PreviewItemVo> calculatePreviewDates(InspectionCycleVo cycleVo, int previewCount) {
+        // 1. 确定开始日期
+        LocalDate startDate = getStartDate(cycleVo);
+
+        // 2. 根据周期类型计算
+        List<PreviewItemVo> previewList;
+        switch (cycleVo.getCycleType()) {
+            case "DAILY":
+                previewList = calculateDailyDates(startDate, cycleVo.getExpiryDate(), previewCount);
+                break;
+            case "WEEKLY":
+                previewList = calculateWeeklyDates(startDate, cycleVo.getWeekdays(), cycleVo.getExpiryDate(), previewCount);
+                break;
+            case "MONTHLY":
+                previewList = calculateMonthlyDates(startDate, cycleVo.getDays(), cycleVo.getInvalidDayStrategy(), cycleVo.getExpiryDate(), previewCount);
+                break;
+            case "YEARLY":
+                previewList = calculateYearlyDates(startDate, cycleVo.getDates(), cycleVo.getInvalidDayStrategy(), cycleVo.getExpiryDate(), previewCount);
+                break;
+            case "AD_HOC":
+                previewList = calculateAdHocDates(cycleVo.getDates(), cycleVo.getExpiryDate(), previewCount);
+                break;
+            default:
+                throw new ServiceException("不支持的周期类型: " + cycleVo.getCycleType());
+        }
+
+        // 3. 如果预览结果为空，提示用户
+        if (previewList.isEmpty()) {
+            throw new ServiceException("周期配置可能有误，未来" + previewCount + "次执行日期为空，请检查生效日期和失效日期");
+        }
+
+        return previewList;
+    }
+
+    /**
+     * 获取开始日期
+     */
+    private LocalDate getStartDate(InspectionCycleVo cycleVo) {
+        LocalDate today = LocalDate.now();
+        LocalDate effectiveDate = cycleVo.getEffectiveDate();
+
+        // 生效日期 > 当前日期，从生效日期开始
+        if (effectiveDate != null && effectiveDate.isAfter(today)) {
+            return effectiveDate;
+        }
+        // 否则从当前日期开始（避免显示过去的日期）
+        return today;
+    }
+
+    /**
+     * 计算每日周期的预览日期
+     */
+    private List<PreviewItemVo> calculateDailyDates(LocalDate startDate, LocalDate expiryDate, int count) {
+        List<PreviewItemVo> result = new ArrayList<>();
+        LocalDate current = startDate;
+
+        while (result.size() < count) {
+            // 检查是否超过失效日期
+            if (expiryDate != null && current.isAfter(expiryDate)) {
+                break;
+            }
+
+            PreviewItemVo item = createPreviewItem(result.size() + 1, current);
+            result.add(item);
+
+            current = current.plusDays(1);
+        }
+
+        return result;
+    }
+
+    /**
+     * 计算每周周期的预览日期
+     */
+    private List<PreviewItemVo> calculateWeeklyDates(LocalDate startDate, List<Integer> weekdays, LocalDate expiryDate, int count) {
+        List<PreviewItemVo> result = new ArrayList<>();
+        LocalDate current = startDate;
+
+        while (result.size() < count) {
+            // 检查当前日期的星期几是否在weekdays中
+            int dayOfWeekValue = current.getDayOfWeek().getValue(); // 1=周一，7=周日
+
+            if (weekdays.contains(dayOfWeekValue)) {
+                // 检查是否超过失效日期
+                if (expiryDate != null && current.isAfter(expiryDate)) {
+                    break;
+                }
+
+                PreviewItemVo item = createPreviewItem(result.size() + 1, current);
+                result.add(item);
+            }
+
+            current = current.plusDays(1);
+        }
+
+        return result;
+    }
+
+    /**
+     * 计算每月周期的预览日期
+     */
+    private List<PreviewItemVo> calculateMonthlyDates(LocalDate startDate, List<Integer> days, String strategy, LocalDate expiryDate, int count) {
+        List<PreviewItemVo> result = new ArrayList<>();
+        LocalDate current = startDate;
+
+        while (result.size() < count) {
+            YearMonth yearMonth = YearMonth.from(current);
+
+            for (int day : days) {
+                if (result.size() >= count) {
+                    break;
+                }
+
+                int maxDay = yearMonth.lengthOfMonth();
+                LocalDate executionDate;
+
+                if (day > maxDay) {
+                    // 无效日期处理
+                    if ("SKIP".equals(strategy)) {
+                        continue; // 跳过
+                    } else if ("LAST_DAY".equals(strategy)) {
+                        executionDate = yearMonth.atEndOfMonth(); // 使用最后一天
+                    } else {
+                        continue; // 未知策略，跳过
+                    }
+                } else {
+                    executionDate = yearMonth.atDay(day);
+                }
+
+                // 确保日期 >= startDate
+                if (executionDate.isBefore(startDate)) {
+                    continue;
+                }
+
+                // 检查是否超过失效日期
+                if (expiryDate != null && executionDate.isAfter(expiryDate)) {
+                    return result; // 已到达失效日期，直接返回
+                }
+
+                PreviewItemVo item = createPreviewItem(result.size() + 1, executionDate);
+                result.add(item);
+            }
+
+            current = current.plusMonths(1).withDayOfMonth(1); // 移动到下个月1日
+        }
+
+        return result;
+    }
+
+    /**
+     * 计算每年周期的预览日期
+     */
+    private List<PreviewItemVo> calculateYearlyDates(LocalDate startDate, List<String> dates, String strategy, LocalDate expiryDate, int count) {
+        List<PreviewItemVo> result = new ArrayList<>();
+        int currentYear = startDate.getYear();
+
+        while (result.size() < count) {
+            for (String dateStr : dates) {
+                if (result.size() >= count) {
+                    break;
+                }
+
+                // 解析MM-DD格式
+                MonthDay monthDay = MonthDay.parse("--" + dateStr);
+                LocalDate executionDate;
+
+                try {
+                    executionDate = monthDay.atYear(currentYear);
+                } catch (Exception e) {
+                    // 无效日期（如非闰年的2月29日）
+                    if ("SKIP".equals(strategy)) {
+                        continue; // 跳过
+                    } else if ("LAST_DAY".equals(strategy)) {
+                        // 使用当月最后一天
+                        YearMonth yearMonth = YearMonth.of(currentYear, monthDay.getMonthValue());
+                        executionDate = yearMonth.atEndOfMonth();
+                    } else {
+                        continue; // 未知策略，跳过
+                    }
+                }
+
+                // 确保日期 >= startDate
+                if (executionDate.isBefore(startDate)) {
+                    continue;
+                }
+
+                // 检查是否超过失效日期
+                if (expiryDate != null && executionDate.isAfter(expiryDate)) {
+                    return result; // 已到达失效日期，直接返回
+                }
+
+                PreviewItemVo item = createPreviewItem(result.size() + 1, executionDate);
+                result.add(item);
+            }
+
+            currentYear++; // 移动到下一年
+        }
+
+        return result;
+    }
+
+    /**
+     * 计算临时周期的预览日期
+     */
+    private List<PreviewItemVo> calculateAdHocDates(List<String> dates, LocalDate expiryDate, int count) {
+        List<PreviewItemVo> result = new ArrayList<>();
+        LocalDate today = LocalDate.now();
+
+        // 解析并过滤日期
+        List<LocalDate> parsedDates = dates.stream()
+                .map(LocalDate::parse)
+                .filter(date -> !date.isBefore(today)) // 过滤过去的日期
+                .filter(date -> expiryDate == null || !date.isAfter(expiryDate)) // 过滤超过失效日期的
+                .sorted() // 按日期升序排序
+                .limit(count) // 限制数量
+                .collect(Collectors.toList());
+
+        // 构建预览列表
+        for (int i = 0; i < parsedDates.size(); i++) {
+            PreviewItemVo item = createPreviewItem(i + 1, parsedDates.get(i));
+            result.add(item);
+        }
+
+        return result;
+    }
+
+    /**
+     * 创建预览列表项
+     */
+    private PreviewItemVo createPreviewItem(int sequence, LocalDate date) {
+        PreviewItemVo item = new PreviewItemVo();
+        item.setSequence(sequence);
+        item.setExecutionDate(date.toString()); // yyyy-MM-dd
+        item.setWeekday(formatWeekday(date.getDayOfWeek()));
+        item.setIsWeekend(isWeekend(date.getDayOfWeek()));
+        return item;
+    }
+
+    /**
+     * 格式化星期几
+     */
+    private String formatWeekday(DayOfWeek dayOfWeek) {
+        switch (dayOfWeek) {
+            case MONDAY: return "周一";
+            case TUESDAY: return "周二";
+            case WEDNESDAY: return "周三";
+            case THURSDAY: return "周四";
+            case FRIDAY: return "周五";
+            case SATURDAY: return "周六";
+            case SUNDAY: return "周日";
+            default: return "";
+        }
+    }
+
+    /**
+     * 判断是否周末
+     */
+    private boolean isWeekend(DayOfWeek dayOfWeek) {
+        return dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY;
+    }
+
+    /**
+     * 填充时段信息
+     */
+    private void fillTimeSlots(List<PreviewItemVo> previewList, InspectionCycleVo cycleVo) {
+        // 如果没有关联时段，设置为空列表
+        if (cycleVo.getPeriodId() == null) {
+            previewList.forEach(item -> item.setTimeSlots(new ArrayList<>()));
+            return;
+        }
+
+        // 查询时段详情（包含时段信息列表）
+        InspectionTimePeriodVo periodVo = inspectionTimePeriodService.getTimePeriodDetail(cycleVo.getPeriodId());
+
+        if (periodVo == null || periodVo.getSlots() == null || periodVo.getSlots().isEmpty()) {
+            // 如果没有时段信息，设置为空列表
+            previewList.forEach(item -> item.setTimeSlots(new ArrayList<>()));
+            return;
+        }
+
+        // 转换时段信息为TimeSlotInfoVo
+        List<TimeSlotInfoVo> timeSlots = periodVo.getSlots().stream()
+                .map(slot -> {
+                    TimeSlotInfoVo timeSlotInfo = new TimeSlotInfoVo();
+                    timeSlotInfo.setTimeRange(slot.getTimeRange());
+                    timeSlotInfo.setIsCrossDay(slot.isCrossDay());
+                    timeSlotInfo.setOrderNum(slot.getOrderNum());
+                    return timeSlotInfo;
+                })
+                .sorted(Comparator.comparing(TimeSlotInfoVo::getOrderNum))
+                .collect(Collectors.toList());
+
+        // 为每个预览项设置时段信息
+        previewList.forEach(item -> item.setTimeSlots(timeSlots));
+    }
+
+    /**
+     * 构建周期配置信息
+     */
+    private CyclePreviewVo.CycleInfo buildCycleInfo(InspectionCycleVo cycleVo) {
+        CyclePreviewVo.CycleInfo info = new CyclePreviewVo.CycleInfo();
+        info.setCycleId(cycleVo.getCycleId());
+        info.setCycleName(cycleVo.getCycleName());
+        info.setCycleType(cycleVo.getCycleType());
+        info.setCycleTypeLabel(cycleVo.getCycleTypeLabel());
+        info.setEffectiveDate(cycleVo.getEffectiveDate() != null ? cycleVo.getEffectiveDate().toString() : null);
+        info.setExpiryDate(cycleVo.getExpiryDate() != null ? cycleVo.getExpiryDate().toString() : null);
+        info.setConfigDisplay(buildConfigDisplay(cycleVo));
+
+        // 查询时段名称
+        if (cycleVo.getPeriodId() != null) {
+            InspectionTimePeriodVo periodVo = inspectionTimePeriodService.getTimePeriodBasic(cycleVo.getPeriodId());
+            if (periodVo != null) {
+                info.setPeriodName(periodVo.getPeriodName());
+            }
+        }
+
+        return info;
+    }
+
+    /**
+     * 构建配置显示文本
+     */
+    private String buildConfigDisplay(InspectionCycleVo cycleVo) {
+        switch (cycleVo.getCycleType()) {
+            case "DAILY":
+                return "每天执行";
+
+            case "WEEKLY":
+                if (cycleVo.getWeekdays() != null && !cycleVo.getWeekdays().isEmpty()) {
+                    String weekdaysStr = cycleVo.getWeekdays().stream()
+                            .sorted()
+                            .map(day -> {
+                                switch (day) {
+                                    case 1: return "周一";
+                                    case 2: return "周二";
+                                    case 3: return "周三";
+                                    case 4: return "周四";
+                                    case 5: return "周五";
+                                    case 6: return "周六";
+                                    case 7: return "周日";
+                                    default: return "";
+                                }
+                            })
+                            .collect(Collectors.joining("、"));
+                    return "执行星期：" + weekdaysStr;
+                }
+                return "";
+
+            case "MONTHLY":
+                if (cycleVo.getDays() != null && !cycleVo.getDays().isEmpty()) {
+                    String daysStr = cycleVo.getDays().stream()
+                            .sorted()
+                            .map(day -> day + "日")
+                            .collect(Collectors.joining("、"));
+                    String strategy = "SKIP".equals(cycleVo.getInvalidDayStrategy()) ? "跳过" : "使用当月最后一天";
+                    return "执行日期：" + daysStr + "；策略：" + strategy;
+                }
+                return "";
+
+            case "YEARLY":
+                if (cycleVo.getDates() != null && !cycleVo.getDates().isEmpty()) {
+                    String datesStr = cycleVo.getDates().stream()
+                            .sorted()
+                            .collect(Collectors.joining("、"));
+                    String strategy = "SKIP".equals(cycleVo.getInvalidDayStrategy()) ? "跳过" : "使用当月最后一天";
+                    return "执行日期：" + datesStr + "；策略：" + strategy;
+                }
+                return "";
+
+            case "AD_HOC":
+                if (cycleVo.getDates() != null && !cycleVo.getDates().isEmpty()) {
+                    String datesStr = cycleVo.getDates().stream()
+                            .sorted()
+                            .limit(3) // 最多显示3个
+                            .collect(Collectors.joining("、"));
+                    if (cycleVo.getDates().size() > 3) {
+                        datesStr += " 等" + cycleVo.getDates().size() + "个日期";
+                    }
+                    return "执行日期：" + datesStr;
+                }
+                return "";
+
+            default:
+                return "";
         }
     }
 }

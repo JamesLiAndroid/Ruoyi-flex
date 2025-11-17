@@ -64,6 +64,18 @@ public class InspectionCycleVo implements Serializable {
     private String configJson;
 
     /**
+     * 关联的时段定义ID
+     * 逻辑外键，关联inspection_time_period.period_id
+     */
+    @Column(value = "period_id")
+    private Long periodId;
+
+    /**
+     * 时段名称（关联查询）
+     */
+    private String periodName;
+
+    /**
      * 执行星期（每周周期）
      * 1-7（周一到周日）
      */

@@ -267,4 +267,14 @@ public interface IInspectionCycleService extends IService<com.ruoyi.inspection.d
      * 清理周期相关的缓存数据
      */
     void clearCache();
+
+    /**
+     * 预览周期执行日期
+     * 根据周期配置计算未来的执行日期列表
+     *
+     * @param cycleId 周期ID
+     * @param previewCount 预览数量（默认10，最大100）
+     * @return 预览结果
+     */
+    com.ruoyi.inspection.domain.vo.CyclePreviewVo previewCycle(Long cycleId, Integer previewCount);
 }
