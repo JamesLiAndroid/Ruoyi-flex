@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.ruoyi</groupId>
+    <artifactId>ruoyi-flex</artifactId>
+    <version>5.2.0-SNAPSHOT</version>
+  </parent>
+  <groupId>com.ruoyi</groupId>
+  <artifactId>ruoyi-common</artifactId>
+  <version>5.2.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <description>ruoyi-common 公共模块</description>
+  <modules>
+    <module>ruoyi-common-bom</module>
+    <module>ruoyi-common-core</module>
+    <module>ruoyi-common-encrypt</module>
+    <module>ruoyi-common-excel</module>
+    <module>ruoyi-common-job</module>
+    <module>ruoyi-common-json</module>
+    <module>ruoyi-common-log</module>
+    <module>ruoyi-common-mail</module>
+    <module>ruoyi-common-orm</module>
+    <module>ruoyi-common-oss</module>
+    <module>ruoyi-common-ratelimiter</module>
+    <module>ruoyi-common-redis</module>
+    <module>ruoyi-common-security</module>
+    <module>ruoyi-common-sms</module>
+    <module>ruoyi-common-social</module>
+    <module>ruoyi-common-springdoc</module>
+    <module>ruoyi-common-tenant</module>
+    <module>ruoyi-common-web</module>
+    <module>ruoyi-common-websocket</module>
+  </modules>
+</project>
