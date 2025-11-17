@@ -4,8 +4,10 @@ import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.orm.core.service.IBaseService;
 import com.ruoyi.inspection.domain.InspectionPoint;
 import com.ruoyi.inspection.domain.bo.InspectionPointBo;
+import com.ruoyi.inspection.domain.bo.QrcodeBatchGenerateBo;
 import com.ruoyi.inspection.domain.vo.InspectionPointVo;
 import com.ruoyi.inspection.domain.vo.ImportResult;
+import com.ruoyi.inspection.domain.vo.QrcodeBatchTaskVo;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -164,5 +166,37 @@ public interface IInspectionPointService extends IBaseService<InspectionPoint> {
      * @param response HTTP响应对象
      */
     void exportFailureRecords(ImportResult importResult, HttpServletResponse response);
+
+    /**
+     * 获取单个点位二维码(Base64编码)
+     *
+     * @param pointId 点位ID
+     * @return Base64编码的二维码图片
+     */
+    String getQrcodeBase64(Long pointId);
+
+    /**
+     * 下载单个点位二维码PNG图片
+     *
+     * @param pointId 点位ID
+     * @param response HTTP响应对象
+     */
+    void downloadQrcode(Long pointId, HttpServletResponse response);
+
+    /**
+     * 批量生成二维码
+     *
+     * @param bo 批量生成请求
+     * @return 任务信息
+     */
+    QrcodeBatchTaskVo batchGenerateQrcode(QrcodeBatchGenerateBo bo);
+
+    /**
+     * 查询批量生成进度
+     *
+     * @param taskId 任务ID
+     * @return 任务状态
+     */
+    QrcodeBatchTaskVo getTaskStatus(String taskId);
 
 }

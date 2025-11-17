@@ -6,9 +6,12 @@ import com.ruoyi.common.log.annotation.Log;
 import com.ruoyi.common.log.enums.BusinessType;
 import com.ruoyi.common.orm.core.page.TableDataInfo;
 import com.ruoyi.common.web.core.BaseController;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import com.ruoyi.inspection.domain.bo.InspectionPointBo;
+import com.ruoyi.inspection.domain.bo.QrcodeBatchGenerateBo;
 import com.ruoyi.inspection.domain.vo.ImportResult;
 import com.ruoyi.inspection.domain.vo.InspectionPointVo;
+import com.ruoyi.inspection.domain.vo.QrcodeBatchTaskVo;
 import com.ruoyi.inspection.service.IInspectionPointService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
@@ -27,6 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Validated
 @RequiredArgsConstructor
 @RestController
+@CrossOrigin(origins = "*")
 @RequestMapping("/inspection/point")
 public class InspectionPointController extends BaseController {
 
@@ -154,6 +158,58 @@ public class InspectionPointController extends BaseController {
     @DeleteMapping("/{pointIds}")
     public AjaxResult remove(@PathVariable Long[] pointIds) {
         return toAjax(inspectionPointService.deletePointByIds(pointIds));
+    }
+
+    /**
+     * 获取单个点位二维码(Base64编码)
+     *
+     * @param pointId 点位ID
+     * @return 二维码Base64字符串
+     */
+    @SaCheckPermission("inspection:point:query")
+    @GetMapping("/{pointId}/qrcode")
+    public AjaxResult getQrcode(@PathVariable Long pointId) {
+        String qrcodeBase64 = inspectionPointService.getQrcodeBase64(pointId);
+        // 确保Base64字符串放在data字段而不是msg字段
+        return AjaxResult.success(qrcodeBase64);
+    }
+
+    /**
+     * 下载单个点位二维码PNG图片
+     *
+     * @param pointId 点位ID
+     * @param response HTTP响应
+     */
+    @SaCheckPermission("inspection:point:query")
+    @GetMapping("/{pointId}/qrcode/download")
+    public void downloadQrcode(@PathVariable Long pointId, HttpServletResponse response) {
+        inspectionPointService.downloadQrcode(pointId, response);
+    }
+
+    /**
+     * 批量生成二维码
+     *
+     * @param bo 批量生成请求
+     * @return 任务信息
+     */
+    @SaCheckPermission("inspection:point:export")
+    @PostMapping("/qrcode/batch")
+    public AjaxResult batchGenerateQrcode(@Validated @RequestBody QrcodeBatchGenerateBo bo) {
+        QrcodeBatchTaskVo task = inspectionPointService.batchGenerateQrcode(bo);
+        return success(task);
+    }
+
+    /**
+     * 查询批量生成进度
+     *
+     * @param taskId 任务ID
+     * @return 任务状态
+     */
+    @SaCheckPermission("inspection:point:export")
+    @GetMapping("/qrcode/batch/{taskId}")
+    public AjaxResult getTaskStatus(@PathVariable String taskId) {
+        QrcodeBatchTaskVo task = inspectionPointService.getTaskStatus(taskId);
+        return success(task);
     }
 
 }

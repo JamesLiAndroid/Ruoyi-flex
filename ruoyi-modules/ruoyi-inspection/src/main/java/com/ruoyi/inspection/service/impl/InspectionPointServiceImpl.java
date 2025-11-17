@@ -15,25 +15,35 @@ import com.ruoyi.common.orm.core.service.impl.BaseServiceImpl;
 import com.ruoyi.common.security.utils.LoginHelper;
 import com.ruoyi.inspection.domain.InspectionPoint;
 import com.ruoyi.inspection.domain.bo.InspectionPointBo;
+import com.ruoyi.inspection.domain.bo.QrcodeBatchGenerateBo;
 import com.ruoyi.inspection.domain.excel.InspectionPointExcelDto;
 import com.ruoyi.inspection.domain.vo.ImportResult;
 import com.ruoyi.inspection.domain.vo.InspectionPointVo;
+import com.ruoyi.inspection.domain.vo.QrcodeBatchTaskVo;
 import com.ruoyi.inspection.mapper.InspectionPointMapper;
 import com.ruoyi.inspection.service.IInspectionPointService;
 import com.ruoyi.inspection.util.InspectionPointImportValidator;
+import com.ruoyi.inspection.util.PdfTemplateUtils;
+import com.ruoyi.inspection.util.QrcodeUtils;
+import com.ruoyi.common.core.utils.file.FileUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
+import java.awt.image.BufferedImage;
+import java.io.*;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * 巡检点位Service实现类
@@ -51,6 +61,15 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
 
     @Resource
     private InspectionPointImportValidator importValidator;
+
+    @Resource
+    private QrcodeUtils qrcodeUtils;
+
+    @Resource
+    private PdfTemplateUtils pdfTemplateUtils;
+
+    // 任务状态缓存
+    private final Map<String, QrcodeBatchTaskVo> taskCache = new ConcurrentHashMap<>();
 
     @Override
     public QueryWrapper query() {
@@ -568,6 +587,196 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
         point.setLockCount(0); // 默认未锁定
         // BaseEntity字段会自动填充：tenant_id, version, create_time, create_by等
         return point;
+    }
+
+    /**
+     * 获取单个点位二维码(Base64编码)
+     */
+    @Override
+    public String getQrcodeBase64(Long pointId) {
+        // 1. 查询点位是否存在
+        InspectionPoint point = this.getById(pointId);
+        if (ObjectUtil.isNull(point)) {
+            throw new ServiceException("巡检点不存在");
+        }
+
+        try {
+            // 2. 生成二维码内容
+            String qrcodeContent = qrcodeUtils.generateQrcodeContent(point);
+
+            // 3. 生成二维码图片
+            BufferedImage qrcodeImage = qrcodeUtils.generateQrcode(qrcodeContent);
+
+            // 4. 返回Base64编码
+            return qrcodeUtils.imageToBase64(qrcodeImage);
+
+        } catch (Exception e) {
+            log.error("生成二维码失败", e);
+            throw new ServiceException("生成二维码失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 下载单个点位二维码PNG图片
+     */
+    @Override
+    public void downloadQrcode(Long pointId, HttpServletResponse response) {
+        InspectionPoint point = this.getById(pointId);
+        if (ObjectUtil.isNull(point)) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        try {
+            String qrcodeContent = qrcodeUtils.generateQrcodeContent(point);
+            BufferedImage qrcodeImage = qrcodeUtils.generateQrcode(qrcodeContent);
+            String fileName = "点位二维码_" + point.getPointCode() + "_" + DateUtils.dateTimeNow() + ".png";
+
+            response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
+            FileUtils.setAttachmentResponseHeader(response, fileName);
+            javax.imageio.ImageIO.write(qrcodeImage, "PNG", response.getOutputStream());
+
+        } catch (Exception e) {
+            log.error("下载二维码失败", e);
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * 批量生成二维码
+     */
+    @Override
+    public QrcodeBatchTaskVo batchGenerateQrcode(QrcodeBatchGenerateBo bo) {
+        // 1. 创建任务
+        String taskId = "task_" + System.currentTimeMillis();
+        QrcodeBatchTaskVo task = new QrcodeBatchTaskVo();
+        task.setTaskId(taskId);
+        task.setStatus("processing");
+        task.setTotal(bo.getPointIds().size());
+        task.setCompleted(0);
+
+        // 2. 缓存任务状态
+        taskCache.put(taskId, task);
+
+        // 3. 异步执行
+        executeBatchGenerate(taskId, bo.getPointIds(), bo.getFormat());
+
+        return task;
+    }
+
+    /**
+     * 异步执行批量生成
+     */
+    @Async
+    public void executeBatchGenerate(String taskId, List<Long> pointIds, String format) {
+        try {
+            List<BufferedImage> images = new ArrayList<>();
+            List<InspectionPoint> points = new ArrayList<>();
+
+            // 1. 批量生成二维码图片
+            for (int i = 0; i < pointIds.size(); i++) {
+                Long pointId = pointIds.get(i);
+                InspectionPoint point = this.getById(pointId);
+
+                if (point != null) {
+                    String qrcodeContent = qrcodeUtils.generateQrcodeContent(point);
+                    BufferedImage qrcodeImage = qrcodeUtils.generateQrcode(qrcodeContent);
+
+                    images.add(qrcodeImage);
+                    points.add(point);
+
+                    // 更新进度
+                    QrcodeBatchTaskVo task = taskCache.get(taskId);
+                    if (task != null) {
+                        task.setCompleted(i + 1);
+                    }
+                }
+            }
+
+            // 2. 生成ZIP或PDF
+            String downloadUrl;
+            if ("zip".equals(format)) {
+                downloadUrl = generateZip(images, pointIds);
+            } else {
+                downloadUrl = generatePdf(points, images);
+            }
+
+            // 3. 标记完成
+            QrcodeBatchTaskVo task = taskCache.get(taskId);
+            if (task != null) {
+                task.setStatus("completed");
+                task.setDownloadUrl(downloadUrl);
+            }
+
+        } catch (Exception e) {
+            log.error("批量生成二维码失败: taskId={}", taskId, e);
+            QrcodeBatchTaskVo task = taskCache.get(taskId);
+            if (task != null) {
+                task.setStatus("failed");
+            }
+        }
+    }
+
+    /**
+     * 生成ZIP文件
+     */
+    private String generateZip(List<BufferedImage> images, List<Long> pointIds) throws IOException {
+        String fileName = "qrcode_batch_" + System.currentTimeMillis() + ".zip";
+        String filePath = "/tmp/" + fileName;
+
+        File tmpDir = new File("/tmp");
+        if (!tmpDir.exists()) {
+            tmpDir.mkdirs();
+        }
+
+        try (FileOutputStream fos = new FileOutputStream(filePath);
+             ZipOutputStream zos = new ZipOutputStream(fos)) {
+
+            for (int i = 0; i < images.size(); i++) {
+                BufferedImage image = images.get(i);
+                Long pointId = pointIds.get(i);
+
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                javax.imageio.ImageIO.write(image, "PNG", baos);
+                byte[] imageBytes = baos.toByteArray();
+
+                ZipEntry entry = new ZipEntry("点位二维码_" + pointId + ".png");
+                zos.putNextEntry(entry);
+                zos.write(imageBytes);
+                zos.closeEntry();
+            }
+        }
+
+        return "/api/files/download/" + fileName;
+    }
+
+    /**
+     * 生成PDF文件
+     */
+    private String generatePdf(List<InspectionPoint> points, List<BufferedImage> images) throws IOException {
+        String fileName = "qrcode_template_" + System.currentTimeMillis() + ".pdf";
+        String filePath = "/tmp/" + fileName;
+
+        File tmpDir = new File("/tmp");
+        if (!tmpDir.exists()) {
+            tmpDir.mkdirs();
+        }
+
+        ByteArrayOutputStream outputStream = pdfTemplateUtils.generatePdfTemplate(points, images);
+
+        try (FileOutputStream fos = new FileOutputStream(filePath)) {
+            fos.write(outputStream.toByteArray());
+        }
+
+        return "/api/files/download/" + fileName;
+    }
+
+    /**
+     * 查询批量生成进度
+     */
+    @Override
+    public QrcodeBatchTaskVo getTaskStatus(String taskId) {
+        return taskCache.get(taskId);
     }
 
 }
