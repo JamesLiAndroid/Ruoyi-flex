@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.inspection.mapper.InspectionRouteMapper">
+
+    <!-- 锁定路线（原子更新lock_count） -->
+    <update id="lockRoute">
+        UPDATE inspection_route
+        SET lock_count = lock_count + 1,
+            version = version + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE route_id = #{routeId}
+          AND version = #{version}
+          AND is_deleted = 0
+    </update>
+
+    <!-- 解锁路线（原子更新lock_count） -->
+    <update id="unlockRoute">
+        UPDATE inspection_route
+        SET lock_count = CASE WHEN lock_count > 0 THEN lock_count - 1 ELSE 0 END,
+            version = version + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE route_id = #{routeId}
+          AND version = #{version}
+          AND is_deleted = 0
+    </update>
+
+</mapper>

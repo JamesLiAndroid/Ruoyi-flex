@@ -77,6 +77,12 @@ public class InspectionPoint extends BaseEntity {
     private BigDecimal latitude;
 
     /**
+     * 设备类型（数据字典 device_type）
+     */
+    @Size(max = 50, message = "设备类型长度不能超过50个字符")
+    private String deviceType;
+
+    /**
      * 所属部门ID
      */
     @NotNull(message = "所属部门不能为空")

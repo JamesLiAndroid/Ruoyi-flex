@@ -199,4 +199,29 @@ public interface IInspectionPointService extends IBaseService<InspectionPoint> {
      */
     QrcodeBatchTaskVo getTaskStatus(String taskId);
 
+    /**
+     * 搜索巡检点（用于路线配置）
+     * <p>支持以下搜索条件：
+     * <ul>
+     *   <li>点位编号（模糊搜索）</li>
+     *   <li>点位名称（模糊搜索）</li>
+     *   <li>卡ID（精确搜索）</li>
+     *   <li>卡编号（模糊搜索）</li>
+     *   <li>设备类型（精确匹配）</li>
+     *   <li>所属部门（精确匹配）</li>
+     * </ul>
+     * <p>搜索结果包含：
+     * <ul>
+     *   <li>基本信息（编号、名称、卡ID、设备类型等）</li>
+     *   <li>部门名称（关联查询）</li>
+     *   <li>设备类型标签（数据字典翻译）</li>
+     *   <li>卡ID前8位（用于列表显示）</li>
+     *   <li>是否已添加到路线（用于前端禁用）</li>
+     * </ul>
+     *
+     * @param bo 搜索参数
+     * @return 搜索结果（分页）
+     */
+    TableDataInfo<com.ruoyi.inspection.domain.vo.PointSearchVo> searchPoints(com.ruoyi.inspection.domain.bo.PointSearchBo bo);
+
 }

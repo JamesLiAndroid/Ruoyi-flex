@@ -779,4 +779,127 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
         return taskCache.get(taskId);
     }
 
+    /**
+     * 搜索巡检点（用于路线配置）
+     * <p>执行以下操作：
+     * <ul>
+     *   <li>根据搜索条件动态构造查询（支持模糊搜索和精确搜索）</li>
+     *   <li>分页查询巡检点列表</li>
+     *   <li>填充关联信息（部门名称、设备类型标签）</li>
+     *   <li>计算卡ID前8位</li>
+     *   <li>标记已添加到路线的点位</li>
+     * </ul>
+     *
+     * @param bo 搜索参数
+     * @return 搜索结果（分页）
+     */
+    @Override
+    public TableDataInfo<com.ruoyi.inspection.domain.vo.PointSearchVo> searchPoints(com.ruoyi.inspection.domain.bo.PointSearchBo bo) {
+        // 1. 构建查询条件
+        QueryWrapper queryWrapper = buildSearchQueryWrapper(bo);
+
+        // 2. 创建分页对象（使用Page.of而不是PageQuery.build）
+        Page<com.ruoyi.inspection.domain.vo.PointSearchVo> page = Page.of(bo.getPageNum(), bo.getPageSize());
+
+        // 3. 分页查询
+        page = this.pageAs(page, queryWrapper, com.ruoyi.inspection.domain.vo.PointSearchVo.class);
+
+        // 4. 填充关联字段
+        List<com.ruoyi.inspection.domain.vo.PointSearchVo> records = page.getRecords();
+        if (!records.isEmpty()) {
+            fillSearchRelatedFields(records, bo.getExcludePointIds());
+        }
+
+        return TableDataInfo.build(page);
+    }
+
+    /**
+     * 构建搜索查询条件
+     */
+    private QueryWrapper buildSearchQueryWrapper(com.ruoyi.inspection.domain.bo.PointSearchBo bo) {
+        QueryWrapper queryWrapper = super.buildBaseQueryWrapper();
+
+        // 只查询未删除的记录
+        queryWrapper.eq("del_flag", 0);
+
+        // 所属部门（精确匹配）
+        if (ObjectUtil.isNotNull(bo.getDeptId())) {
+            queryWrapper.eq("dept_id", bo.getDeptId());
+        }
+
+        // 点位编号（模糊搜索）
+        if (StrUtil.isNotBlank(bo.getPointCode())) {
+            queryWrapper.like("point_code", bo.getPointCode());
+        }
+
+        // 点位名称（模糊搜索）
+        if (StrUtil.isNotBlank(bo.getPointName())) {
+            queryWrapper.like("point_name", bo.getPointName());
+        }
+
+        // 卡ID（精确搜索）
+        if (StrUtil.isNotBlank(bo.getCardId())) {
+            queryWrapper.eq("card_id", bo.getCardId());
+        }
+
+        // 卡编号（模糊搜索）
+        if (StrUtil.isNotBlank(bo.getCardCode())) {
+            queryWrapper.like("card_code", bo.getCardCode());
+        }
+
+        // 设备类型（精确匹配）
+        if (StrUtil.isNotBlank(bo.getDeviceType())) {
+            queryWrapper.eq("device_type", bo.getDeviceType());
+        }
+
+        // 排序（按点位编号升序）
+        queryWrapper.orderBy("point_code", true);
+
+        return queryWrapper;
+    }
+
+    /**
+     * 填充搜索结果的关联字段
+     */
+    private void fillSearchRelatedFields(List<com.ruoyi.inspection.domain.vo.PointSearchVo> records, List<Long> excludePointIds) {
+        // 设备类型映射（TODO: 从数据字典动态获取）
+        Map<String, String> deviceTypeMap = new HashMap<>();
+        deviceTypeMap.put("transformer", "变压器");
+        deviceTypeMap.put("distribution_cabinet", "配电柜");
+        deviceTypeMap.put("water_pump", "水泵");
+        deviceTypeMap.put("switchgear", "开关柜");
+        deviceTypeMap.put("fire_equipment", "消防设备");
+        deviceTypeMap.put("air_conditioner", "空调设备");
+        deviceTypeMap.put("lighting", "照明设备");
+        deviceTypeMap.put("other", "其他");
+
+        // 已添加点位ID集合
+        Set<Long> excludeSet = excludePointIds != null ? new HashSet<>(excludePointIds) : Collections.emptySet();
+
+        for (com.ruoyi.inspection.domain.vo.PointSearchVo vo : records) {
+            // 填充部门名称（使用InspectionRouteMapper的方法）
+            if (vo.getDeptId() != null) {
+                // TODO: 需要通过某种方式获取部门名称，暂时使用SQL查询
+                String deptName = inspectionPointMapper.selectDeptNameById(vo.getDeptId());
+                vo.setDeptName(deptName);
+            }
+
+            // 填充设备类型标签
+            if (StrUtil.isNotBlank(vo.getDeviceType())) {
+                vo.setDeviceTypeLabel(deviceTypeMap.getOrDefault(vo.getDeviceType(), vo.getDeviceType()));
+            }
+
+            // 设置卡ID前8位
+            if (StrUtil.isNotBlank(vo.getCardId()) && vo.getCardId().length() >= 8) {
+                vo.setCardIdShort(vo.getCardId().substring(0, 8));
+            } else {
+                vo.setCardIdShort(vo.getCardId());
+            }
+
+            // 标记是否已添加到路线
+            vo.setIsAdded(excludeSet.contains(vo.getPointId()));
+        }
+    }
+
 }
+
