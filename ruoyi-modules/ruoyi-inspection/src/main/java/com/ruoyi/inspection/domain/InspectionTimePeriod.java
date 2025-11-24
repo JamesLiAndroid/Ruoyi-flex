@@ -77,6 +77,13 @@ public class InspectionTimePeriod extends BaseEntity {
     private Integer version;
 
     /**
+     * 锁定计数器
+     * 记录有多少条路线正在使用该时段配置
+     */
+    @Column(value = "lock_count")
+    private Integer lockCount;
+
+    /**
      * 删除标记
      * 0=未删除（默认），1=已删除
      */

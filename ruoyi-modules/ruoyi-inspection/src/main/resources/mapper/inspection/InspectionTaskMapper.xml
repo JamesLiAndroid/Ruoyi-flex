@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.inspection.mapper.InspectionTaskMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.ruoyi.inspection.domain.InspectionTask">
+        <id column="task_id" property="taskId" jdbcType="BIGINT"/>
+        <result column="tenant_id" property="tenantId" jdbcType="BIGINT"/>
+        <result column="dept_id" property="deptId" jdbcType="BIGINT"/>
+        <result column="route_id" property="routeId" jdbcType="BIGINT"/>
+        <result column="cycle_id" property="cycleId" jdbcType="BIGINT"/>
+        <result column="period_id" property="periodId" jdbcType="BIGINT"/>
+        <result column="task_date" property="taskDate" jdbcType="DATE"/>
+        <result column="cycle_snapshot" property="cycleSnapshot" jdbcType="VARCHAR"/>
+        <result column="period_snapshot" property="periodSnapshot" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="version" property="version" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="create_by" property="createBy" jdbcType="BIGINT"/>
+        <result column="update_by" property="updateBy" jdbcType="BIGINT"/>
+        <result column="is_deleted" property="isDeleted" jdbcType="INTEGER"/>
+        <result column="delete_time" property="deleteTime" jdbcType="TIMESTAMP"/>
+        <result column="delete_by" property="deleteBy" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <!-- 查询已存在任务的关键字 -->
+    <select id="selectExistingTaskKeys" resultType="java.lang.String">
+        SELECT CONCAT(route_id, '_', task_date) AS unique_key
+        FROM inspection_task
+        WHERE route_id IN
+        <foreach collection="routeIds" item="routeId" open="(" separator="," close=")">
+            #{routeId}
+        </foreach>
+        AND task_date BETWEEN #{startDate} AND #{endDate}
+        AND is_deleted = 0
+    </select>
+
+    <!-- 批量删除已存在任务 -->
+    <delete id="batchDeleteByKeys">
+        DELETE FROM inspection_task
+        WHERE CONCAT(route_id, '_', task_date) IN
+        <foreach collection="keys" item="key" open="(" separator="," close=")">
+            #{key}
+        </foreach>
+        AND is_deleted = 0
+    </delete>
+
+    <!-- 批量插入任务 -->
+    <insert id="batchInsertTasks" parameterType="java.util.List">
+        INSERT INTO inspection_task (
+            tenant_id, dept_id, route_id, cycle_id, period_id,
+            task_date, cycle_snapshot, period_snapshot, status,
+            version, create_time, create_by
+        )
+        VALUES
+        <foreach collection="tasks" item="task" separator=",">
+            (
+                #{task.tenantId},
+                #{task.deptId},
+                #{task.routeId},
+                #{task.cycleId},
+                #{task.periodId},
+                #{task.taskDate},
+                CAST(#{task.cycleSnapshot} AS jsonb),
+                CAST(#{task.periodSnapshot} AS jsonb),
+                #{task.status},
+                #{task.version},
+                #{task.createTime},
+                #{task.createBy}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 检查任务是否进行中 -->
+    <select id="isTaskInProgress" resultType="java.lang.Boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM inspection_task
+            WHERE route_id = #{routeId}
+            AND task_date = #{taskDate}
+            AND status = 'IN_PROGRESS'
+            AND is_deleted = 0
+        )
+    </select>
+
+    <!-- 查询指定路线的任务数量 -->
+    <select id="countTasksByRouteAndDateRange" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM inspection_task
+        WHERE route_id = #{routeId}
+        AND task_date BETWEEN #{startDate} AND #{endDate}
+        AND is_deleted = 0
+    </select>
+
+    <!-- ==================== Story 3.6 新增查询 ==================== -->
+
+    <!-- 分页查询任务列表 -->
+    <select id="selectTaskPage" resultType="com.ruoyi.inspection.domain.vo.InspectionTaskVo">
+        SELECT
+            t.task_id,
+            t.tenant_id,
+            t.dept_id,
+            d.dept_name,
+            t.route_id,
+            r.route_name,
+            r.route_code,
+            t.cycle_id,
+            c.cycle_name,
+            c.cycle_type,
+            t.period_id,
+            p.period_name,
+            t.task_date,
+            t.status,
+            t.version,
+            t.create_time,
+            t.create_by,
+            u.nick_name AS create_by_name,
+            (SELECT COUNT(*) FROM inspection_route_point rp WHERE rp.route_id = t.route_id AND rp.deleted = 0) AS point_count
+        FROM inspection_task t
+        LEFT JOIN inspection_route r ON t.route_id = r.route_id AND r.is_deleted = 0
+        LEFT JOIN inspection_cycle c ON t.cycle_id = c.cycle_id AND c.is_deleted = 0
+        LEFT JOIN inspection_time_period p ON t.period_id = p.period_id AND p.deleted = 0
+        LEFT JOIN sys_dept d ON t.dept_id = d.dept_id
+        LEFT JOIN sys_user u ON t.create_by = u.user_id
+        WHERE t.is_deleted = 0
+        <if test="bo.startDate != null">
+            AND t.task_date &gt;= #{bo.startDate}
+        </if>
+        <if test="bo.endDate != null">
+            AND t.task_date &lt;= #{bo.endDate}
+        </if>
+        <if test="bo.deptId != null">
+            AND t.dept_id = #{bo.deptId}
+        </if>
+        <if test="bo.routeId != null">
+            AND t.route_id = #{bo.routeId}
+        </if>
+        <if test="bo.statuses != null and bo.statuses.size() > 0">
+            AND t.status IN
+            <foreach collection="bo.statuses" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+        </if>
+        <if test="bo.cycleType != null and bo.cycleType != ''">
+            AND c.cycle_type = #{bo.cycleType}
+        </if>
+        <if test="bo.routeName != null and bo.routeName != ''">
+            AND r.route_name LIKE CONCAT('%', #{bo.routeName}, '%')
+        </if>
+        ORDER BY t.task_date DESC, t.create_time DESC
+    </select>
+
+    <!-- 查询任务详情 -->
+    <select id="selectTaskDetailById" resultType="com.ruoyi.inspection.domain.vo.InspectionTaskDetailVo">
+        SELECT
+            t.task_id,
+            t.dept_id,
+            d.dept_name,
+            t.route_id,
+            r.route_name,
+            r.route_code,
+            t.cycle_id,
+            c.cycle_name,
+            c.cycle_type,
+            t.period_id,
+            p.period_name,
+            t.task_date,
+            t.cycle_snapshot,
+            t.period_snapshot,
+            t.status,
+            t.version,
+            t.create_time,
+            t.create_by,
+            u1.nick_name AS create_by_name,
+            t.update_time,
+            u2.nick_name AS update_by_name
+        FROM inspection_task t
+        LEFT JOIN inspection_route r ON t.route_id = r.route_id AND r.is_deleted = 0
+        LEFT JOIN inspection_cycle c ON t.cycle_id = c.cycle_id AND c.is_deleted = 0
+        LEFT JOIN inspection_time_period p ON t.period_id = p.period_id AND p.deleted = 0
+        LEFT JOIN sys_dept d ON t.dept_id = d.dept_id
+        LEFT JOIN sys_user u1 ON t.create_by = u1.user_id
+        LEFT JOIN sys_user u2 ON t.update_by = u2.user_id
+        WHERE t.task_id = #{taskId}
+        AND t.is_deleted = 0
+    </select>
+
+    <!-- 查询任务的巡检点列表 -->
+    <select id="selectTaskPoints" resultType="com.ruoyi.inspection.domain.vo.TaskPointVo">
+        SELECT
+            ip.point_id,
+            ip.point_code,
+            ip.point_name,
+            ip.card_id,
+            ip.card_code,
+            ip.device_type,
+            CASE ip.device_type
+                WHEN 'transformer' THEN '变压器'
+                WHEN 'distribution_cabinet' THEN '配电柜'
+                WHEN 'water_pump' THEN '水泵'
+                WHEN 'switchgear' THEN '开关柜'
+                WHEN 'fire_equipment' THEN '消防设备'
+                WHEN 'air_conditioner' THEN '空调设备'
+                WHEN 'lighting' THEN '照明设备'
+                WHEN 'other' THEN '其他'
+                ELSE ip.device_type
+            END AS device_type_label,
+            rp.is_photo_required,
+            rp.order_num AS sequence_num,
+            ip.region,
+            ip.location
+        FROM inspection_task t
+        INNER JOIN inspection_route_point rp ON t.route_id = rp.route_id AND rp.deleted = 0
+        INNER JOIN inspection_point ip ON rp.point_id = ip.point_id AND ip.del_flag = 0
+        WHERE t.task_id = #{taskId}
+        AND t.is_deleted = 0
+        ORDER BY rp.order_num ASC
+    </select>
+
+    <!-- 查询指定巡检点的巡查项目列表 -->
+    <select id="selectItemsByPointId" resultType="com.ruoyi.inspection.domain.vo.TaskItemVo">
+        SELECT
+            item_id,
+            item_name,
+            item_type,
+            CASE item_type
+                WHEN 'status' THEN '状态型'
+                WHEN 'numeric' THEN '数值型'
+                WHEN 'text' THEN '文本型'
+                ELSE item_type
+            END AS item_type_label,
+            order_num,
+            default_value,
+            options,
+            min_value,
+            max_value,
+            unit,
+            decimal_places,
+            description
+        FROM inspection_item
+        WHERE point_id = #{pointId}
+        ORDER BY order_num ASC
+    </select>
+
+    <!-- 统计指定路线在日期范围内已存在的任务数量 -->
+    <select id="countExistingTasks" resultType="int">
+        SELECT COUNT(*)
+        FROM inspection_task
+        WHERE route_id = #{routeId}
+        AND task_date BETWEEN #{startDate} AND #{endDate}
+        AND is_deleted = 0
+    </select>
+
+</mapper>

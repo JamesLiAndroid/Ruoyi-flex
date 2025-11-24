@@ -26,4 +26,66 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
           AND is_deleted = 0
     </update>
 
+    <!-- 查询锁定状态（包含基本信息） -->
+    <select id="selectLockStatus" resultType="com.ruoyi.inspection.domain.vo.RouteLockStatusVo">
+        SELECT
+            r.route_id AS routeId,
+            r.route_name AS routeName,
+            r.lock_count AS lockCount,
+            r.version,
+            r.update_time AS lastUpdateTime
+        FROM inspection_route r
+        WHERE r.route_id = #{routeId}
+          AND r.is_deleted = 0
+    </select>
+
+    <!-- 查询lock_count异常的路线 -->
+    <select id="selectLockCountExceptions" resultType="com.ruoyi.inspection.domain.vo.LockCountExceptionVo">
+        SELECT
+            r.route_id AS routeId,
+            r.route_name AS routeName,
+            r.route_code AS routeCode,
+            r.lock_count AS lockCount,
+            COALESCE(COUNT(t.task_id), 0) AS actualCount,
+            (r.lock_count - COALESCE(COUNT(t.task_id), 0)) AS difference,
+            CASE
+                WHEN r.lock_count > COALESCE(COUNT(t.task_id), 0) THEN 'OVER_COUNTED'
+                WHEN r.lock_count &lt; COALESCE(COUNT(t.task_id), 0) THEN 'UNDER_COUNTED'
+                ELSE 'NORMAL'
+            END AS exceptionType
+        FROM inspection_route r
+        LEFT JOIN inspection_task t ON r.route_id = t.route_id
+            AND t.status IN ('NOT_STARTED', 'IN_PROGRESS')
+            AND t.is_deleted = 0
+        WHERE r.is_deleted = 0
+        GROUP BY r.route_id, r.route_name, r.route_code, r.lock_count
+        HAVING r.lock_count != COALESCE(COUNT(t.task_id), 0)
+    </select>
+
+    <!-- 修复所有lock_count -->
+    <update id="fixAllLockCounts">
+        UPDATE inspection_route r
+        SET lock_count = COALESCE((
+            SELECT COUNT(*)
+            FROM inspection_task t
+            WHERE t.route_id = r.route_id
+              AND t.status IN ('NOT_STARTED', 'IN_PROGRESS')
+              AND t.is_deleted = 0
+        ), 0),
+        version = version + 1,
+        update_time = CURRENT_TIMESTAMP
+        WHERE r.is_deleted = 0
+    </update>
+
+    <!-- 检查点位是否被锁定路线引用 -->
+    <select id="checkPointLockedByRoutes" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM inspection_route_point rp
+        JOIN inspection_route r ON rp.route_id = r.route_id
+        WHERE rp.point_id = #{pointId}
+          AND r.lock_count > 0
+          AND r.is_deleted = 0
+          AND rp.deleted = 0
+    </select>
+
 </mapper>

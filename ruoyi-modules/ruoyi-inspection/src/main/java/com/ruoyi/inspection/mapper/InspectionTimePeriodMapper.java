@@ -64,6 +64,44 @@ public interface InspectionTimePeriodMapper extends BaseMapper<InspectionTimePer
     }
 
     /**
+     * 增加时段锁定计数
+     * 原子性操作：lock_count = lock_count + 1
+     * 用于任务生成时锁定时段配置
+     *
+     * @param periodId 时段ID
+     * @param version 版本号（乐观锁）
+     * @return 影响的行数（成功返回1，失败返回0）
+     */
+    @Select("UPDATE inspection_time_period " +
+            "SET lock_count = lock_count + 1, " +
+            "    version = version + 1, " +
+            "    update_time = CURRENT_TIMESTAMP " +
+            "WHERE period_id = #{periodId} " +
+            "AND version = #{version} " +
+            "AND deleted = 0")
+    int incrementLockCount(@Param("periodId") Long periodId,
+                           @Param("version") Integer version);
+
+    /**
+     * 减少时段锁定计数
+     * 原子性操作：lock_count = lock_count - 1
+     * 用于任务完成或删除时解锁时段配置
+     *
+     * @param periodId 时段ID
+     * @param version 版本号（乐观锁）
+     * @return 影响的行数（成功返回1，失败返回0）
+     */
+    @Select("UPDATE inspection_time_period " +
+            "SET lock_count = CASE WHEN lock_count > 0 THEN lock_count - 1 ELSE 0 END, " +
+            "    version = version + 1, " +
+            "    update_time = CURRENT_TIMESTAMP " +
+            "WHERE period_id = #{periodId} " +
+            "AND version = #{version} " +
+            "AND deleted = 0")
+    int decrementLockCount(@Param("periodId") Long periodId,
+                           @Param("version") Integer version);
+
+    /**
      * 查询时段定义的引用计数
      * 用于删除保护，检查是否被巡检周期引用
      *
