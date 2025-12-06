@@ -318,5 +318,36 @@ public class SysUserController extends BaseController {
         return R.ok(userService.selectUserListByDept(deptId));
     }
 
+    /**
+     * 获取当前登录用户信息（移动端）
+     * 用于移动端登录后获取用户详细信息
+     *
+     * @return 用户信息（包含user_id、username、real_name、dept_id、dept_name等）
+     */
+    @GetMapping("/mobile-info")
+    public R<MobileUserInfoVo> getMobileUserInfo() {
+        // 获取当前登录用户ID
+        Long userId = LoginHelper.getUserId();
+
+        // 查询用户详细信息
+        SysUserVo user = userService.selectUserById(userId);
+
+        if (user == null) {
+            return R.fail("用户信息不存在");
+        }
+
+        // 构建移动端用户信息VO
+        MobileUserInfoVo userInfo = MobileUserInfoVo.builder()
+            .userId(user.getUserId())
+            .username(user.getUserName())
+            .realName(user.getNickName())
+            .deptId(user.getDeptId())
+            .deptName(user.getDept() != null ? user.getDept().getDeptName() : null)
+            .phonenumber(user.getPhonenumber())
+            .email(user.getEmail())
+            .build();
+
+        return R.ok(userInfo);
+    }
 
 }

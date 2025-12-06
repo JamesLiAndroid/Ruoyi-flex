@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.Date;
+
 /**
  * 巡检点位 Mapper接口
  *
@@ -23,5 +25,13 @@ public interface InspectionPointMapper extends BaseMapper<InspectionPoint> {
      */
     @Select("SELECT dept_name FROM sys_dept WHERE dept_id = #{deptId}")
     String selectDeptNameById(@Param("deptId") Long deptId);
+
+    /**
+     * 查询点位的最大更新时间
+     *
+     * @return 最大更新时间
+     */
+    @Select("SELECT MAX(update_time) FROM inspection_point WHERE del_flag = 0")
+    Date selectMaxUpdateTime();
 
 }

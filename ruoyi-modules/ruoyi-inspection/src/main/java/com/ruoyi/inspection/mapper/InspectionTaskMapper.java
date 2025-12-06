@@ -10,10 +10,12 @@ import com.ruoyi.inspection.domain.vo.TaskPointVo;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 import com.ruoyi.inspection.domain.InspectionTask;
 
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -121,4 +123,12 @@ public interface InspectionTaskMapper extends BaseMapper<InspectionTask> {
     int countExistingTasks(@Param("routeId") Long routeId,
                            @Param("startDate") LocalDate startDate,
                            @Param("endDate") LocalDate endDate);
+
+    /**
+     * 查询巡检任务的最大更新时间
+     *
+     * @return 最大更新时间
+     */
+    @Select("SELECT MAX(update_time) FROM inspection_task WHERE is_deleted = 0")
+    Date selectMaxUpdateTime();
 }

@@ -77,4 +77,14 @@ public interface InspectionRoutePointMapper extends BaseMapper<InspectionRoutePo
      */
     @Select("SELECT COUNT(*) FROM inspection_route_point WHERE route_id = #{routeId} AND deleted = 0")
     int countPointsByRouteId(@Param("routeId") Long routeId);
+
+    /**
+     * 查询路线点位是否需要强制拍照
+     *
+     * @param routeId 路线ID
+     * @param pointId 点位ID
+     * @return 是否强制拍照（true=是，false=否，null=未配置）
+     */
+    @Select("SELECT is_photo_required FROM inspection_route_point WHERE route_id = #{routeId} AND point_id = #{pointId} AND deleted = 0")
+    Boolean selectIsPhotoRequired(@Param("routeId") Long routeId, @Param("pointId") Long pointId);
 }

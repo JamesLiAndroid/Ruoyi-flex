@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -100,5 +101,13 @@ public interface InspectionItemMapper extends BaseMapper<InspectionItem> {
      */
     @Select("SELECT 999999 as temp_value")
     Integer getLargeTempValue();
+
+    /**
+     * 查询巡查项目的最大更新时间
+     *
+     * @return 最大更新时间
+     */
+    @Select("SELECT MAX(update_time) FROM inspection_item")
+    Date selectMaxUpdateTime();
 
 }

@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Select;
 
 import com.ruoyi.inspection.domain.InspectionRoute;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -85,4 +86,12 @@ public interface InspectionRouteMapper extends BaseMapper<InspectionRoute> {
      */
     @Select("SELECT dept_name FROM sys_dept WHERE dept_id = #{deptId}")
     String selectDeptNameById(@Param("deptId") Long deptId);
+
+    /**
+     * 查询路线的最大更新时间
+     *
+     * @return 最大更新时间
+     */
+    @Select("SELECT MAX(update_time) FROM inspection_route WHERE is_deleted = 0")
+    Date selectMaxUpdateTime();
 }
