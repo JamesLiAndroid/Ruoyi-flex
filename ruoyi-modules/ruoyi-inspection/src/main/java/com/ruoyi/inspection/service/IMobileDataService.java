@@ -5,6 +5,7 @@ import com.ruoyi.inspection.domain.vo.InspectionTaskVo;
 import com.ruoyi.inspection.domain.bo.InspectionTaskBo;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 移动端数据服务接口
@@ -39,4 +40,11 @@ public interface IMobileDataService {
      * @return 任务详情
      */
     InspectionTaskVo getTaskDetail(Long taskId);
+
+    // 注意：以下任务操作方法已不再使用，相关功能已迁移至 MobileTaskController
+    // - startInspection - 开始巡检
+    // - getCurrentPointIndex - 获取当前点位序号
+    // - getTaskStatistics - 任务统计
+    // - uploadInspectionRecords - 上传巡检记录
 }
+

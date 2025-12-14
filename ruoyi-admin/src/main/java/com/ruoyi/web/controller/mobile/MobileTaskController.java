@@ -54,10 +54,11 @@ public class MobileTaskController extends BaseController {
                 return R.fail("任务已完成，无法开始");
             }
 
-            // 更新任务状态为进行中
+            // 更新任务状态为进行中（需要设置 version 字段以支持乐观锁）
             InspectionTask updateTask = new InspectionTask();
             updateTask.setTaskId(taskId);
             updateTask.setStatus("IN_PROGRESS");
+            updateTask.setVersion(task.getVersion()); // 设置 version 字段
 
             inspectionTaskService.updateById(updateTask);
 

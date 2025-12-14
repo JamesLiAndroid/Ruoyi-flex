@@ -3,6 +3,7 @@ package com.ruoyi.inspection.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import com.ruoyi.common.core.exception.ServiceException;
 import com.ruoyi.common.core.utils.DateUtils;
+import com.ruoyi.inspection.domain.InspectionTask;
 import com.ruoyi.inspection.domain.vo.DataVersionVo;
 import com.ruoyi.inspection.domain.vo.InspectionTaskVo;
 import com.ruoyi.inspection.domain.vo.InspectionTaskDetailVo;
@@ -17,8 +18,11 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 移动端数据服务实现类
@@ -128,4 +132,7 @@ public class MobileDataServiceImpl implements IMobileDataService {
 
         return vo;
     }
+
+    // 注意：以下任务操作方法已从此Service移除，相关功能已迁移至 MobileTaskController
+    // 任务操作功能(开始、继续、退出、统计)现在直接使用 IInspectionTaskService
 }

@@ -165,4 +165,13 @@ public class MobileDataController extends BaseController {
         List<InspectionItemVo> items = inspectionItemService.listByPointId(pointId);
         return R.ok(items);
     }
+
+    // 注意：以下任务操作功能已迁移至 MobileTaskController (admin模块)
+    // - POST /mobile/tasks/{taskId}/start - 开始巡检
+    // - GET /mobile/tasks/{taskId}/continue - 继续巡检
+    // - POST /mobile/tasks/{taskId}/exit - 退出巡检
+    // - GET /mobile/tasks/statistics - 任务统计
+
+    // 注意：巡检记录上传功能已迁移至 MobileRecordController (admin模块)
+    // - POST /mobile/inspection-records/upload - 上传巡检记录
 }
