@@ -127,10 +127,12 @@ public class TaskGenerationService {
                     return false;
                 });
             } else {
-                // 覆盖模式：记录覆盖数量
-                int overwriteCount = existingKeys.size();
-                progress.setOverwriteCount(overwriteCount);
-                progress.addLog("INFO", "", "", "将覆盖" + overwriteCount + "个已存在任务");
+                // 覆盖模式：删除已存在的任务
+                if (!existingKeys.isEmpty()) {
+                    int deletedCount = taskMapper.batchDeleteByKeys(new ArrayList<>(existingKeys));
+                    progress.setOverwriteCount(deletedCount);
+                    progress.addLog("INFO", "", "", "已删除" + deletedCount + "个已存在任务，将重新生成");
+                }
             }
 
             // 5. 批量生成任务（每批100条）

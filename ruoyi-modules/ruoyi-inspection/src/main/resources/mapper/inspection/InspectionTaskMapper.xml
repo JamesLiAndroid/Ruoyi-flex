@@ -36,15 +36,18 @@
         AND is_deleted = 0
     </select>
 
-    <!-- 批量删除已存在任务 -->
-    <delete id="batchDeleteByKeys">
-        DELETE FROM inspection_task
+    <!-- 批量删除已存在任务（逻辑删除，覆盖模式使用） -->
+    <update id="batchDeleteByKeys">
+        UPDATE inspection_task
+        SET is_deleted = 1,
+            delete_time = NOW(),
+            delete_by = NULL
         WHERE CONCAT(route_id, '_', task_date) IN
         <foreach collection="keys" item="key" open="(" separator="," close=")">
             #{key}
         </foreach>
         AND is_deleted = 0
-    </delete>
+    </update>
 
     <!-- 批量插入任务 -->
     <insert id="batchInsertTasks" parameterType="java.util.List">
