@@ -37,6 +37,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.awt.image.BufferedImage;
+
+import static com.ruoyi.inspection.domain.table.InspectionPointTableDef.INSPECTION_POINT;
 import java.io.*;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -299,16 +301,14 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
      */
     @Override
     public boolean checkPointCodeUnique(InspectionPointBo bo) {
-        Long tenantId = LoginHelper.getTenantId();
-
-        QueryWrapper queryWrapper = QueryWrapper.create()
-            .where("tenant_id = {0}", tenantId)
-            .and("dept_id = {0}", bo.getDeptId())
-            .and("point_code = {0}", bo.getPointCode());
+        // 使用query()方法和QueryChain API，会自动添加租户ID和逻辑删除条件
+        QueryWrapper queryWrapper = query()
+            .where(INSPECTION_POINT.DEPT_ID.eq(bo.getDeptId()))
+            .and(INSPECTION_POINT.POINT_CODE.eq(bo.getPointCode()));
 
         // 更新时排除自身
         if (ObjectUtil.isNotNull(bo.getPointId())) {
-            queryWrapper.and("point_id != {0}", bo.getPointId());
+            queryWrapper.and(INSPECTION_POINT.POINT_ID.ne(bo.getPointId()));
         }
 
         return this.count(queryWrapper) == 0;
@@ -323,15 +323,13 @@ public class InspectionPointServiceImpl extends BaseServiceImpl<InspectionPointM
      */
     @Override
     public boolean checkCardIdUnique(InspectionPointBo bo) {
-        Long tenantId = LoginHelper.getTenantId();
-
-        QueryWrapper queryWrapper = QueryWrapper.create()
-            .where("tenant_id = {0}", tenantId)
-            .and("card_id = {0}", bo.getCardId());
+        // 使用query()方法和QueryChain API，会自动添加租户ID和逻辑删除条件
+        QueryWrapper queryWrapper = query()
+            .where(INSPECTION_POINT.CARD_ID.eq(bo.getCardId()));
 
         // 更新时排除自身
         if (ObjectUtil.isNotNull(bo.getPointId())) {
-            queryWrapper.and("point_id != {0}", bo.getPointId());
+            queryWrapper.and(INSPECTION_POINT.POINT_ID.ne(bo.getPointId()));
         }
 
         return this.count(queryWrapper) == 0;

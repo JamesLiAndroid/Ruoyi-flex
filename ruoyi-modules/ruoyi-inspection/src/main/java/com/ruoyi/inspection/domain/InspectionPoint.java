@@ -113,6 +113,11 @@ public class InspectionPoint extends BaseEntity {
     private String remark;
 
     /**
+     * 是否强制拍照（0=否 1=是）
+     */
+    private Integer isPhotoRequired;
+
+    /**
      * 配置锁定计数（有未完成任务时 > 0，锁定不可修改）
      */
     @Column("lock_count")
